@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Njord")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6db306b29cd5f5010c36ce87316e5263bb0b8632")]
 [assembly: System.Reflection.AssemblyProductAttribute("Njord")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Njord")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
