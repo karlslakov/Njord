@@ -1,0 +1,50 @@
+﻿using Unicorn;
+
+namespace Njord
+{
+    public class WorldMap
+    {
+        public Tile[,] Tiles { get; }
+        public int Width { get; }
+        public int Height { get; }
+        public List<River> Rivers { get; }
+
+        [DependencyFlag]
+        private StringRegistry _stringRegistry;
+
+        public WorldMap(Tile[,] tiles, int width, int height, List<River> rivers)
+        {
+            Tiles = tiles;
+            Width = width;
+            Height = height;  
+            Rivers = rivers;
+        }
+
+        public Tile GetTile(MapPosition pos)
+        {
+            return Tiles[pos.X, pos.Y];
+        }
+        public Tile GetTile(int x, int y)
+        {
+            return Tiles[x, y];
+        }
+
+        public bool IsInBounds(MapPosition pos) => IsInBounds(pos.X, pos.Y);
+        public bool IsInBounds(int x, int y)
+        {
+            return x >= 0 && x < Width && y >= 0 && y < Height;
+        }
+
+        public bool IsWaterTile(MapPosition position) => IsWaterTile(position.X, position.Y);
+        public bool IsWaterTile(int x, int y)
+        {
+            return IsInBounds(x, y) && HasTag(x, y, MapTagConstants.WaterTag);
+        }
+
+        public bool HasTag(MapPosition pos, StringID tag) => HasTag(pos.X, pos.Y, tag);
+        public bool HasTag(int x, int y, StringID tag)
+        {
+            return _stringRegistry.Contains(GetTile(x, y).Tags, tag);
+        }
+    }
+}

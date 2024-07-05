@@ -1,0 +1,17 @@
+struct MapPosition {
+	Int X;
+	Int Y;
+}
+
+asset TileType;
+
+struct Tile {
+	MapPosition Position;
+	StringID TileType;
+	StringSetID Tags;
+	StringSetID AddedTags;
+}
+
+asset [ isSingleton: true; ] MapGenSettings;
+asset NoiseMap;
+asset FeatureGenerator;
