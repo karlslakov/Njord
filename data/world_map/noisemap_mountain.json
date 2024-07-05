@@ -1,0 +1,8 @@
+{
+	"name": "noisemap_mountain",
+	"asset_type": "noise_map",
+	"frequency": 0.06,
+	"fractal_type": "Ridged",
+	"lacunarity": 2.5,
+	"scale": 3
+}

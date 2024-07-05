@@ -1,0 +1,12 @@
+{
+	"name": "fg_mountains",
+	"asset_type": "feature_generator",
+	"type": "simple_fill",
+	"fill_tile": "tile_mountain",
+	"rules": [
+		{
+			"noise_maps": [ "noisemap_height", "noisemap_mountain" ],
+			"min": 1.4
+		}
+	]
+}

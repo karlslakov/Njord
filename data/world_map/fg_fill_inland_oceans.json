@@ -1,0 +1,6 @@
+{
+	"name": "fg_fill_inland_oceans",
+	"asset_type": "feature_generator",
+	"type": "fill_inland_oceans",
+	"fill_with_tile": "tile_grassland"
+}

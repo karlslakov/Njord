@@ -1,0 +1,27 @@
+{
+	"name": "fg_forest_desert",
+	"asset_type": "feature_generator",
+	"type": "multi_fill",
+	"fills":  [
+		{
+			"tile": "tile_forest",
+			"rules": [
+				{
+					"exclude_tiles": [ "tile_shallows", "tile_ocean" ],
+					"noise_maps": [ "noisemap_rainfall" ],
+					"min": 0.10
+				}
+			]
+		},
+		{
+			"tile": "tile_desert",
+			"rules": [
+				{
+					"exclude_tiles": [ "tile_shallows", "tile_ocean" ],
+					"noise_maps": [ "noisemap_rainfall" ],
+					"max": -0.3
+				}
+			]
+		}
+	]
+}

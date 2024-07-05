@@ -1,0 +1,25 @@
+{
+	"name": "fg_oceans",
+	"asset_type": "feature_generator",
+	"type": "multi_fill",
+	"fills":  [
+		{
+			"tile": "tile_ocean",
+			"rules": [
+				{
+					"noise_maps": [ "noisemap_height" ],
+					"max": -1.4
+				}
+			]
+		},
+		{
+			"tile": "tile_shallows",
+			"rules": [
+				{
+					"noise_maps": [ "noisemap_height" ],
+					"max": -1
+				}
+			]
+		}
+	]
+}

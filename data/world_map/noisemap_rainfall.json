@@ -1,0 +1,7 @@
+{
+	"name": "noisemap_rainfall",
+	"asset_type": "noise_map",
+	"frequency": 0.09,
+	"fractal_type": "FBm",
+	"lacunarity": 3
+}

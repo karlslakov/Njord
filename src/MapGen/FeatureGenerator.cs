@@ -10,7 +10,12 @@ namespace Njord
     {
         private static readonly Dictionary<string, Func<IGenerateFeatures>> _factoryTable = new Dictionary<string, Func<IGenerateFeatures>>
         {
-            { "SimpleFill", () => new SimpleFill() }
+            { "simple_fill", () => new SimpleFill() },
+            { "multi_fill", () => new MultiFill() },
+            { "fill_inland_oceans", () => new FillInlandOceans() },
+            { "lake_and_river_generator", () => new LakeAndRiverGenerator() },
+            { "tiered_ring_generator", () => new TieredRingGenerator() },
+            { "tagged_land_modifier", () => new TaggedLandModifier() }
         };
 
         private IGenerateFeatures _generator;
@@ -640,8 +645,6 @@ namespace Njord
             _includeNeighbours = json.GetProperty("include_neighbours").GetBoolean();
         }
     }
-
-
 
     public static class FeatureGeneratorUtils
     {
