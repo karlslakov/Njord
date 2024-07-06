@@ -12,12 +12,13 @@ namespace Njord
         [DependencyFlag]
         private StringRegistry _stringRegistry;
 
-        public WorldMap(Tile[,] tiles, int width, int height, List<River> rivers)
+        public WorldMap(Tile[,] tiles, int width, int height, List<River> rivers, StringRegistry registry)
         {
             Tiles = tiles;
             Width = width;
             Height = height;  
             Rivers = rivers;
+            _stringRegistry = registry;
         }
 
         public Tile GetTile(MapPosition pos)

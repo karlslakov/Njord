@@ -70,12 +70,12 @@ namespace Njord
         {
             FillRule rule = new FillRule();
             rule.NoiseMaps = json.GetProperty("noise_maps").GetIds(stringRegistry);
-            if (json.GetProperty("min").TryGetSingle(out var min))
-                rule.Min = min;
-            if (json.GetProperty("max").TryGetSingle(out var max))
-                rule.Max = max;
-            rule.ExcludeTiles = json.GetProperty("exclude_tiles").GetIds(stringRegistry);
-            rule.RequireTiles = json.GetProperty("require_tiles").GetIds(stringRegistry);
+            if (json.TryGetProperty("min", out var minProp))
+                rule.Min = minProp.GetSingle();
+            if (json.TryGetProperty("max", out var maxProp))
+                rule.Max = maxProp.GetSingle();
+            rule.ExcludeTiles = json.TryGetProperty("exclude_tiles", out var excludeProp) ? excludeProp.GetIds(stringRegistry) : null;
+            rule.RequireTiles = json.TryGetProperty("require_tiles", out var includeProp) ? includeProp.GetIds(stringRegistry) : null;
             return rule;
         }
     }
@@ -142,7 +142,7 @@ namespace Njord
             _orderedFillRules = json.GetProperty("fills").EnumerateArray().Select(x =>
             {
                 StringID tile = x.GetProperty("tile").GetId(stringRegistry);
-                FillRule[] rules = json.GetProperty("rules").EnumerateArray().Select(x => FillRule.FromJson(x, stringRegistry)).ToArray();
+                FillRule[] rules = x.GetProperty("rules").EnumerateArray().Select(x => FillRule.FromJson(x, stringRegistry)).ToArray();
                 return new KeyValuePair<StringID, FillRule[]>(tile, rules);
             }).ToArray();
         }
@@ -419,9 +419,9 @@ namespace Njord
             _minLengthToCountAsRiver = json.GetProperty("min_length_to_count_as_river").GetInt32();
             _minLengthToExist = json.GetProperty("min_length_to_exist").GetInt32();
             _startLocationProbsShiftUpHeight = json.GetProperty("start_location_prob_shift_up_height").GetSingle();
-            _lakeTile = json.GetProperty("take_tile").GetId(stringRegistry);
+            _lakeTile = json.GetProperty("lake_tile").GetId(stringRegistry);
             _minLakesSmall = json.GetProperty("min_small_lakes").GetInt32();
-            _maxLakesSmall = json.GetProperty("max_lmall_lakes").GetInt32();
+            _maxLakesSmall = json.GetProperty("max_small_lakes").GetInt32();
             _minLakesBig = json.GetProperty("min_big_lakes").GetInt32();
             _maxLakesBig = json.GetProperty("max_big_lakes").GetInt32();
             _minLakeTilesInBigLakes = json.GetProperty("min_tiles_in_big_lakes").GetInt32();

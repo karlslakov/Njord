@@ -5,7 +5,7 @@
 	"height": 37,
 	"overlay_tile_size_ratio": 1,
 	"default_tile": "tile_grassland",
-	"noise_maps": [ "noisemap_height", "noisemap_rainfall", "noisemap_mountain "],
+	"noise_maps": [ "noisemap_height", "noisemap_rainfall", "noisemap_mountain"],
 	"ordered_feature_generators" : [
 		"fg_oceans",
 		"fg_fill_inland_oceans",

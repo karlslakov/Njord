@@ -42,7 +42,7 @@ namespace Njord
                 }
             }
 
-            Data = new WorldMap(tiles, settings.Width, settings.Height, Rivers);
+            Data = new WorldMap(tiles, settings.Width, settings.Height, Rivers, stringRegistry);
 
             NoiseMaps = new Dictionary<StringID, float[,]>();
             foreach (StringID noiseMapId in settings.NoiseMaps)

@@ -5,11 +5,11 @@ namespace Njord
 {
     public partial class ClientGameRunner : Node
     {
-        public UnicornGame Game;
+        public NjordGame Game;
 
         public override void _Ready()
         {
-            Game = new UnicornGame(new UnicornSettings
+            Game = new NjordGame(new NjordSettings
             {
                 MaxEntities = 2000
             });
@@ -22,6 +22,8 @@ namespace Njord
             _baseGui.Theme = GD.Load<Theme>("res://assets/default.tres");
             CallDeferred("add_child", _baseGui);
             */
+            Game.GenerateMap();
+            
 
             RegisterDependencies();
             RegisterSystems();

@@ -40,16 +40,15 @@ namespace Njord
         {
             Frequency = json.GetProperty("frequency").GetSingle();
 
-            if (json.GetProperty("scale").TryGetSingle(out var scale))
-                Scale = scale;
-            string fractalType = json.GetProperty("fractal_type").GetString();
-            if (!string.IsNullOrEmpty(fractalType))
-                FractalType = fractalType;
-            if (json.GetProperty("lacunarity").TryGetSingle(out var lac))
-                Lacunarity = lac;
+            if (json.TryGetProperty("scale", out var scaleProp))
+                Scale = scaleProp.GetSingle();
+            if (json.TryGetProperty("fractal_type", out var fractalTypeProp))
+                FractalType = fractalTypeProp.GetString();
+            if (json.TryGetProperty("lacunarity", out var lacProp))
+                Lacunarity = lacProp.GetSingle(); ;
 
-            if (json.GetProperty("radial_falloff").TryGetSingle(out var radial))
-                RadialFalloff = radial;
+            if (json.TryGetProperty("radial_falloff", out var radialProp))
+                RadialFalloff = radialProp.GetSingle();
         }
     }
 }
