@@ -6,6 +6,7 @@ namespace Njord
     public struct NjordSettings
     {
         public int MaxEntities;
+        public Fix64 DeltaTime;
     }
     public class NjordGame
     {
@@ -15,12 +16,13 @@ namespace Njord
 
         private EntityRegistry _registry;
         private DependencyInjector _dependencies;
-        private SystemsContainer _systems;
         private StringRegistry _stringRegistry;
         private AssetDatabase _assetDatabase;
-        private TimeService _timeService;
+        private List<NjordSystem> _systems;
 
         public DependencyInjector Dependencies { get { return _dependencies; } }
+        public Fix64 DeltaTime { get; private set; }
+        public EntityRegistry Registry { get { return _registry; } }
 
         public NjordGame(NjordSettings settings)
         {
@@ -38,18 +40,19 @@ namespace Njord
                 _staticInitializersCalled = true;
             }
 
+            DeltaTime = settings.DeltaTime;
+
             _registry = new EntityRegistry(settings.MaxEntities);
             _dependencies = new DependencyInjector();
-            _systems = new SystemsContainer();
             _stringRegistry = new StringRegistry();
             _assetDatabase = new AssetDatabase();
-            _timeService = new TimeService();
 
             _dependencies.RegisterDependency(_registry);
             _dependencies.RegisterDependency(_stringRegistry);
             _dependencies.RegisterDependency(_assetDatabase);
-            _dependencies.RegisterDependency(_timeService);
             _dependencies.Connect();
+
+            _systems = new List<NjordSystem>();
 
             MapTagConstants.Init(_stringRegistry);
 
@@ -67,7 +70,7 @@ namespace Njord
 
             _dependencies.Init();
 
-            _systems.Setup();
+            //_systems.Setup();
 
             _dependencies.LateInit();
         }
@@ -97,22 +100,22 @@ namespace Njord
             _dependencies.RegisterDependency(dep);
         }
 
-        public void RegisterSystem<T>(T system) where T : SystemBase
+        public void RegisterSystem<T>(T system) where T : NjordSystem
         {
-            _systems.RegisterSystem(system);
+            _systems.Add(system);
             _dependencies.RegisterDependency(system);
         }
 
         public void Start()
         {
             _dependencies.Start();
-            _systems.OnStart();
+            //_systems.OnStart();
         }
 
-        public void Tick(Fix64 deltatime)
+        public void Tick()
         {
-            _timeService.DeltaTime = deltatime;
-            _systems.Tick();
+            foreach (var system in _systems)
+                system.Tick(this);
         }
 
     }

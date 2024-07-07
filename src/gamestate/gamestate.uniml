@@ -1,0 +1,12 @@
+enum GameState {
+    Waiting;
+    PreGamePause;
+    OpenBidding;
+    FactionSelect;
+    ActiveRound;
+    BetweenRounds;
+}
+
+component GameStateComponent {
+    GameState State;
+}

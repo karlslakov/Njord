@@ -14,7 +14,14 @@
     <EmbeddedResource Remove="Unicorn\Test\**" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="src\auctions\auctions.uniml" />
+    <None Include="src\gamestate\gamestate.uniml" />
     <None Include="src\mapgen\Maps.uniml" />
+    <None Include="src\players\players.uniml" />
+    <None Include="src\resources\resources.uniml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="src\buildings\" />
   </ItemGroup>
 	<Target Name="PreBuild" BeforeTargets="PreBuildEvent">
 		<Exec Command="&quot;C:/Projects/Njord/Unicorn/SourceGen/bin/Debug/Net6.0/SourceGen.exe&quot; &quot;./src/&quot; &quot;Njord&quot;" />

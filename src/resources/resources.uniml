@@ -1,0 +1,10 @@
+component ResourceStoreComponent {
+	Entity ResourcesListHead;
+}
+
+component ResourceStoreChildComponent {
+	Entity Owner;
+	Entity Next;
+	StringID Resource;
+	Fix64 Amount;
+}

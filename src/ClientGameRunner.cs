@@ -44,7 +44,7 @@ namespace Njord
 
         public override void _Process(double delta)
         {
-            Game.Tick((Fix64)delta);
+            Game.Tick();
         }
     }
 }

@@ -1,0 +1,6 @@
+idtype PlayerID;
+
+component PlayerComponent {
+	StringID Name;
+	Entity ResourceEntity;
+}

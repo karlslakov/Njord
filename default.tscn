@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3 uid="uid://bbf77icqfd7w2"]
+[gd_scene load_steps=5 format=3 uid="uid://bbf77icqfd7w2"]
 
 [ext_resource type="TileSet" uid="uid://cd6sdjksf4ht3" path="res://tileset.tres" id="1_p1837"]
 [ext_resource type="Script" path="res://src/pres/MapRenderer.cs" id="2_3y8xy"]
 [ext_resource type="Script" path="res://src/ClientGameRunner.cs" id="2_trd2s"]
+[ext_resource type="Script" path="res://src/ui/MapScreen.cs" id="4_6b4us"]
 
 [node name="Node2D" type="Node2D"]
 
@@ -12,11 +13,11 @@ script = ExtResource("2_trd2s")
 [node name="TileMap" type="TileMap" parent="."]
 tile_set = ExtResource("1_p1837")
 format = 2
-layer_0/name = "Terrain"
-layer_0/navigation_enabled = false
-layer_1/name = "Property"
-layer_1/modulate = Color(0.2, 1, 0.2, 1)
-layer_1/z_index = 2
-layer_1/navigation_enabled = false
-layer_1/tile_data = PackedInt32Array()
 script = ExtResource("2_3y8xy")
+
+[node name="Node" type="Node" parent="."]
+
+[node name="Node2D" type="Node2D" parent="Node"]
+script = ExtResource("4_6b4us")
+
+[node name="Camera2D" type="Camera2D" parent="."]

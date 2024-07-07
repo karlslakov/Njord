@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using Godot;
+using System.Collections;
 using System.Data.Common;
 using System.Xml.Serialization;
 
@@ -43,6 +44,10 @@ namespace Njord
         public static bool operator !=(MapPosition a, MapPosition b)
         {
             return a.X != b.X || a.Y != b.Y;
+        }
+        public static implicit operator Vector2I(MapPosition pos)
+        {
+            return new Vector2I(pos.X, pos.Y);
         }
 
         public MapPositionNeighboursIterator GetNeighbours()

@@ -4,6 +4,75 @@ using System.Text.Json;
 
 namespace Njord
 {
+    public unsafe partial struct BidStateComponent : IComponent
+    {
+        public PlayerID CurrentLeader;
+        public Fix64 CurrentBid;
+        public Fix64 InitialTime;
+        public Fix64 RemainingTime;
+        public void Serialize(ISerializer serializer)
+        {
+            CurrentLeader.Serialize(serializer);
+            serializer.Serialize(ref CurrentBid);
+            serializer.Serialize(ref InitialTime);
+            serializer.Serialize(ref RemainingTime);
+        }
+    }
+    public partial class BidStateComponentBlueprint : IBlueprintSchema
+    {
+        private BidStateComponent _bidStateComponent;
+    
+        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+            _bidStateComponent.CurrentLeader = new PlayerID(json.GetProperty("current_leader").GetUInt32());
+            _bidStateComponent.CurrentBid = (Fix64)json.GetProperty("current_bid").GetDecimal();
+            _bidStateComponent.InitialTime = (Fix64)json.GetProperty("initial_time").GetDecimal();
+            _bidStateComponent.RemainingTime = (Fix64)json.GetProperty("remaining_time").GetDecimal();
+        }
+        public void ApplyToEntity(Entity entity)
+        {
+            entity.Add(_bidStateComponent);
+        }
+    }
+    public enum GameState
+    {
+        Waiting,
+        PreGamePause,
+        OpenBidding,
+        FactionSelect,
+        ActiveRound,
+        BetweenRounds,
+    }
+    public static class GameStateSerializerExtensions
+    {
+        public static void Serialize(ref this GameState val, ISerializer serializer)
+        {
+            int x = (int)val;
+            serializer.Serialize(ref x);
+            val = (GameState)x;
+        }
+    }
+    public unsafe partial struct GameStateComponent : IComponent
+    {
+        public GameState State;
+        public void Serialize(ISerializer serializer)
+        {
+            State.Serialize(serializer);
+        }
+    }
+    public partial class GameStateComponentBlueprint : IBlueprintSchema
+    {
+        private GameStateComponent _gameStateComponent;
+    
+        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+            _gameStateComponent.State = Enum.Parse<GameState>(json.GetProperty("state").GetString());
+        }
+        public void ApplyToEntity(Entity entity)
+        {
+            entity.Add(_gameStateComponent);
+        }
+    }
     public unsafe partial struct MapPosition
     {
         public int X;
@@ -88,20 +157,152 @@ namespace Njord
     public unsafe partial class FeatureGenerator : FeatureGeneratorAssetBase
     {
     }
+    public partial struct PlayerID : IEquatable<PlayerID>, ISerializable
+    {
+        public static readonly PlayerID None = default;
+        public uint Id;
+        public PlayerID(uint id)
+        {
+            Id = id;
+        }
+        public PlayerID Next()
+        {
+            return new PlayerID(Id + 1);
+        }
+        public bool HasValue()
+        {
+            return Id != 0;
+        }
+        public bool Equals(PlayerID other)
+        {
+            return Id == other.Id;
+        }
+
+        public override bool Equals(object obj)
+        {
+            if (obj is not PlayerID other) return false;
+            return Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            return Id.GetHashCode();
+        }
+
+        public void Serialize(ISerializer serializer)
+        {
+            serializer.Serialize(ref Id);
+        }
+
+        public static bool operator ==(PlayerID left, PlayerID right)
+        {
+            return left.Id == right.Id;
+        }
+
+        public static bool operator !=(PlayerID left, PlayerID right)
+        {
+            return left.Id != right.Id;
+        }
+    }
+    public unsafe partial struct PlayerComponent : IComponent
+    {
+        public StringID Name;
+        public EntityId ResourceEntity;
+        public void Serialize(ISerializer serializer)
+        {
+            Name.Serialize(serializer);
+            ResourceEntity.Serialize(serializer);
+        }
+    }
+    public partial class PlayerComponentBlueprint : IBlueprintSchema
+    {
+        private PlayerComponent _playerComponent;
+    
+        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+            _playerComponent.Name = stringRegistry.GetId(json.GetProperty("name").GetString());
+            _playerComponent.ResourceEntity = EntityId.None;
+        }
+        public void ApplyToEntity(Entity entity)
+        {
+            entity.Add(_playerComponent);
+        }
+    }
+    public unsafe partial struct ResourceStoreComponent : IComponent
+    {
+        public EntityId ResourcesListHead;
+        public void Serialize(ISerializer serializer)
+        {
+            ResourcesListHead.Serialize(serializer);
+        }
+    }
+    public partial class ResourceStoreComponentBlueprint : IBlueprintSchema
+    {
+        private ResourceStoreComponent _resourceStoreComponent;
+    
+        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+            _resourceStoreComponent.ResourcesListHead = EntityId.None;
+        }
+        public void ApplyToEntity(Entity entity)
+        {
+            entity.Add(_resourceStoreComponent);
+        }
+    }
+    public unsafe partial struct ResourceStoreChildComponent : IComponent
+    {
+        public EntityId Owner;
+        public EntityId Next;
+        public StringID Resource;
+        public Fix64 Amount;
+        public void Serialize(ISerializer serializer)
+        {
+            Owner.Serialize(serializer);
+            Next.Serialize(serializer);
+            Resource.Serialize(serializer);
+            serializer.Serialize(ref Amount);
+        }
+    }
+    public partial class ResourceStoreChildComponentBlueprint : IBlueprintSchema
+    {
+        private ResourceStoreChildComponent _resourceStoreChildComponent;
+    
+        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+            _resourceStoreChildComponent.Owner = EntityId.None;
+            _resourceStoreChildComponent.Next = EntityId.None;
+            _resourceStoreChildComponent.Resource = stringRegistry.GetId(json.GetProperty("resource").GetString());
+            _resourceStoreChildComponent.Amount = (Fix64)json.GetProperty("amount").GetDecimal();
+        }
+        public void ApplyToEntity(Entity entity)
+        {
+            entity.Add(_resourceStoreChildComponent);
+        }
+    }
     public static class UnicornInitializer
     {
         public static void Init()
         {
             int index = ComponentId.NumComponents;
+            ComponentId<BidStateComponent>.Initialize(index++);
+            ComponentId<GameStateComponent>.Initialize(index++);
+            ComponentId<PlayerComponent>.Initialize(index++);
+            ComponentId<ResourceStoreComponent>.Initialize(index++);
+            ComponentId<ResourceStoreChildComponent>.Initialize(index++);
             RegisterFactories();
         }
 
         private static void RegisterFactories()
         {
+            BlueprintSchemaFactories.AddFactory("bid_state", () => new BidStateComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("game_state", () => new GameStateComponentBlueprint());
             AssetFactories.AddFactory("tile_type", () => new TileType());
             AssetFactories.AddFactory("map_gen_settings", () => new MapGenSettings());
             AssetFactories.AddFactory("noise_map", () => new NoiseMap());
             AssetFactories.AddFactory("feature_generator", () => new FeatureGenerator());
+            BlueprintSchemaFactories.AddFactory("player", () => new PlayerComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("resource_store", () => new ResourceStoreComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("resource_store_child", () => new ResourceStoreChildComponentBlueprint());
         }
     }
 }

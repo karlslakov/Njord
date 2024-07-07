@@ -1,0 +1,6 @@
+component BidStateComponent {
+	PlayerID CurrentLeader;
+	Fix64 CurrentBid;
+	Fix64 InitialTime;
+	Fix64 RemainingTime;
+}
