@@ -1,0 +1,11 @@
+[gd_resource type="Theme" load_steps=3 format=3 uid="uid://b7c1ersad6fnt"]
+
+[sub_resource type="SystemFont" id="SystemFont_otxrc"]
+font_names = PackedStringArray("Bahnschrift")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hso3f"]
+bg_color = Color(0.607843, 0.6, 0.580392, 1)
+
+[resource]
+Label/fonts/font = SubResource("SystemFont_otxrc")
+Panel/styles/panel = SubResource("StyleBoxFlat_hso3f")

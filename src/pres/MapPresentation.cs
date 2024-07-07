@@ -1,6 +1,5 @@
 ﻿using Godot;
 using Unicorn;
-using static Godot.Control;
 
 namespace Njord
 {
@@ -11,18 +10,33 @@ namespace Njord
         LitOverlay = 2,
         Count
     }
-    public partial class MapRenderer : TileMap
+    public partial class MapPresentation : TileMap
     {
-        private static readonly Vector2I OVERLAY_TILE_COORDS = new Vector2I(0, 0);
+        private static readonly Vector2I OVERLAY_TILE_COORDS = new Vector2I(0, 0); 
+        private static readonly float[] ZOOM_BOUNDS = new float[] { 0.5f, 2f };
 
+        private Camera2D _camera;
         private WorldMap _worldMap;
         private AssetDatabase _assetDatabase;
         private Random _random = new Random();
+
+        private Vector2 _lastPanPosition;
+        private Vector2 _startClickPosition;
+        private float _zoomSpeedMouse = 0.1f;
+        private float _panSpeed = 1;
+        private float _mouseDownStartTime = 0f;
+        private bool _isMouseDown = false;
+
+        private bool _clickDetected = false;
+
+        private bool _isTileLitUp = false;
+        private MapPosition _litUpTilePosition = new MapPosition();
 
         public override void _Ready()
         {
             _worldMap = NjordGame.Instance.Dependencies.Get<WorldMap>();
             _assetDatabase = NjordGame.Instance.Dependencies.Get<AssetDatabase>();
+            _camera = GetViewport().GetCamera2D();
 
             while (GetLayersCount() < (int)TileMapLayers.Count)
             {
@@ -35,6 +49,98 @@ namespace Njord
 
             //Camera.main.transform.position = new Vector3(_worldMap.Width * MapPosition.InnerRadius * 0.5f, _worldMap.Height * 0.5f, -10);
             //Camera.main.orthographicSize = _worldMap.Width / 4;
+        }
+
+        public override void _UnhandledInput(InputEvent @event)
+        {
+            _clickDetected = false;
+            //HandlePanningAndZooming();
+
+            //if (UIHelpers.CursorIsOverUI())
+            //    return;
+
+
+
+            if (_clickDetected)
+            {
+                // _eventManager.Fire(new MapTileClickedEvent(newPosition));
+            }
+
+            if (@event is InputEventMouseButton buttonEvent && buttonEvent.ButtonIndex == MouseButton.Left)
+            {
+                if (!_isMouseDown && buttonEvent.Pressed)
+                {
+                    _lastPanPosition = _startClickPosition = buttonEvent.Position;
+                    _isMouseDown = true;
+                    _mouseDownStartTime = Time.GetTicksMsec();
+                }
+                else if (_isMouseDown && !buttonEvent.Pressed)
+                {
+                    _isMouseDown = false;
+                    if (Time.GetTicksMsec() - _mouseDownStartTime <= 300f && _startClickPosition.DistanceTo(GetLocalMousePosition()) < 20)
+                    {
+                        _clickDetected = true;
+                    }
+                }
+            }
+
+            if (@event is InputEventMouseMotion motionEvent)
+            {
+                Vector2I mapPos = LocalToMap(ToLocal(GetGlobalMousePosition()));
+                MapPosition newPosition = new MapPosition(mapPos.X, mapPos.Y);
+
+                if (_isTileLitUp || newPosition != _litUpTilePosition)
+                {
+                    if (_isTileLitUp)
+                    {
+                        SetOverlayActive(_litUpTilePosition, false);
+                    }
+
+                    _litUpTilePosition = newPosition;
+                    _isTileLitUp = true;
+                    SetOverlayActive(_litUpTilePosition, true);
+                }
+
+                if (_isMouseDown)
+                    PanCamera(motionEvent.Position);
+            }
+
+            float scroll = @event.GetActionStrength("mouse_wheel_up") - Input.GetActionStrength("mouse_wheel_down");
+            ZoomCamera(scroll, _zoomSpeedMouse);
+        }
+
+
+        void PanCamera(Vector2 newPanPosition)
+        {
+            // Determine how much to move the camera
+            Vector2 offset = (_lastPanPosition - newPanPosition);
+            if (offset.LengthSquared() < 1) return;
+
+            Vector2 move = new Vector2(offset.X * _panSpeed, offset.Y * _panSpeed);
+
+            // Perform the movement
+            _camera.Translate(move);
+            //_camera.transform.Translate(move, Space.World);
+
+            // Ensure the camera remains within bounds.
+            /* Vector3 pos = TURL.GM.Camera.gameObject.transform.position;
+            pos.x = Mathf.Clamp(TURL.GM.Camera.gameObject.transform.position.x, BoundsX[0], BoundsX[1]);
+            pos.y = Mathf.Clamp(TURL.GM.Camera.gameObject.transform.position.y, BoundsY[0], BoundsY[1]);
+            TURL.GM.Camera.gameObject.transform.position = pos;*/
+
+            // Cache the position
+            _lastPanPosition = newPanPosition;
+        }
+
+        void ZoomCamera(float offset, float speed)
+        {
+            if (offset == 0)
+            {
+                return;
+            }
+
+            float size = Mathf.Clamp(_camera.Zoom.X + (offset * speed), ZOOM_BOUNDS[0], ZOOM_BOUNDS[1]);
+            _camera.Zoom = new Vector2(size, size);
         }
 
         public void SetOverlayActive(MapPosition position, bool active)
