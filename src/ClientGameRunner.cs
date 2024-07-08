@@ -11,7 +11,15 @@ namespace Njord
         {
             Game = new NjordGame(new NjordSettings
             {
-                MaxEntities = 2000
+                MaxEntities = 2000,
+                DeltaTime = (Fix64)(1f / (float)Engine.PhysicsTicksPerSecond),
+
+                PreGamePauseDuration = (Fix64)2,
+                BiddingTimeMax = (Fix64)10,
+                BiddingTimeMin = (Fix64)2,
+                BiddingTimeDeltaPerBid = (Fix64)1,
+                RoundTime = (Fix64)180,
+                FactionSelectTime = (Fix64)30
             });
 
             Game.LoadData("data/");
@@ -34,15 +42,16 @@ namespace Njord
 
         private void RegisterDependencies()
         {
-            
+            Game.RegisterDependency(new GameStateService());
         }
 
         private void RegisterSystems()
         {
-           
+            Game.RegisterSystem(new GameStateSystem());
+            Game.RegisterSystem(new AuctionSystem());
         }
 
-        public override void _Process(double delta)
+        public override void _PhysicsProcess(double delta)
         {
             Game.Tick();
         }

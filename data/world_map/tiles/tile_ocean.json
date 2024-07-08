@@ -1,5 +1,4 @@
 {
-	"name": "tile_ocean",
 	"asset_type": "tile_type",
 	"tags": [ "water" ],
 	"atlas_coord_x": 0,

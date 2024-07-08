@@ -1,19 +1,41 @@
-﻿using System;
+﻿using Microsoft.Win32;
+using System;
 using Unicorn;
 
 namespace Njord
 {
     public class AuctionSystem : NjordSystem
     {
-        [DependencyFlag]
-        private EntityRegistry _registry;
 
         public unsafe override void Tick(NjordGame game)
         {
-            var filter = game.Registry.View<BidStateComponent>();
-            while (filter.Next(out EntityId bidEntity, out BidStateComponent* bidStateComponent))
+            var view = game.Registry.View<BidStateComponent>();
+            
+            bool bidTimeout = false;
+            while (view.Next(out EntityId bidEntity, out BidStateComponent* bidStateComponent))
             {
                 bidStateComponent->RemainingTime -= game.DeltaTime;
+
+                if (bidStateComponent->RemainingTime <= Fix64.Zero)
+                {
+                    bidTimeout = true;
+                    break;
+                }
+            }
+
+            if (!bidTimeout)
+                return;
+
+            var gameStateView = game.Registry.View<GameStateComponent>();
+            gameStateView.Next(out _, out var gameStateComponent);
+
+            switch (gameStateComponent->State)
+            {
+                case GameState.OpenBidding:
+                    gameStateComponent->State = GameState.FactionSelect;
+                    gameStateComponent->InitialTime = gameStateComponent->TimeRemaining = game.Settings.FactionSelectTime;
+                    game.SetDirty(); 
+                    break;
             }
         }
         /*

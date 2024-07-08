@@ -9,4 +9,6 @@ enum GameState {
 
 component GameStateComponent {
     GameState State;
+    Fix64 TimeRemaining;
+    Fix64 InitialTime;
 }

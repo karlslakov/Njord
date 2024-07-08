@@ -1,5 +1,4 @@
 {
-	"name": "fg_mountains",
 	"asset_type": "feature_generator",
 	"type": "simple_fill",
 	"fill_tile": "tile_mountain",

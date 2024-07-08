@@ -1,5 +1,4 @@
 {
-	"name": "noisemap_height",
 	"asset_type": "noise_map",
 	"frequency": 0.12,
 	"radial_falloff": 2.5

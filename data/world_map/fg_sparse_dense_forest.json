@@ -1,5 +1,4 @@
 {
-	"name": "fg_sparse_dense_forest",
 	"asset_type": "feature_generator",
 	"type": "tiered_ring_generator",
 	"base_tile": "tile_forest",

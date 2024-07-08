@@ -22,6 +22,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="src\buildings\" />
+    <Folder Include="src\ui\" />
   </ItemGroup>
 	<Target Name="PreBuild" BeforeTargets="PreBuildEvent">
 		<Exec Command="&quot;C:/Projects/Njord/Unicorn/SourceGen/bin/Debug/Net6.0/SourceGen.exe&quot; &quot;./src/&quot; &quot;Njord&quot;" />

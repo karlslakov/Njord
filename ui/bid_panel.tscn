@@ -1,0 +1,60 @@
+[gd_scene load_steps=2 format=3 uid="uid://u8lolg4fxgl7"]
+
+[ext_resource type="Script" path="res://src/ui/BidPanelController.cs" id="1_307xk"]
+
+[node name="BidPanel" type="Panel"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -75.0
+offset_right = 200.0
+offset_bottom = 75.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_307xk")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+
+[node name="BidName" type="Label" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "Bid Name"
+
+[node name="BidTimer" type="ColorRect" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 0
+color = Color(0.478431, 1, 0.45098, 1)
+
+[node name="TimeRemaining" type="Label" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "Time Remaining: 42.01s"
+
+[node name="CurrentLeader" type="Label" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "Current Leader: Bob"
+
+[node name="CurrentBid" type="Label" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "Current Bid: $41,000"
+
+[node name="BidButton" type="Button" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "Bid $42,000"
+
+[connection signal="pressed" from="MarginContainer/VBoxContainer/BidButton" to="." method="_onBidButtonPressed"]

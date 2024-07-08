@@ -1,5 +1,4 @@
 {
-	"name": "fg_farmland",
 	"asset_type": "feature_generator",
 	"type": "tagged_land_modifier",
 	"base_tile": "tile_grassland",

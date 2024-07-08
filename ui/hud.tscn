@@ -1,6 +1,9 @@
-[gd_scene load_steps=2 format=3 uid="uid://ch2uplos5ssi6"]
+[gd_scene load_steps=5 format=3 uid="uid://ch2uplos5ssi6"]
 
 [ext_resource type="Theme" uid="uid://b7c1ersad6fnt" path="res://ui/defalt_theme.tres" id="1_uklay"]
+[ext_resource type="PackedScene" uid="uid://u8lolg4fxgl7" path="res://ui/bid_panel.tscn" id="2_ro3tv"]
+[ext_resource type="PackedScene" uid="uid://ci5avjqvacb5p" path="res://ui/game_state_panel.tscn" id="3_regdy"]
+[ext_resource type="PackedScene" uid="uid://ui48ynbvrwot" path="res://ui/selected_tile_panel.tscn" id="4_c1n4t"]
 
 [node name="HUD" type="CanvasLayer"]
 
@@ -37,3 +40,13 @@ layout_mode = 2
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Player Name"
+
+[node name="BidPanel" parent="Control" instance=ExtResource("2_ro3tv")]
+layout_mode = 1
+
+[node name="SelectedTilePanel" parent="Control" instance=ExtResource("4_c1n4t")]
+layout_mode = 1
+
+[node name="GameStatePanel" parent="Control" instance=ExtResource("3_regdy")]
+layout_mode = 1
+grow_horizontal = 2

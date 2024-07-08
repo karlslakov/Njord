@@ -4,6 +4,17 @@ using System.Text.Json;
 
 namespace Njord
 {
+    public class AuctionSettingsAssetBase : IAsset
+    {
+        public StringID AssetNameID { get; set; }
+        public bool IsSingleton { get { return true; } }
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+        }
+    }
+    public unsafe partial class AuctionSettings : AuctionSettingsAssetBase
+    {
+    }
     public unsafe partial struct BidStateComponent : IComponent
     {
         public PlayerID CurrentLeader;
@@ -55,9 +66,13 @@ namespace Njord
     public unsafe partial struct GameStateComponent : IComponent
     {
         public GameState State;
+        public Fix64 TimeRemaining;
+        public Fix64 InitialTime;
         public void Serialize(ISerializer serializer)
         {
             State.Serialize(serializer);
+            serializer.Serialize(ref TimeRemaining);
+            serializer.Serialize(ref InitialTime);
         }
     }
     public partial class GameStateComponentBlueprint : IBlueprintSchema
@@ -67,6 +82,8 @@ namespace Njord
         public void Parse(JsonElement json, StringRegistry stringRegistry)
         {
             _gameStateComponent.State = Enum.Parse<GameState>(json.GetProperty("state").GetString());
+            _gameStateComponent.TimeRemaining = (Fix64)json.GetProperty("time_remaining").GetDecimal();
+            _gameStateComponent.InitialTime = (Fix64)json.GetProperty("initial_time").GetDecimal();
         }
         public void ApplyToEntity(Entity entity)
         {
@@ -294,6 +311,7 @@ namespace Njord
 
         private static void RegisterFactories()
         {
+            AssetFactories.AddFactory("auction_settings", () => new AuctionSettings());
             BlueprintSchemaFactories.AddFactory("bid_state", () => new BidStateComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("game_state", () => new GameStateComponentBlueprint());
             AssetFactories.AddFactory("tile_type", () => new TileType());

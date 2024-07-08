@@ -7,10 +7,10 @@
 
 [node name="Node" type="Node"]
 
-[node name="HUD" parent="." instance=ExtResource("5_hrjxr")]
-
 [node name="GameRunner" type="Node2D" parent="."]
 script = ExtResource("1_perk2")
+
+[node name="HUD" parent="." instance=ExtResource("5_hrjxr")]
 
 [node name="TileMap" type="TileMap" parent="."]
 tile_set = ExtResource("2_nmojw")

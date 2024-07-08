@@ -13,7 +13,7 @@ namespace Njord
     public partial class MapPresentation : TileMap
     {
         private static readonly Vector2I OVERLAY_TILE_COORDS = new Vector2I(0, 0); 
-        private static readonly float[] ZOOM_BOUNDS = new float[] { 0.5f, 2f };
+        private static readonly float[] ZOOM_BOUNDS = new float[] { 0.35f, 2f };
 
         private Camera2D _camera;
         private WorldMap _worldMap;
@@ -46,6 +46,8 @@ namespace Njord
             SetupTerrain();
             SetupOverlay();
             SetupRivers();
+
+            GetViewport().GetCamera2D().Position = ToGlobal(MapToLocal(new Vector2I(_worldMap.Width / 2, _worldMap.Height / 2)));
 
             //Camera.main.transform.position = new Vector3(_worldMap.Width * MapPosition.InnerRadius * 0.5f, _worldMap.Height * 0.5f, -10);
             //Camera.main.orthographicSize = _worldMap.Width / 4;

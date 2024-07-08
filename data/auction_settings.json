@@ -1,0 +1,5 @@
+{
+	"asset_type": "auction_settings",
+	"open_bidding_starting_bid": 5000,
+    "open_bidding_bid_increment": 500
+}

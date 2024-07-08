@@ -1,5 +1,4 @@
 {
-	"name": "fg_lake_and_river",
 	"asset_type": "feature_generator",
 	"type": "lake_and_river_generator",
 	"min_rivers": 8,

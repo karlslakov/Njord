@@ -7,12 +7,20 @@ namespace Njord
     {
         public int MaxEntities;
         public Fix64 DeltaTime;
+        public Fix64 PreGamePauseDuration;
+        public Fix64 BiddingTimeMax;
+        public Fix64 BiddingTimeMin;
+        public Fix64 BiddingTimeDeltaPerBid;
+        public Fix64 FactionSelectTime;
+        public Fix64 RoundTime;
     }
     public class NjordGame
     {
         public static NjordGame Instance { get; private set; }
 
         private static bool _staticInitializersCalled = false;
+
+        private bool _dirty = false;
 
         private EntityRegistry _registry;
         private DependencyInjector _dependencies;
@@ -23,6 +31,9 @@ namespace Njord
         public DependencyInjector Dependencies { get { return _dependencies; } }
         public Fix64 DeltaTime { get; private set; }
         public EntityRegistry Registry { get { return _registry; } }
+        public NjordSettings Settings { get; }
+
+        public event Action<NjordGame> Dirty;
 
         public NjordGame(NjordSettings settings)
         {
@@ -39,6 +50,8 @@ namespace Njord
                 }
                 _staticInitializersCalled = true;
             }
+
+            Settings = settings;
 
             DeltaTime = settings.DeltaTime;
 
@@ -95,6 +108,14 @@ namespace Njord
             _dependencies.RegisterDependency(generatingMap.Data);
         }
 
+        public void RunCommand<T>(T command, PlayerID player) where T:  ICommand
+        {
+            _dirty = false;
+            command.Execute(this, player);
+            if (_dirty)
+                Dirty?.Invoke(this);
+        }
+
         public void RegisterDependency<T>(T dep)
         {
             _dependencies.RegisterDependency(dep);
@@ -109,13 +130,23 @@ namespace Njord
         public void Start()
         {
             _dependencies.Start();
-            //_systems.OnStart();
+            foreach (var system in _systems)
+                system.Start(this);
+        }
+
+        public void SetDirty()
+        {
+            _dirty = true;
         }
 
         public void Tick()
         {
+            _dirty = false;
             foreach (var system in _systems)
                 system.Tick(this);
+
+            if (_dirty)
+                Dirty?.Invoke(this);
         }
 
     }

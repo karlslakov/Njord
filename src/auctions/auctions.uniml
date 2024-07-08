@@ -1,3 +1,5 @@
+asset [ isSingleton: true; ] AuctionSettings;
+
 component BidStateComponent {
 	PlayerID CurrentLeader;
 	Fix64 CurrentBid;
