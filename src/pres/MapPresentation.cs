@@ -32,6 +32,8 @@ namespace Njord
         private bool _isTileLitUp = false;
         private MapPosition _litUpTilePosition = new MapPosition();
 
+        public event Action<MapPosition> TileClicked;
+
         public override void _Ready()
         {
             _worldMap = NjordGame.Instance.Dependencies.Get<WorldMap>();
@@ -55,37 +57,6 @@ namespace Njord
 
         public override void _UnhandledInput(InputEvent @event)
         {
-            _clickDetected = false;
-            //HandlePanningAndZooming();
-
-            //if (UIHelpers.CursorIsOverUI())
-            //    return;
-
-
-
-            if (_clickDetected)
-            {
-                // _eventManager.Fire(new MapTileClickedEvent(newPosition));
-            }
-
-            if (@event is InputEventMouseButton buttonEvent && buttonEvent.ButtonIndex == MouseButton.Left)
-            {
-                if (!_isMouseDown && buttonEvent.Pressed)
-                {
-                    _lastPanPosition = _startClickPosition = buttonEvent.Position;
-                    _isMouseDown = true;
-                    _mouseDownStartTime = Time.GetTicksMsec();
-                }
-                else if (_isMouseDown && !buttonEvent.Pressed)
-                {
-                    _isMouseDown = false;
-                    if (Time.GetTicksMsec() - _mouseDownStartTime <= 300f && _startClickPosition.DistanceTo(GetLocalMousePosition()) < 20)
-                    {
-                        _clickDetected = true;
-                    }
-                }
-            }
-
             if (@event is InputEventMouseMotion motionEvent)
             {
                 Vector2I mapPos = LocalToMap(ToLocal(GetGlobalMousePosition()));
@@ -105,6 +76,25 @@ namespace Njord
 
                 if (_isMouseDown)
                     PanCamera(motionEvent.Position);
+            }
+
+            if (@event is InputEventMouseButton buttonEvent && buttonEvent.ButtonIndex == MouseButton.Left)
+            {
+                if (!_isMouseDown && buttonEvent.Pressed)
+                {
+                    _lastPanPosition = _startClickPosition = buttonEvent.Position;
+                    _isMouseDown = true;
+                    _mouseDownStartTime = Time.GetTicksMsec();
+                }
+                else if (_isMouseDown && !buttonEvent.Pressed)
+                {
+                    _isMouseDown = false;
+                    
+                    if (Time.GetTicksMsec() - _mouseDownStartTime <= 300 && _startClickPosition.DistanceTo(buttonEvent.Position) < 20)
+                    {
+                        TileClicked?.Invoke(_litUpTilePosition);
+                    }
+                }
             }
 
             float scroll = @event.GetActionStrength("mouse_wheel_up") - Input.GetActionStrength("mouse_wheel_down");

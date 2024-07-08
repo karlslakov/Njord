@@ -41,12 +41,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "Player Name"
 
-[node name="BidPanel" parent="Control" instance=ExtResource("2_ro3tv")]
+[node name="GameStatePanel" parent="Control" instance=ExtResource("3_regdy")]
 layout_mode = 1
+grow_horizontal = 2
 
 [node name="SelectedTilePanel" parent="Control" instance=ExtResource("4_c1n4t")]
 layout_mode = 1
 
-[node name="GameStatePanel" parent="Control" instance=ExtResource("3_regdy")]
+[node name="BidPanel" parent="Control" instance=ExtResource("2_ro3tv")]
 layout_mode = 1
-grow_horizontal = 2

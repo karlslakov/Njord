@@ -1,4 +1,6 @@
-[gd_scene format=3 uid="uid://ui48ynbvrwot"]
+[gd_scene load_steps=2 format=3 uid="uid://ui48ynbvrwot"]
+
+[ext_resource type="Script" path="res://src/ui/SelectedTilePanelController.cs" id="1_yx5i3"]
 
 [node name="SelectedTilePanel" type="Panel"]
 anchors_preset = -1
@@ -9,3 +11,14 @@ anchor_bottom = 0.9
 offset_left = -100.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_yx5i3")
+
+[node name="Button" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+offset_right = 30.0
+offset_bottom = 30.0
+grow_horizontal = 0
+text = "X"
+
+[connection signal="pressed" from="Button" to="." method="_exitClicked"]
