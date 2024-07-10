@@ -45,6 +45,41 @@ namespace Njord
             entity.Add(_bidStateComponent);
         }
     }
+    public unsafe partial struct BuildingComponent : IComponent
+    {
+        public MapPosition Position;
+        public PlayerID Owner;
+        public void Serialize(ISerializer serializer)
+        {
+            Position.Serialize(serializer);
+            Owner.Serialize(serializer);
+        }
+    }
+    public partial class BuildingComponentBlueprint : IBlueprintSchema
+    {
+        private BuildingComponent _buildingComponent;
+    
+        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+            _buildingComponent.Position = MapPosition.FromJson(json.GetProperty("position"), stringRegistry);
+            _buildingComponent.Owner = new PlayerID(json.GetProperty("owner").GetUInt32());
+        }
+        public void ApplyToEntity(Entity entity)
+        {
+            entity.Add(_buildingComponent);
+        }
+    }
+    public class FactionAssetBase : IAsset
+    {
+        public StringID AssetNameID { get; set; }
+        public bool IsSingleton { get { return false; } }
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+        }
+    }
+    public unsafe partial class Faction : FactionAssetBase
+    {
+    }
     public enum GameState
     {
         Waiting,
@@ -224,11 +259,17 @@ namespace Njord
     public unsafe partial struct PlayerComponent : IComponent
     {
         public StringID Name;
+        public PlayerID ID;
         public EntityId ResourceEntity;
+        public StringID Faction;
+        public MapPosition HQPosition;
         public void Serialize(ISerializer serializer)
         {
             Name.Serialize(serializer);
+            ID.Serialize(serializer);
             ResourceEntity.Serialize(serializer);
+            Faction.Serialize(serializer);
+            HQPosition.Serialize(serializer);
         }
     }
     public partial class PlayerComponentBlueprint : IBlueprintSchema
@@ -238,7 +279,10 @@ namespace Njord
         public void Parse(JsonElement json, StringRegistry stringRegistry)
         {
             _playerComponent.Name = stringRegistry.GetId(json.GetProperty("name").GetString());
+            _playerComponent.ID = new PlayerID(json.GetProperty("i_d").GetUInt32());
             _playerComponent.ResourceEntity = EntityId.None;
+            _playerComponent.Faction = stringRegistry.GetId(json.GetProperty("faction").GetString());
+            _playerComponent.HQPosition = MapPosition.FromJson(json.GetProperty("h_q_position"), stringRegistry);
         }
         public void ApplyToEntity(Entity entity)
         {
@@ -302,6 +346,7 @@ namespace Njord
         {
             int index = ComponentId.NumComponents;
             ComponentId<BidStateComponent>.Initialize(index++);
+            ComponentId<BuildingComponent>.Initialize(index++);
             ComponentId<GameStateComponent>.Initialize(index++);
             ComponentId<PlayerComponent>.Initialize(index++);
             ComponentId<ResourceStoreComponent>.Initialize(index++);
@@ -313,6 +358,8 @@ namespace Njord
         {
             AssetFactories.AddFactory("auction_settings", () => new AuctionSettings());
             BlueprintSchemaFactories.AddFactory("bid_state", () => new BidStateComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("building", () => new BuildingComponentBlueprint());
+            AssetFactories.AddFactory("faction", () => new Faction());
             BlueprintSchemaFactories.AddFactory("game_state", () => new GameStateComponentBlueprint());
             AssetFactories.AddFactory("tile_type", () => new TileType());
             AssetFactories.AddFactory("map_gen_settings", () => new MapGenSettings());

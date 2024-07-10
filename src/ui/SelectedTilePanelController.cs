@@ -13,6 +13,8 @@ namespace Njord
         private Sprite2D _selectedIndicator;
         private MapPresentation _mapPresentation;
 
+        public static MapPosition SelectedTile;
+
         public override void _Ready()
         {
             _selectedIndicator = new Sprite2D();
@@ -31,6 +33,7 @@ namespace Njord
 
         private void TileClicked(MapPosition position)
         {
+            SelectedTile = position;
             _selectedIndicator.Visible = true;
             _selectedIndicator.Position = _mapPresentation.MapToLocal(position);
             Visible = true;
@@ -50,10 +53,15 @@ namespace Njord
             _selectedIndicator.Scale = Vector2.One * Mathf.Lerp(INDICATOR_SCALE_A, INDICATOR_SCALE_B, t);
         }
 
-        private void _exitClicked()
+        public void Close()
         {
             _selectedIndicator.Visible = false;
             Visible = false;
+        }
+
+        private void _exitClicked()
+        {
+            Close();
         }
 
         /*

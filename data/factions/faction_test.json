@@ -1,0 +1,6 @@
+{
+    "asset_type": "faction",
+    "display_name": "test faction 1",
+    "description": "this faction is for display purposes",
+    "hq_archetype": "hq_basic"
+}

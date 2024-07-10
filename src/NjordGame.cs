@@ -32,6 +32,8 @@ namespace Njord
         public Fix64 DeltaTime { get; private set; }
         public EntityRegistry Registry { get { return _registry; } }
         public NjordSettings Settings { get; }
+        public AssetDatabase Assets { get { return _assetDatabase; } }
+        public StringRegistry StringRegistry { get {  return _stringRegistry; } }
 
         public event Action<NjordGame> Dirty;
 
@@ -72,6 +74,13 @@ namespace Njord
             Instance = this;
         }
 
+        public EntityId CreateEntity(StringID blueprintId)
+        {
+            EntityBlueprint blueprint = _assetDatabase.GetAsset<EntityBlueprint>(blueprintId);
+            Entity entity = blueprint.CreateEntity(_registry);
+            return entity.Id;
+        }
+
         public void Initialize()
         {
             foreach (var singletonAsset in _assetDatabase.GetSingletons())
@@ -82,6 +91,19 @@ namespace Njord
             _dependencies.Connect();
 
             _dependencies.Init();
+
+            for (int i = 0; i < 4; i++)
+            {
+                EntityId entity = _registry.CreateEntity();
+                _registry.AddComponent(entity, new PlayerComponent
+                {
+                    Faction = StringID.None,
+                    HQPosition = new MapPosition(-1, -1),
+                    ID = new PlayerID((uint)(i + 1)),
+                    Name = _stringRegistry.GetId("player " + i),
+                    ResourceEntity = EntityId.None,
+                });
+            }
 
             //_systems.Setup();
 

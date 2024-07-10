@@ -1,0 +1,5 @@
+component BuildingComponent { 
+	MapPosition Position;
+	PlayerID Owner;
+}
+

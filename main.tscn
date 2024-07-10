@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3 uid="uid://dybi0n73mfh3d"]
+[gd_scene load_steps=6 format=3 uid="uid://dybi0n73mfh3d"]
 
 [ext_resource type="Script" path="res://src/ClientGameRunner.cs" id="1_perk2"]
 [ext_resource type="TileSet" uid="uid://cd6sdjksf4ht3" path="res://tileset.tres" id="2_nmojw"]
 [ext_resource type="Script" path="res://src/pres/MapPresentation.cs" id="4_aatq1"]
+[ext_resource type="Script" path="res://src/pres/BuildingPresentation.cs" id="4_wtwjq"]
 [ext_resource type="PackedScene" uid="uid://ch2uplos5ssi6" path="res://ui/hud.tscn" id="5_hrjxr"]
 
 [node name="Main" type="Node"]
@@ -10,12 +11,15 @@
 [node name="GameRunner" type="Node2D" parent="."]
 script = ExtResource("1_perk2")
 
-[node name="HUD" parent="." instance=ExtResource("5_hrjxr")]
-
 [node name="TileMap" type="TileMap" parent="."]
 tile_set = ExtResource("2_nmojw")
 format = 2
 script = ExtResource("4_aatq1")
+
+[node name="Node2D" type="Node2D" parent="TileMap"]
+script = ExtResource("4_wtwjq")
+
+[node name="HUD" parent="." instance=ExtResource("5_hrjxr")]
 
 [node name="Node" type="Node" parent="."]
 
