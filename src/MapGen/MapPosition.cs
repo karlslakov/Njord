@@ -81,9 +81,14 @@ namespace Njord
 
             public bool Next(out MapPosition neighbour)
             {
+                if (_index >= NUM_NEIGHBOURS)
+                {
+                    neighbour = default;
+                    return false;
+                }
                 neighbour = _origin + ((_origin.Y % 2) == 0 ? _neighbourOffsetsEven[_index] : _neighbourOffsetsOdd[_index]);
                 _index++;
-                return _index < NUM_NEIGHBOURS;
+                return true;
             }
 
             // NOT FOR USE AT RUNTIME -- ALLOCATES

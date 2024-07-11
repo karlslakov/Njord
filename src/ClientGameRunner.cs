@@ -5,6 +5,8 @@ namespace Njord
 {
     public partial class ClientGameRunner : Node
     {
+        static readonly Fix64 WaitTimeMulti = (Fix64)0.1;
+
         public NjordGame Game;
 
         public override void _Ready()
@@ -14,12 +16,13 @@ namespace Njord
                 MaxEntities = 2000,
                 DeltaTime = (Fix64)(1f / (float)Engine.PhysicsTicksPerSecond),
 
-                PreGamePauseDuration = (Fix64)2,
-                BiddingTimeMax = (Fix64)10,
+                PreGamePauseDuration = (Fix64)30 * WaitTimeMulti,
+                BiddingTimeMax = (Fix64)10 * WaitTimeMulti,
                 BiddingTimeMin = (Fix64)2,
                 BiddingTimeDeltaPerBid = (Fix64)1,
                 RoundTime = (Fix64)180,
-                FactionSelectTime = (Fix64)30
+                FactionSelectTime = (Fix64)30,
+                NumPlayers = 4
             });
 
             Game.LoadData("data/");
@@ -49,6 +52,7 @@ namespace Njord
         {
             Game.RegisterSystem(new GameStateSystem());
             Game.RegisterSystem(new AuctionSystem());
+            Game.RegisterSystem(new PlayerSystem());
         }
 
         public override void _PhysicsProcess(double delta)

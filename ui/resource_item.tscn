@@ -1,0 +1,45 @@
+[gd_scene load_steps=2 format=3 uid="uid://dflnf5a2uuymo"]
+
+[ext_resource type="Script" path="res://src/ui/ResourceItemController.cs" id="1_0451k"]
+
+[node name="ResourceItem" type="Panel"]
+custom_minimum_size = Vector2(0, 30)
+script = ExtResource("1_0451k")
+
+[node name="ResourceStash" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -55.0
+offset_top = -8.5
+offset_bottom = 8.5
+grow_horizontal = 0
+grow_vertical = 2
+text = "42(+3.1)"
+
+[node name="ResourcePrice" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 80.0
+offset_top = -8.5
+offset_right = 46.0
+offset_bottom = 8.5
+grow_vertical = 2
+text = "12.45$ (-16%)"
+
+[node name="ResourceName" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 4.0
+offset_top = -8.5
+offset_right = 38.0
+offset_bottom = 8.5
+grow_vertical = 2
+text = "Lumber"

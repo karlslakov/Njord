@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3 uid="uid://ch2uplos5ssi6"]
+[gd_scene load_steps=6 format=3 uid="uid://ch2uplos5ssi6"]
 
 [ext_resource type="Theme" uid="uid://b7c1ersad6fnt" path="res://ui/defalt_theme.tres" id="1_uklay"]
 [ext_resource type="PackedScene" uid="uid://u8lolg4fxgl7" path="res://ui/bid_panel.tscn" id="2_ro3tv"]
 [ext_resource type="PackedScene" uid="uid://ci5avjqvacb5p" path="res://ui/game_state_panel.tscn" id="3_regdy"]
 [ext_resource type="PackedScene" uid="uid://ui48ynbvrwot" path="res://ui/selected_tile_panel.tscn" id="4_c1n4t"]
+[ext_resource type="PackedScene" uid="uid://urnql6no6pu7" path="res://ui/resources_panel.tscn" id="5_51lij"]
 
 [node name="HUD" type="CanvasLayer"]
 
@@ -43,6 +44,9 @@ text = "Player Name"
 
 [node name="GameStatePanel" parent="Control" instance=ExtResource("3_regdy")]
 layout_mode = 1
+anchors_preset = -1
+offset_left = -180.0
+offset_right = 180.0
 grow_horizontal = 2
 
 [node name="SelectedTilePanel" parent="Control" instance=ExtResource("4_c1n4t")]
@@ -50,3 +54,7 @@ layout_mode = 1
 
 [node name="BidPanel" parent="Control" instance=ExtResource("2_ro3tv")]
 layout_mode = 1
+
+[node name="ResourcesPanel" parent="Control" instance=ExtResource("5_51lij")]
+layout_mode = 1
+anchors_preset = -1

@@ -2,5 +2,9 @@
     "asset_type": "faction",
     "display_name": "test faction 1",
     "description": "this faction is for display purposes",
-    "hq_archetype": "hq_basic"
+    "hq_archetype": "hq_basic",
+    "starting_resources": {
+        "resource_money": 50,
+        "resource_lumber": 25
+    }
 }

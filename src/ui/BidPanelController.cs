@@ -11,8 +11,8 @@ namespace Njord
 		private Label _currentBid;
 		private Control _bidTimer;
 		private Button _bidButton;
-		
-		public override void _Ready()
+
+        public override void _Ready()
 		{
 			_bidName = (Label)FindChild("BidName");
 			_timeRemaining = (Label)FindChild("TimeRemaining");
@@ -21,8 +21,8 @@ namespace Njord
 			_bidButton = (Button)FindChild("BidButton");
 			_bidTimer = (Control)FindChild("BidTimer");
 
-			OnGameDirty(NjordGame.Instance);
 			NjordGame.Instance.Dirty += OnGameDirty;
+			OnGameDirty(NjordGame.Instance);
 		}
 
 		

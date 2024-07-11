@@ -1,0 +1,50 @@
+﻿using Godot;
+using Unicorn;
+
+namespace Njord
+{
+    public partial class PropertyPresentation : Node
+    {
+        private Dictionary<EntityId, Sprite2D> _propertyCircles = new Dictionary<EntityId, Sprite2D>();
+        private List<EntityId> _destroyedPropertyScratchpad = new List<EntityId>();
+
+        private MapPresentation _mapPresentation;
+        private Texture2D _propertyTex;
+
+        public override void _Ready()
+        {
+            _propertyTex = GD.Load<Texture2D>("res://ui/propertycircle.png");
+            _mapPresentation = GetNode<MapPresentation>("/root/Main/TileMap");
+            NjordGame.Instance.Dirty += OnGameDirty;
+        }
+
+        private void OnGameDirty(NjordGame game)
+        {
+            var view = game.Registry.View<OwnedPropertyComponent>();
+            _destroyedPropertyScratchpad.AddRange(_propertyCircles.Keys);
+
+            while (view.NextC(out EntityId entity, out OwnedPropertyComponent component))
+            {
+                if (_propertyCircles.ContainsKey(entity))
+                {
+                    _destroyedPropertyScratchpad.Remove(entity);
+                    continue;
+                }
+                Sprite2D propertySprite = new Sprite2D();
+                propertySprite.Modulate = PlayerColors.GetColor(component.Owner);
+                propertySprite.Texture = _propertyTex;
+                propertySprite.Scale = new Vector2(0.3f, 0.3f);
+                propertySprite.Position = _mapPresentation.MapToLocal(new Vector2I(component.Position.X, component.Position.Y));
+                AddChild(propertySprite);
+                _propertyCircles.Add(entity, propertySprite);
+            }
+
+            foreach (var destroyedBuilding in _destroyedPropertyScratchpad)
+            {
+                _propertyCircles[destroyedBuilding].QueueFree();
+                _propertyCircles.Remove(destroyedBuilding);
+            }
+            _destroyedPropertyScratchpad.Clear();
+        }
+    }
+}

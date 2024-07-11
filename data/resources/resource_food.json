@@ -1,0 +1,7 @@
+{
+    "asset_type": "njord_resource",
+    "display_name": "Food",
+    "is_tradable": true,
+    "tier": 1,
+    "display_order": 0
+}

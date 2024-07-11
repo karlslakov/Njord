@@ -28,19 +28,17 @@ namespace Njord
 				_factionsContainer.AddChild(tab);
 			}
 
-			OnGameDirty(NjordGame.Instance);
-			NjordGame.Instance.Dirty += OnGameDirty;
-		}
+            NjordGame.Instance.Dirty += OnGameDirty;
+            OnGameDirty(NjordGame.Instance);
+        }
 
-		
-		public void OnGameDirty(NjordGame game)
+
+        public void OnGameDirty(NjordGame game)
 		{
             GameState gameState = NjordGame.Instance.Dependencies.Get<GameStateService>().GetGameState();
             switch (gameState)
             {
-				case GameState.PreGamePause:
 				case GameState.FactionSelect:
-				case GameState.OpenBidding:
 					Visible = true;
 					break;
 				default: Visible = false;

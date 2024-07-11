@@ -13,8 +13,8 @@ namespace Njord
             _helperText = (Label)FindChild("HelperText");
             _roundTimer = (Control)FindChild("RoundTimer");
 
-            OnGameDirty(NjordGame.Instance);
             NjordGame.Instance.Dirty += OnGameDirty;
+            OnGameDirty(NjordGame.Instance);
         }
 
         public void OnGameDirty(NjordGame game)

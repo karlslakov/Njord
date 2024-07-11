@@ -289,6 +289,41 @@ namespace Njord
             entity.Add(_playerComponent);
         }
     }
+    public unsafe partial struct OwnedPropertyComponent : IComponent
+    {
+        public PlayerID Owner;
+        public MapPosition Position;
+        public void Serialize(ISerializer serializer)
+        {
+            Owner.Serialize(serializer);
+            Position.Serialize(serializer);
+        }
+    }
+    public partial class OwnedPropertyComponentBlueprint : IBlueprintSchema
+    {
+        private OwnedPropertyComponent _ownedPropertyComponent;
+    
+        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+            _ownedPropertyComponent.Owner = new PlayerID(json.GetProperty("owner").GetUInt32());
+            _ownedPropertyComponent.Position = MapPosition.FromJson(json.GetProperty("position"), stringRegistry);
+        }
+        public void ApplyToEntity(Entity entity)
+        {
+            entity.Add(_ownedPropertyComponent);
+        }
+    }
+    public class NjordResourceAssetBase : IAsset
+    {
+        public StringID AssetNameID { get; set; }
+        public bool IsSingleton { get { return false; } }
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+        }
+    }
+    public unsafe partial class NjordResource : NjordResourceAssetBase
+    {
+    }
     public unsafe partial struct ResourceStoreComponent : IComponent
     {
         public EntityId ResourcesListHead;
@@ -349,6 +384,7 @@ namespace Njord
             ComponentId<BuildingComponent>.Initialize(index++);
             ComponentId<GameStateComponent>.Initialize(index++);
             ComponentId<PlayerComponent>.Initialize(index++);
+            ComponentId<OwnedPropertyComponent>.Initialize(index++);
             ComponentId<ResourceStoreComponent>.Initialize(index++);
             ComponentId<ResourceStoreChildComponent>.Initialize(index++);
             RegisterFactories();
@@ -366,6 +402,8 @@ namespace Njord
             AssetFactories.AddFactory("noise_map", () => new NoiseMap());
             AssetFactories.AddFactory("feature_generator", () => new FeatureGenerator());
             BlueprintSchemaFactories.AddFactory("player", () => new PlayerComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("owned_property", () => new OwnedPropertyComponentBlueprint());
+            AssetFactories.AddFactory("njord_resource", () => new NjordResource());
             BlueprintSchemaFactories.AddFactory("resource_store", () => new ResourceStoreComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("resource_store_child", () => new ResourceStoreChildComponentBlueprint());
         }

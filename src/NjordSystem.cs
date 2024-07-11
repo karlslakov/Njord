@@ -4,5 +4,6 @@
     {
         public virtual void Start(NjordGame game) { }
         public virtual void Tick(NjordGame game) { }
+        public virtual void OnDirty(NjordGame game) { }
     }
 }

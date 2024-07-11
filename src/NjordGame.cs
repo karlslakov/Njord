@@ -13,6 +13,7 @@ namespace Njord
         public Fix64 BiddingTimeDeltaPerBid;
         public Fix64 FactionSelectTime;
         public Fix64 RoundTime;
+        public int NumPlayers;
     }
     public class NjordGame
     {
@@ -92,19 +93,6 @@ namespace Njord
 
             _dependencies.Init();
 
-            for (int i = 0; i < 4; i++)
-            {
-                EntityId entity = _registry.CreateEntity();
-                _registry.AddComponent(entity, new PlayerComponent
-                {
-                    Faction = StringID.None,
-                    HQPosition = new MapPosition(-1, -1),
-                    ID = new PlayerID((uint)(i + 1)),
-                    Name = _stringRegistry.GetId("player " + i),
-                    ResourceEntity = EntityId.None,
-                });
-            }
-
             //_systems.Setup();
 
             _dependencies.LateInit();
@@ -132,10 +120,21 @@ namespace Njord
 
         public void RunCommand<T>(T command, PlayerID player) where T:  ICommand
         {
-            _dirty = false;
             command.Execute(this, player);
-            if (_dirty)
-                Dirty?.Invoke(this);
+            Clean();
+        }
+
+        private void Clean()
+        {
+            if (!_dirty) return;
+
+            while (_dirty)
+            {
+                _dirty = false;
+                foreach (var system in _systems)
+                    system.OnDirty(this);
+            }
+            Dirty?.Invoke(this);
         }
 
         public void RegisterDependency<T>(T dep)
@@ -154,6 +153,7 @@ namespace Njord
             _dependencies.Start();
             foreach (var system in _systems)
                 system.Start(this);
+            Clean();
         }
 
         public void SetDirty()
@@ -163,12 +163,9 @@ namespace Njord
 
         public void Tick()
         {
-            _dirty = false;
             foreach (var system in _systems)
                 system.Tick(this);
-
-            if (_dirty)
-                Dirty?.Invoke(this);
+            Clean();
         }
 
     }

@@ -1,0 +1,7 @@
+{
+    "asset_type": "njord_resource",
+    "display_name": "Coal",
+    "is_tradable": true,
+    "tier": 2,
+    "display_order": 6
+}

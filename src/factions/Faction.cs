@@ -8,12 +8,14 @@ namespace Njord
         public StringID DisplayName;
         public StringID Description;
         public StringID HQArchetpye;
+        public ResourceDict StartingResources;
 
         public override void Parse(JsonElement json, StringRegistry stringRegistry)
         {
             DisplayName = json.GetProperty("display_name").GetId(stringRegistry);
             Description = json.GetProperty("description").GetId(stringRegistry);
             HQArchetpye = json.GetProperty("hq_archetype").GetId(stringRegistry);
+            StartingResources = json.GetProperty("starting_resources").GetResourceDict(stringRegistry);
         }
     }
 }
