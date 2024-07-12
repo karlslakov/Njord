@@ -1,0 +1,14 @@
+{
+	"asset_type": "feature_generator",
+	"type": "tiered_ring_generator",
+	"base_tile": "tile_mountain",
+	"high_tier_tile": "tile_high_mountain",
+	"mid_tier_tile": "tile_mountain",
+	"low_tier_tile": "tile_grassland",
+	"count_water_as_base": true,
+	"min_high_tier_tiles": 6,
+	"max_high_tier_tiles": 8,
+	"min_mid_tier_tiles": 20,
+	"max_mid_tier_tiles": 30,
+	"sum_neighbour_rounds": 2
+}

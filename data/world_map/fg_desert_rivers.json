@@ -1,0 +1,8 @@
+{
+	"asset_type": "feature_generator",
+	"type": "tagged_land_modifier",
+	"base_tile": "tile_desert",
+	"change_to_tile": "tile_grassland",
+	"tag": "river",
+	"include_neighbours": false
+}

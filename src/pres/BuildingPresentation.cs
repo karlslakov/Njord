@@ -42,7 +42,7 @@ namespace Njord
                 }
                 BuildingAsset building = new BuildingAsset();
                 building.Text = game.StringRegistry.GetString(blueprint.BlueprintName);
-                building.Position = _mapPresentation.MapToLocal(new Vector2I(component.Position.X, component.Position.Y));
+                building.Position = _mapPresentation.MapToLocal(component.Position);
                 AddChild(building);
                 _buildings.Add(entity, building);
             }

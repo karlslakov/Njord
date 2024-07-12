@@ -184,7 +184,7 @@ namespace Njord
                 float tAlongSin = RandomRange(0.0f, 10.0f);
                 float freq = RandomRange(0.8f, 1.2f);
                 float dt = 4.0f / density;
-                float amplitude = RandomRange(5f, 10f);
+                float amplitude = RandomRange(10f, 20f);
 
                 for (int i = 0; i < river.Count; i++)
                 {
@@ -225,7 +225,7 @@ namespace Njord
                         bezierPoint += amplitude * Mathf.Sin(tAlongSin * freq) * bezierDerivOrth;
                         line.AddPoint(bezierPoint);
                         //AddChild(new CircleBlob { Position = bezierPoint });
-                        tAlongSin += dt;
+                        tAlongSin += dt * RandomRange(0.5f, 1.5f);
                     }
                 }
 

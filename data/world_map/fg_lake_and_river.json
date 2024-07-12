@@ -1,14 +1,14 @@
 {
 	"asset_type": "feature_generator",
 	"type": "lake_and_river_generator",
-	"min_rivers": 8,
-	"max_rivers": 11,
+	"min_rivers": 5,
+	"max_rivers": 8,
 	"height_map": "noisemap_height",
 	"rainfall_map": "noisemap_rainfall",
 	"mountain_map": "noisemap_mountain",
-	"height_map_weight": 2,
-	"rainfall_map_weight": 1,
-	"mountain_map_weight": 1,
+	"height_map_weight": 1,
+	"rainfall_map_weight": 0.5,
+	"mountain_map_weight": 0.5,
 	"min_length_to_count_as_river": 4,
 	"min_length_to_exist": 3,
 	"start_location_prob_shift_up_height": 0.5,
@@ -18,5 +18,7 @@
 	"min_big_lakes": 0,
 	"max_big_lakes": 3,
 	"min_tiles_in_big_lakes": 5,
-	"max_tiles_in_big_lakes": 15
+	"max_tiles_in_big_lakes": 15,
+	"exclude_tiles" : [ "tile_deep_desert" ],
+	"river_momentum" : 4
 }

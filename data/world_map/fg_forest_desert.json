@@ -6,7 +6,7 @@
 			"tile": "tile_forest",
 			"rules": [
 				{
-					"exclude_tiles": [ "tile_shallows", "tile_ocean" ],
+					"exclude_tiles": [ "tile_shallows", "tile_ocean", "tile_high_mountain", "tile_mountain", "tile_lake" ],
 					"noise_maps": [ "noisemap_rainfall" ],
 					"min": 0.10
 				}
@@ -16,9 +16,9 @@
 			"tile": "tile_desert",
 			"rules": [
 				{
-					"exclude_tiles": [ "tile_shallows", "tile_ocean" ],
+					"exclude_tiles": [ "tile_shallows", "tile_ocean", "tile_high_mountain", "tile_mountain", "tile_lake" ],
 					"noise_maps": [ "noisemap_rainfall" ],
-					"max": -0.3
+					"max": 0
 				}
 			]
 		}

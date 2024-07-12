@@ -1,0 +1,14 @@
+{
+	"asset_type": "feature_generator",
+	"type": "tiered_ring_generator",
+	"base_tile": "tile_desert",
+	"high_tier_tile": "tile_deep_desert",
+	"mid_tier_tile": "tile_desert",
+	"low_tier_tile": "tile_grassland",
+	"count_water_as_base": false,
+	"min_high_tier_tiles": 2,
+	"max_high_tier_tiles": 4,
+	"min_mid_tier_tiles": 18,
+	"max_mid_tier_tiles": 24,
+	"sum_neighbour_rounds": 2
+}

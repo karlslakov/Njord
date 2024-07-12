@@ -1,5 +1,7 @@
 ﻿using Godot;
+using Godot.NativeInterop;
 using System.ComponentModel.DataAnnotations;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Xml;
 using Unicorn;
@@ -219,9 +221,13 @@ namespace Njord
         private StringID _rainfallMap;
         private StringID _mountainMap;
 
+        private StringSetID _excludeTiles;
+
         private float _heightMapWeight;
         private float _rainfallMapWeight;
         private float _mountainMapWeight;
+
+        private float _riverMomentum;
 
         private float _startLocationProbsShiftUpHeight;
 
@@ -295,6 +301,7 @@ namespace Njord
                 float curr = SumHeight(map, startLocation.X, startLocation.Y);
                 float momentumX = 0;
                 float momentumY = 0;
+                float currMomentum = _riverMomentum;
                 MapPosition currLocation = startLocation;
                 while (true)
                 {
@@ -309,8 +316,10 @@ namespace Njord
                     for (int i = 0; i < neighbours.Length; i++)
                     {
                         if (river.Contains(neighbours[i])) continue;
+                        if (map.StringRegistry.Contains(_excludeTiles, map.Data.GetTile(neighbours[i]).TileType)) continue;
                         int dx = neighbours[i].X - currLocation.X;
                         int dy = neighbours[i].Y - currLocation.Y;
+
                         float height = SumHeight(map, neighbours[i]) - (momentumX * dx) - (momentumY * dy);
                         if (height < best)
                         {
@@ -320,8 +329,9 @@ namespace Njord
                     }
                     if (bestNeighbour == -1)
                         break;
-                    momentumX = neighbours[bestNeighbour].X.CompareTo(currLocation.X) * Math.Max(curr - best, 0);
-                    momentumY = neighbours[bestNeighbour].Y.CompareTo(currLocation.Y) * Math.Max(curr - best, 0);
+                    momentumX = neighbours[bestNeighbour].X.CompareTo(currLocation.X) * currMomentum * Math.Max(curr - best, 0);
+                    momentumY = neighbours[bestNeighbour].Y.CompareTo(currLocation.Y) * currMomentum * Math.Max(curr - best, 0);
+                    //currMomentum = Mathf.Max(currMomentum - 0.6f, 0f);
                     currLocation = neighbours[bestNeighbour];
                     curr = best;
                 }
@@ -426,6 +436,8 @@ namespace Njord
             _maxLakesBig = json.GetProperty("max_big_lakes").GetInt32();
             _minLakeTilesInBigLakes = json.GetProperty("min_tiles_in_big_lakes").GetInt32();
             _maxLakeTilesInBigLakes = json.GetProperty("max_tiles_in_big_lakes").GetInt32();
+            _riverMomentum = json.GetProperty("river_momentum").GetSingle();
+            _excludeTiles = stringRegistry.GetId(json.GetProperty("exclude_tiles").GetIds(stringRegistry));
         }
     }
 
@@ -577,7 +589,7 @@ namespace Njord
                     var neighbours = new MapPosition(x, y).GetNeighbours();
                     while (neighbours.Next(out var neighbour))
                     {
-                        if (map.Data.GetTile(neighbour).TileType != _baseTile)
+                        if (!map.Data.IsInBounds(neighbour) || map.Data.GetTile(neighbour).TileType != _baseTile)
                             continue;
                         newScores[x, y] += scores[neighbour.X, neighbour.Y];
                     }

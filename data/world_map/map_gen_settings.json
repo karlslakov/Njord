@@ -8,10 +8,13 @@
 	"ordered_feature_generators" : [
 		"fg_oceans",
 		"fg_fill_inland_oceans",
-		"fg_forest_desert",
-		"fg_mountains",
 		"fg_lake_and_river",
+		"fg_mountains",
+		"fg_high_mountain",
+		"fg_forest_desert",
 		"fg_sparse_dense_forest",
+		"fg_desert_rivers",
+		"fg_deep_desert",
 		"fg_farmland"
 	]
 }

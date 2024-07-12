@@ -5,7 +5,8 @@
 	"rules": [
 		{
 			"noise_maps": [ "noisemap_height", "noisemap_mountain" ],
-			"min": 1.4
+			"exclude_tiles": [ "tile_lake" ],
+			"min": 0.9
 		}
 	]
 }
