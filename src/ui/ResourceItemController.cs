@@ -26,13 +26,23 @@ namespace Njord
             if (!Visible) return;
 
             _resourceName.Text = game.Assets.GetAsset<NjordResource>(Resource).DisplayName;
+            EntityId localPlayer = game.Dependencies.Get<PlayerSystem>().GetPlayer(game.LocalPlayer);
 
-            var view = game.Registry.View<ResourceStoreChildComponent>();
-            while (view.NextC(out _, out var component))
+            var stashView = game.Registry.View<ResourceStoreChildComponent>();
+            while (stashView.NextC(out _, out var component))
+            {
+                if (component.Owner == localPlayer && component.Resource == Resource)
+                {
+                    _resourceStash.Text = component.Amount.ToOneDecimalPlaceString();
+                }
+            }
+
+            var marketView = game.Registry.View<ResourceMarketComponent>();
+            while (marketView.NextC(out _, out var component))
             {
                 if (component.Resource == Resource)
                 {
-                    _resourceStash.Text = component.Amount.ToOneDecimalPlaceString();
+                    _resourcePrice.Text = component.Price.ToCurrencyString();
                 }
             }
         }

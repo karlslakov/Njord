@@ -26,6 +26,6 @@ namespace Njord
         public unsafe GameState GetGameState()
         {
             return _getGameStateComponent()->State;
-        }        
+        }
     }
 }

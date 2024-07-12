@@ -17,43 +17,86 @@ namespace Njord
         {
             var view = game.Registry.View<PlayerComponent>();
 
-            while (view.Next(out _, out PlayerComponent* player))
+            PlayerComponent* player = null;
+            while (view.Next(out _, out player))
             {
                 if (player->ID != asPlayer)
                     continue;
 
-                player->HQPosition = Position;
-                player->Faction = Faction;
-
-                Faction faction = game.Assets.GetAsset<Faction>(Faction);
-                EntityId hqEntity = game.CreateEntity(faction.HQArchetpye);
-                game.Registry.AddComponent(hqEntity, new BuildingComponent
-                {
-                    Owner = asPlayer,
-                    Position = Position
-                });
-
-                var neighbours = Position.GetNeighbours();
-                while (neighbours.Next(out var neighbour))
-                {
-                    EntityId property = game.Registry.CreateEntity();
-                    game.Registry.AddComponent(property, new OwnedPropertyComponent
-                    {
-                        Owner = asPlayer,
-                        Position = neighbour
-                    });
-                }
-                EntityId sproperty = game.Registry.CreateEntity();
-                game.Registry.AddComponent(sproperty, new OwnedPropertyComponent
-                {
-                    Owner = asPlayer,
-                    Position = Position
-                });
-
-                ResourceUtils.AddResources(game, player->ResourceEntity, faction.StartingResources);
-
-                game.SetDirty();
+                break;
             }
+
+            player->HQPosition = Position;
+            player->Faction = Faction;
+
+            Faction faction = game.Assets.GetAsset<Faction>(Faction);
+            EntityId hqEntity = game.CreateEntity(faction.HQArchetpye);
+            game.Registry.AddComponent(hqEntity, new BuildingComponent
+            {
+                Owner = asPlayer,
+                Position = Position
+            });
+
+            var neighbours = Position.GetNeighbours();
+            while (neighbours.Next(out var neighbour))
+            {
+                EntityId property = game.Registry.CreateEntity();
+                game.Registry.AddComponent(property, new OwnedPropertyComponent
+                {
+                    Owner = asPlayer,
+                    Position = neighbour
+                });
+            }
+            EntityId hqproperty = game.Registry.CreateEntity();
+            game.Registry.AddComponent(hqproperty, new OwnedPropertyComponent
+            {
+                Owner = asPlayer,
+                Position = Position
+            });
+
+            var bidStateView = game.Registry.View<BidStateComponent>();
+            EntityId bidEntity = EntityId.None;
+            BidStateComponent* bidStateComponent;
+            bidStateView.Next(out bidEntity, out bidStateComponent);
+            
+            ResourceUtils.AddResources(game, player->ResourceEntity, faction.StartingResources);
+            ResourceUtils.AddResource(game, player->ResourceEntity, ResourceConstants.Debt, bidStateComponent->CurrentBid);
+
+            int numHQs = 0;
+            view = game.Registry.View<PlayerComponent>();
+            PlayerID unchosenPlayer = PlayerID.None;
+            while (view.Next(out _, out player))
+            {
+                if (player->HQPosition != new MapPosition(-1, -1))
+                    numHQs++;
+                else
+                    unchosenPlayer = player->ID;
+            }
+
+            if (numHQs < game.Settings.NumPlayers)
+            {
+                bidStateComponent->CurrentBid = Fix64.Zero;
+                bidStateComponent->CurrentLeader = unchosenPlayer;
+                bidStateComponent->InitialTime = bidStateComponent->RemainingTime = game.Settings.BiddingTimeMax;
+
+                var gameStateView = game.Registry.View<GameStateComponent>();
+                while (gameStateView.Next(out _, out var gameStateComponent))
+                {
+                    gameStateComponent->State = GameState.OpenBidding;
+                }
+            }
+            else
+            {
+                game.Registry.Destroy(bidEntity);
+
+                var gameStateView = game.Registry.View<GameStateComponent>();
+                while (gameStateView.Next(out _, out var gameStateComponent))
+                {
+                    gameStateComponent->State = GameState.ActiveRound;
+                }
+            }
+
+            game.SetDirty();
         }
     }
 }

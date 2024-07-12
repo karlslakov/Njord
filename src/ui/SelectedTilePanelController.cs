@@ -7,8 +7,8 @@ namespace Njord
     {
         private static Color INDICATOR_COLOR_A = new Color(1f, 50f / 255f, 0f);
         private static Color INDICATOR_COLOR_B = new Color(1f, 150f / 255f, 0f);
-        private const float INDICATOR_SCALE_A = 0.5f;
-        private const float INDICATOR_SCALE_B = 0.7f;
+        private const float INDICATOR_SCALE_A = 0.6f;
+        private const float INDICATOR_SCALE_B = 0.8f;
 
         private Sprite2D _selectedIndicator;
         private MapPresentation _mapPresentation;
@@ -18,7 +18,7 @@ namespace Njord
         public override void _Ready()
         {
             _selectedIndicator = new Sprite2D();
-            _selectedIndicator.Texture = GD.Load<Texture2D>("res://ui/selected_indicator.png");
+            _selectedIndicator.Texture = GD.Load<Texture2D>("res://art/selected_indicator.png");
 
             _mapPresentation = GetNode<MapPresentation>("/root/Main/TileMap");
             _mapPresentation.TileClicked += TileClicked;

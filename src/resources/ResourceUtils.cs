@@ -21,5 +21,40 @@ namespace Njord
                 next = component->Next;
             }
         }
+
+        public unsafe static void AddResource(NjordGame game, EntityId resourceEntity, StringID resource, Fix64 amount)
+        {
+            ResourceStoreComponent resourceStoreComponent = game.Registry.GetComponent<ResourceStoreComponent>(resourceEntity);
+
+            EntityId next = resourceStoreComponent.ResourcesListHead;
+            while (game.Registry.HasComponent<ResourceStoreChildComponent>(next))
+            {
+                ResourceStoreChildComponent* component = game.Registry.GetComponentPtr<ResourceStoreChildComponent>(next);
+                if (component->Resource == resource)
+                {
+                    component->Amount += amount;
+                    return;
+                }
+                next = component->Next;
+            }
+        }
+
+        public static unsafe Fix64 GetResource(NjordGame game, EntityId resourceEntity, StringID resource)
+        {
+            ResourceStoreComponent resourceStoreComponent = game.Registry.GetComponent<ResourceStoreComponent>(resourceEntity);
+
+            EntityId next = resourceStoreComponent.ResourcesListHead;
+            while (game.Registry.HasComponent<ResourceStoreChildComponent>(next))
+            {
+                ResourceStoreChildComponent resourceStoreChildComponent = game.Registry.GetComponent<ResourceStoreChildComponent>(next);
+                if (resourceStoreChildComponent.Resource == resource)
+                {
+                    return resourceStoreChildComponent.Amount;
+                }
+                next = resourceStoreChildComponent.Next;
+            }
+
+            return (Fix64)0;
+        }
     }
 }

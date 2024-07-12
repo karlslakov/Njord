@@ -8,8 +8,8 @@ namespace Njord
 
             Colors.Red,
             Colors.Blue,
-            Colors.Green,
-            Colors.Yellow
+            Colors.Purple,
+            Colors.Black
         };
 
         public static Color GetColor(PlayerID player)

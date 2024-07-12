@@ -1,6 +1,7 @@
-[gd_scene load_steps=6 format=3 uid="uid://ch2uplos5ssi6"]
+[gd_scene load_steps=7 format=3 uid="uid://ch2uplos5ssi6"]
 
 [ext_resource type="Theme" uid="uid://b7c1ersad6fnt" path="res://ui/defalt_theme.tres" id="1_uklay"]
+[ext_resource type="Script" path="res://src/ui/TopBarController.cs" id="2_m5qck"]
 [ext_resource type="PackedScene" uid="uid://u8lolg4fxgl7" path="res://ui/bid_panel.tscn" id="2_ro3tv"]
 [ext_resource type="PackedScene" uid="uid://ci5avjqvacb5p" path="res://ui/game_state_panel.tscn" id="3_regdy"]
 [ext_resource type="PackedScene" uid="uid://ui48ynbvrwot" path="res://ui/selected_tile_panel.tscn" id="4_c1n4t"]
@@ -24,6 +25,7 @@ anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 50.0
 grow_horizontal = 2
+script = ExtResource("2_m5qck")
 
 [node name="MarginContainer" type="MarginContainer" parent="Control/TopBar"]
 layout_mode = 1
@@ -34,13 +36,37 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 10
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Control/TopBar/MarginContainer"]
+[node name="Control" type="Control" parent="Control/TopBar/MarginContainer"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Control/TopBar/MarginContainer/HBoxContainer"]
-layout_mode = 2
+[node name="PlayerName" type="Label" parent="Control/TopBar/MarginContainer/Control"]
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 1.0
+offset_right = 138.0
 theme_override_font_sizes/font_size = 24
 text = "Player Name"
+vertical_alignment = 1
+
+[node name="Money" type="Label" parent="Control/TopBar/MarginContainer/Control"]
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 1.0
+offset_left = 200.0
+theme_override_font_sizes/font_size = 24
+text = "$4,149.00"
+vertical_alignment = 1
+
+[node name="Debt" type="Label" parent="Control/TopBar/MarginContainer/Control"]
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 1.0
+offset_left = 350.0
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0, 0, 1)
+theme_override_font_sizes/font_size = 24
+text = "$12,403.00"
+vertical_alignment = 1
 
 [node name="GameStatePanel" parent="Control" instance=ExtResource("3_regdy")]
 layout_mode = 1

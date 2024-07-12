@@ -48,7 +48,12 @@ namespace Njord
 
 		private void _onSelectPressed(StringID faction)
 		{
-            NjordGame.Instance.RunCommand(new PlaceHQCommand(faction, SelectedTilePanelController.SelectedTile), new PlayerID(1));
+			PlayerID auctionWinner = PlayerID.None;
+			var view = NjordGame.Instance.Registry.View<BidStateComponent>();
+			while (view.NextC(out _, out var bidStateComponent))
+				auctionWinner = bidStateComponent.CurrentLeader;
+
+            NjordGame.Instance.RunCommand(new PlaceHQCommand(faction, SelectedTilePanelController.SelectedTile), auctionWinner);
 			_selectedTilePanelController.Close();
         }
 	}

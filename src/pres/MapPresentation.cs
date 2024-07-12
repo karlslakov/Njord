@@ -1,8 +1,16 @@
 ﻿using Godot;
+using System.ComponentModel;
 using Unicorn;
 
 namespace Njord
 {
+    public partial class CircleBlob : Node2D
+    {
+        public override void _Draw()
+        {
+            DrawCircle(Vector2.Zero, 10, Colors.RebeccaPurple);
+        }
+    }
     public enum TileMapLayers : int
     {
         Terrain = 0,
@@ -31,6 +39,7 @@ namespace Njord
 
         private bool _isTileLitUp = false;
         private MapPosition _litUpTilePosition = new MapPosition();
+        private Sprite2D _hoveredTileIndicator;
 
         public event Action<MapPosition> TileClicked;
 
@@ -39,6 +48,11 @@ namespace Njord
             _worldMap = NjordGame.Instance.Dependencies.Get<WorldMap>();
             _assetDatabase = NjordGame.Instance.Dependencies.Get<AssetDatabase>();
             _camera = GetViewport().GetCamera2D();
+
+            _hoveredTileIndicator = new Sprite2D();
+            _hoveredTileIndicator.Modulate = Colors.Orchid;
+            _hoveredTileIndicator.Texture = GD.Load<Texture2D>("res://art/hoveredtile.png");
+            AddChild(_hoveredTileIndicator);
 
             while (GetLayersCount() < (int)TileMapLayers.Count)
             {
@@ -64,14 +78,18 @@ namespace Njord
 
                 if (_isTileLitUp || newPosition != _litUpTilePosition)
                 {
+                    _hoveredTileIndicator.Position = MapToLocal(newPosition);
+                    _litUpTilePosition = newPosition;
+                    /*
                     if (_isTileLitUp)
                     {
                         SetOverlayActive(_litUpTilePosition, false);
                     }
 
-                    _litUpTilePosition = newPosition;
+                    
                     _isTileLitUp = true;
                     SetOverlayActive(_litUpTilePosition, true);
+                    */
                 }
 
                 if (_isMouseDown)
@@ -124,6 +142,11 @@ namespace Njord
             _lastPanPosition = newPanPosition;
         }
 
+        void ModulateOverlay()
+        {
+            SetLayerModulate((int)TileMapLayers.GreyOverlay, new Color(Colors.White, 0.2f + (_camera.Zoom.X - ZOOM_BOUNDS[0]) / (ZOOM_BOUNDS[1] - ZOOM_BOUNDS[0])));
+        }
+
         void ZoomCamera(float offset, float speed)
         {
             if (offset == 0)
@@ -133,6 +156,7 @@ namespace Njord
 
             float size = Mathf.Clamp(_camera.Zoom.X + (offset * speed), ZOOM_BOUNDS[0], ZOOM_BOUNDS[1]);
             _camera.Zoom = new Vector2(size, size);
+            ModulateOverlay();
         }
 
         public void SetOverlayActive(MapPosition position, bool active)
@@ -153,12 +177,13 @@ namespace Njord
                 Line2D line = new Line2D();
                 line.BeginCapMode = Line2D.LineCapMode.Round;
                 line.EndCapMode = Line2D.LineCapMode.Round;
-                line.Modulate = Colors.Blue;
+                line.Modulate = Colors.DarkTurquoise;
 
                 Vector2[] points = new Vector2[river.Count];
+                float density = 40;
                 float tAlongSin = RandomRange(0.0f, 10.0f);
                 float freq = RandomRange(0.8f, 1.2f);
-                float dt = 0.1f;
+                float dt = 4.0f / density;
                 float amplitude = RandomRange(5f, 10f);
 
                 for (int i = 0; i < river.Count; i++)
@@ -173,8 +198,17 @@ namespace Njord
                     if (_worldMap.IsWaterTile(river[i]))
                     {
                         tAlongSin = RandomRange(0.0f, 10.0f);
+                        if (line.GetPointCount() > 0)
+                        {
+                            AddChild(line);
+                            line = new Line2D();
+                            line.BeginCapMode = Line2D.LineCapMode.Round;
+                            line.EndCapMode = Line2D.LineCapMode.Round;
+                            line.Modulate = Colors.DarkTurquoise;
+                        }
                         continue;
                     }
+
                     Vector2 lastCenter = i > 0 ? points[i - 1] : points[i];
                     Vector2 center = points[i];
                     Vector2 nextCenter = i < len - 1 ? points[i + 1] : points[i];
@@ -182,19 +216,23 @@ namespace Njord
                     Vector2 b = center;
                     Vector2 c = (center + nextCenter) / 2;
 
-                    for (int j = 0; j < 40; j++)
+                    for (int j = 0; j < density; j++)
                     {
-                        float t = (float)j / 40;
+                        float t = (float)j / density;
                         Vector2 bezierPoint = Bezier3(a, b, c, t);
                         Vector2 bezierDeriv = Bezier3Prime(a, b, c, t);
                         Vector2 bezierDerivOrth = new Vector2(-bezierDeriv.Y, bezierDeriv.X).Normalized();
                         bezierPoint += amplitude * Mathf.Sin(tAlongSin * freq) * bezierDerivOrth;
                         line.AddPoint(bezierPoint);
+                        //AddChild(new CircleBlob { Position = bezierPoint });
                         tAlongSin += dt;
                     }
                 }
 
-                AddChild(line);
+                if (line.GetPointCount() > 0)
+                    AddChild(line);
+                else
+                    line.QueueFree();
             }
 
             //riversOverlay.Texture = ImageTexture.CreateFromImage(riversImage);
@@ -204,11 +242,13 @@ namespace Njord
         private void SetupOverlay()
         {
             SetLayerModulate((int)TileMapLayers.LitOverlay, Colors.OrangeRed);
+            ModulateOverlay();
 
             for (int x = -100; x < _worldMap.Width + 100; x++)
             {
                 for (int y = -100; y < _worldMap.Height + 100; y++)
                 {
+                    //if (_worldMap.IsInBounds(x, y) && _worldMap.Tiles[x, y].TileType != NjordGame.Instance.StringRegistry.GetId("tile_ocean"))
                     SetCell((int)TileMapLayers.GreyOverlay, new Vector2I(x, y), 0, OVERLAY_TILE_COORDS, 0);
                 }
             }

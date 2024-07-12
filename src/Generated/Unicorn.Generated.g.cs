@@ -375,6 +375,30 @@ namespace Njord
             entity.Add(_resourceStoreChildComponent);
         }
     }
+    public unsafe partial struct ResourceMarketComponent : IComponent
+    {
+        public StringID Resource;
+        public Fix64 Price;
+        public void Serialize(ISerializer serializer)
+        {
+            Resource.Serialize(serializer);
+            serializer.Serialize(ref Price);
+        }
+    }
+    public partial class ResourceMarketComponentBlueprint : IBlueprintSchema
+    {
+        private ResourceMarketComponent _resourceMarketComponent;
+    
+        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+            _resourceMarketComponent.Resource = stringRegistry.GetId(json.GetProperty("resource").GetString());
+            _resourceMarketComponent.Price = (Fix64)json.GetProperty("price").GetDecimal();
+        }
+        public void ApplyToEntity(Entity entity)
+        {
+            entity.Add(_resourceMarketComponent);
+        }
+    }
     public static class UnicornInitializer
     {
         public static void Init()
@@ -387,6 +411,7 @@ namespace Njord
             ComponentId<OwnedPropertyComponent>.Initialize(index++);
             ComponentId<ResourceStoreComponent>.Initialize(index++);
             ComponentId<ResourceStoreChildComponent>.Initialize(index++);
+            ComponentId<ResourceMarketComponent>.Initialize(index++);
             RegisterFactories();
         }
 
@@ -406,6 +431,7 @@ namespace Njord
             AssetFactories.AddFactory("njord_resource", () => new NjordResource());
             BlueprintSchemaFactories.AddFactory("resource_store", () => new ResourceStoreComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("resource_store_child", () => new ResourceStoreChildComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("resource_market", () => new ResourceMarketComponentBlueprint());
         }
     }
 }

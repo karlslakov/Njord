@@ -10,3 +10,8 @@ component ResourceStoreChildComponent {
 	StringID Resource;
 	Fix64 Amount;
 }
+
+component ResourceMarketComponent {
+	StringID Resource;
+	Fix64 Price;
+}

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ceo5poepmgf3f"
-path="res://.godot/imported/propertycircle.png-18feee367eae1ba36b457d398b73fdeb.ctex"
+uid="uid://dxp0oo01e6ukp"
+path="res://.godot/imported/hoveredtile.png-246352c56b3e90f9143087934d9157c2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/propertycircle.png"
-dest_files=["res://.godot/imported/propertycircle.png-18feee367eae1ba36b457d398b73fdeb.ctex"]
+source_file="res://art/hoveredtile.png"
+dest_files=["res://.godot/imported/hoveredtile.png-246352c56b3e90f9143087934d9157c2.ctex"]
 
 [params]
 

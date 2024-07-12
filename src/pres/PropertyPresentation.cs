@@ -13,7 +13,7 @@ namespace Njord
 
         public override void _Ready()
         {
-            _propertyTex = GD.Load<Texture2D>("res://ui/propertycircle.png");
+            _propertyTex = GD.Load<Texture2D>("res://art/propertycircle.png");
             _mapPresentation = GetNode<MapPresentation>("/root/Main/TileMap");
             NjordGame.Instance.Dirty += OnGameDirty;
         }
@@ -30,10 +30,11 @@ namespace Njord
                     _destroyedPropertyScratchpad.Remove(entity);
                     continue;
                 }
+                //_mapPresentation.SetCell((int)TileMapLayers.PlayerProperties + (int)component.Owner.Id - 1, new Vector2I(component.Position.X, component.Position.Y), 0, new Vector2I(0, 0), 0);
+
                 Sprite2D propertySprite = new Sprite2D();
                 propertySprite.Modulate = PlayerColors.GetColor(component.Owner);
                 propertySprite.Texture = _propertyTex;
-                propertySprite.Scale = new Vector2(0.3f, 0.3f);
                 propertySprite.Position = _mapPresentation.MapToLocal(new Vector2I(component.Position.X, component.Position.Y));
                 AddChild(propertySprite);
                 _propertyCircles.Add(entity, propertySprite);

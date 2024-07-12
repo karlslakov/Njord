@@ -2,7 +2,7 @@
 
 namespace Njord
 {
-    public class PlayerSystem:NjordSystem
+    public class PlayerSystem : NjordSystem
     {
         private Dictionary<PlayerID, EntityId> _players = new Dictionary<PlayerID, EntityId>();
 
@@ -27,7 +27,7 @@ namespace Njord
                     Faction = StringID.None,
                     HQPosition = new MapPosition(-1, -1),
                     ID = new PlayerID((uint)(i + 1)),
-                    Name = game.StringRegistry.GetId("player " + i),
+                    Name = game.StringRegistry.GetId("player " + (i + 1)),
                     ResourceEntity = resourceEntity,
                 });
 
@@ -39,7 +39,7 @@ namespace Njord
                     game.Registry.AddComponent(curr, new ResourceStoreChildComponent
                     {
                         Amount = Fix64.Zero,
-                        Owner = resourceEntity,
+                        Owner = entity,
                         Resource = resource.AssetNameID,
                         Next = tail
                     });
@@ -48,6 +48,12 @@ namespace Njord
 
                 game.Registry.AddComponent(resourceEntity, new ResourceStoreComponent { ResourcesListHead = curr });
             }
+            game.SetDirty();
+        }
+
+        public EntityId GetPlayer(PlayerID id)
+        {
+            return _players[id];
         }
     }
 }

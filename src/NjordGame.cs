@@ -35,6 +35,7 @@ namespace Njord
         public NjordSettings Settings { get; }
         public AssetDatabase Assets { get { return _assetDatabase; } }
         public StringRegistry StringRegistry { get {  return _stringRegistry; } }
+        public PlayerID LocalPlayer { get { return new PlayerID(1); } }
 
         public event Action<NjordGame> Dirty;
 
@@ -71,6 +72,7 @@ namespace Njord
             _systems = new List<NjordSystem>();
 
             MapTagConstants.Init(_stringRegistry);
+            ResourceConstants.Init(_stringRegistry);
 
             Instance = this;
         }
