@@ -5,49 +5,65 @@ using System.Xml.Serialization;
 
 namespace Njord
 {
+    // using math from https://www.redblobgames.com/grids/hexagons/
     public partial struct MapPosition
     {
         public const int NUM_NEIGHBOURS = 6;
-        private static readonly MapPosition[] _neighbourOffsetsEven = new MapPosition[]
-        {
-            new MapPosition(-1, 0),
+        public static readonly MapPosition[] DIRECTIONS = new MapPosition[] {
             new MapPosition(1, 0),
-            new MapPosition(0, -1),
-            new MapPosition(0, 1),
-            new MapPosition(-1, -1),
-            new MapPosition(-1, 1)
-        };
-        private static readonly MapPosition[] _neighbourOffsetsOdd = new MapPosition[]
-        {
             new MapPosition(-1, 0),
-            new MapPosition(1, 0),
-            new MapPosition(0, -1),
             new MapPosition(0, 1),
+            new MapPosition(0, -1),
             new MapPosition(1, -1),
-            new MapPosition(1, 1)
-        }; 
+            new MapPosition(-1, 1),
+         };
 
-
-        public MapPosition(int x, int y)
+        public MapPosition(int q, int r)
         {
-            X = x; Y = y;
+            Q = q;
+            R = r;
+        }
+
+        // have to use cube coords for dot to make sense
+        public int Dot(MapPosition other)
+        {
+            int s = -Q - R;
+            int otherS = -other.Q - other.R;
+            return Q * other.Q  + R * other.R + s * otherS;
+        }
+
+        public static MapPosition FromOffset(int x, int y)
+        {
+            return new MapPosition(
+                x - (y - (y & 1)) / 2,
+                y
+                );
+        }
+        public static Vector2I ToOffset(MapPosition pos)
+        {
+            return new Vector2I(pos.Q + (pos.R - (pos.R & 1)) / 2, pos.R);
         }
 
         public static MapPosition operator +(MapPosition left, MapPosition right)
         {
-            return new MapPosition(left.X + right.X, left.Y + right.Y);
+            return new MapPosition(left.Q + right.Q, left.R + right.R);
+        }
+        public static MapPosition operator -(MapPosition left, MapPosition right)
+        {
+            return new MapPosition(left.Q - right.Q, left.R - right.R);
         }
         public static bool operator ==(MapPosition a, MapPosition b)
         {
-            return a.X == b.X && a.Y == b.Y;
+            return a.Q == b.R && a.Q == b.R;
         }
         public static bool operator !=(MapPosition a, MapPosition b)
         {
-            return a.X != b.X || a.Y != b.Y;
+            return a.Q != b.R || a.Q != b.R;
         }
+
         public static implicit operator Vector2I(MapPosition pos)
         {
-            return new Vector2I(pos.X, pos.Y);
+            return ToOffset(pos);
         }
 
         public MapPositionNeighboursIterator GetNeighbours()
@@ -57,14 +73,12 @@ namespace Njord
 
         public static int HexDistance(MapPosition a, MapPosition b)
         {
-            // from https://www.redblobgames.com/grids/hexagons/
-            int aQ = a.X - (a.Y - (a.Y & 1)) / 2;
-            int aR = a.Y;
+            return (Math.Abs(a.Q - b.Q) + Math.Abs(a.R - b.R) + Math.Abs(a.Q + a.R - b.Q - b.R)) / 2;
+        }
 
-            int bQ = b.X - (b.Y - (b.Y & 1)) / 2;
-            int bR = b.Y;
-
-            return (Math.Abs(aQ - bQ) + Math.Abs(aR - bR) + Math.Abs(aQ + aR - bQ - bR)) / 2;
+        public override string ToString()
+        {
+            return $"({Q}, {R})";
         }
 
 
@@ -86,7 +100,7 @@ namespace Njord
                     neighbour = default;
                     return false;
                 }
-                neighbour = _origin + ((_origin.Y % 2) == 0 ? _neighbourOffsetsEven[_index] : _neighbourOffsetsOdd[_index]);
+                neighbour = _origin + DIRECTIONS[_index];
                 _index++;
                 return true;
             }
@@ -94,9 +108,8 @@ namespace Njord
             // NOT FOR USE AT RUNTIME -- ALLOCATES
             public MapPosition[] ToArray()
             {
-                MapPosition[] basePos = (_origin.Y % 2) == 0 ? _neighbourOffsetsEven : _neighbourOffsetsOdd;
                 MapPosition origin = _origin;
-                return basePos.Select(x => x + origin).ToArray();
+                return DIRECTIONS.Select(x => x + origin).ToArray();
             }
         }
     }

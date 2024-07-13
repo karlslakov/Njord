@@ -11,6 +11,17 @@ namespace Njord
             DrawCircle(Vector2.Zero, 10, Colors.RebeccaPurple);
         }
     }
+    public partial class CoordinatesHelper : Node2D
+    {
+        public MapPosition pos;
+        public override void _Draw()
+        {
+            string s = $"({pos.Q}, {pos.R})";
+            Font f = ThemeDB.FallbackFont;
+            Vector2 size = f.GetStringSize(s);
+            DrawString(f, -size/2, s);
+        }
+    }
     public enum TileMapLayers : int
     {
         Terrain = 0,
@@ -74,7 +85,7 @@ namespace Njord
             if (@event is InputEventMouseMotion motionEvent)
             {
                 Vector2I mapPos = LocalToMap(ToLocal(GetGlobalMousePosition()));
-                MapPosition newPosition = new MapPosition(mapPos.X, mapPos.Y);
+                MapPosition newPosition = MapPosition.FromOffset(mapPos.X, mapPos.Y);
 
                 if (_isTileLitUp || newPosition != _litUpTilePosition)
                 {
@@ -178,17 +189,19 @@ namespace Njord
                 line.BeginCapMode = Line2D.LineCapMode.Round;
                 line.EndCapMode = Line2D.LineCapMode.Round;
                 line.Modulate = Colors.DarkTurquoise;
+                //line.Gradient = new Gradient { Colors = new Color[] { Colors.DarkTurquoise, Colors.LightBlue } };
 
                 Vector2[] points = new Vector2[river.Count];
                 float density = 40;
                 float tAlongSin = RandomRange(0.0f, 10.0f);
                 float freq = RandomRange(0.8f, 1.2f);
                 float dt = 4.0f / density;
-                float amplitude = RandomRange(10f, 20f);
+                float maxAmplitude = river.Count;// RandomRange(10f, 20f);
+                float amplitude = 0;
 
                 for (int i = 0; i < river.Count; i++)
                 {
-                    Vector2 worldPos = ToGlobal(MapToLocal(new Vector2I(river[i].X, river[i].Y)));
+                    Vector2 worldPos = ToGlobal(MapToLocal(river[i]));
                     points[i] = worldPos;
                 }
 
@@ -205,6 +218,7 @@ namespace Njord
                             line.BeginCapMode = Line2D.LineCapMode.Round;
                             line.EndCapMode = Line2D.LineCapMode.Round;
                             line.Modulate = Colors.DarkTurquoise;
+                            //line.Gradient = new Gradient { Colors = new Color[] { Colors.DarkTurquoise, Colors.LightBlue } };
                         }
                         continue;
                     }
@@ -219,6 +233,8 @@ namespace Njord
                     for (int j = 0; j < density; j++)
                     {
                         float t = (float)j / density;
+                        float progressTotal = (float)i / (float)len + t / (float)len;
+                        //float amplitude = Math.Clamp(-1f + 4.0f * progressTotal, 0.0f, 1.0f) * maxAmplitude;
                         Vector2 bezierPoint = Bezier3(a, b, c, t);
                         Vector2 bezierDeriv = Bezier3Prime(a, b, c, t);
                         Vector2 bezierDerivOrth = new Vector2(-bezierDeriv.Y, bezierDeriv.X).Normalized();
@@ -226,6 +242,8 @@ namespace Njord
                         line.AddPoint(bezierPoint);
                         //AddChild(new CircleBlob { Position = bezierPoint });
                         tAlongSin += dt * RandomRange(0.5f, 1.5f);
+                        amplitude += dt * RandomRange(0.5f, 1.5f);
+                        amplitude = Math.Min(amplitude, maxAmplitude);
                     }
                 }
 
@@ -259,18 +277,19 @@ namespace Njord
             TileType edgeTileType = _assetDatabase.GetAsset<TileType>(NjordGame.Instance.Dependencies.Get<StringRegistry>().GetId("tile_ocean")); // hack, obviously
             int layer = (int)TileMapLayers.Terrain;
 
-            for (int x = -200; x < _worldMap.Width + 200; x++)
+            for (int q = -200; q < _worldMap.Width + 200; q++)
             {
-                for (int y = -200; y < _worldMap.Height + 200; y++)
+                for (int r = -200; r < _worldMap.Height + 200; r++)
                 {
-                    Vector2I pos = new Vector2I(x, y);
-                    if (x < 0 || y < 0 || x >= _worldMap.Width || y >= _worldMap.Height)
+                    MapPosition pos = new MapPosition(q, r);
+                    if (q < 0 || r < 0 || q >= _worldMap.Width || r >= _worldMap.Height)
                     {
                         SetCell(layer, pos, 0, edgeTileType.AtlasCoords, 0);
                         continue;
                     }
 
-                    TileType tileType = _assetDatabase.GetAsset<TileType>(_worldMap.Tiles[x, y].TileType);
+                    //AddChild(new CoordinatesHelper { Position = MapToLocal(pos), pos = pos });
+                    TileType tileType = _assetDatabase.GetAsset<TileType>(_worldMap.Tiles[q, r].TileType);
                     SetCell(layer, pos, 0, tileType.AtlasCoords, 0);
                 }
             }

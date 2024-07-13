@@ -1,6 +1,6 @@
 struct MapPosition {
-	Int X;
-	Int Y;
+	Int Q;
+	Int R;
 }
 
 asset TileType;

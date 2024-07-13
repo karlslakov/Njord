@@ -8,7 +8,7 @@
 	"count_water_as_base": false,
 	"min_high_tier_tiles": 2,
 	"max_high_tier_tiles": 4,
-	"min_mid_tier_tiles": 18,
-	"max_mid_tier_tiles": 24,
+	"min_mid_tier_tiles": 25,
+	"max_mid_tier_tiles": 35,
 	"sum_neighbour_rounds": 2
 }

@@ -168,10 +168,10 @@ namespace Njord
                 var neighbours = currTile.GetNeighbours();
                 while (neighbours.Next(out var p))
                 {
-                    if (p.X < 0 || p.Y < 0 || p.X >= map.Settings.Width || p.Y >= map.Settings.Height) continue;
-                    if (map.Data.IsWaterTile(p.X, p.Y) && !visited[p.X, p.Y])
+                    if (p.Q < 0 || p.R < 0 || p.Q >= map.Settings.Width || p.R >= map.Settings.Height) continue;
+                    if (map.Data.IsWaterTile(p.Q, p.R) && !visited[p.Q, p.R])
                     {
-                        visited[p.X, p.Y] = true;
+                        visited[p.Q, p.R] = true;
                         toVisit.Enqueue(p);
                     }
                 }
@@ -227,8 +227,6 @@ namespace Njord
         private float _rainfallMapWeight;
         private float _mountainMapWeight;
 
-        private float _riverMomentum;
-
         private float _startLocationProbsShiftUpHeight;
 
         private int _riversMin;
@@ -263,7 +261,7 @@ namespace Njord
         }
         private float SumHeight(GeneratingMap map, MapPosition pos)
         {
-            return SumHeight(map, pos.X, pos.Y);
+            return SumHeight(map, pos.Q, pos.R);
         }
 
         private bool AlreadyIsRiver(GeneratingMap map, MapPosition pos)
@@ -277,36 +275,41 @@ namespace Njord
 
         private float StartingLocationProbFunction(GeneratingMap map, MapPosition pos)
         {
-            float noise = SumAllMaps(map, pos.X, pos.Y) + _startLocationProbsShiftUpHeight;
-            noise *= noise;
-            return Math.Max(noise, 0.0f);
+            float noise = SumHeight(map, pos.Q, pos.R) + _startLocationProbsShiftUpHeight;
+            if (map.Data.GetTile(pos).TileType == _lakeTile)
+                noise += 0.5f;
+
+            return Mathf.Max(0.0f, noise * noise);
         }
 
         public void Apply(GeneratingMap map)
         {
             int rivers = map.Random.Next(_riversMin, _riversMax);
-            float totalAcrossMap = FeatureGeneratorUtils.TotalProbBuckets(map, StartingLocationProbFunction);
+
+            CreateBigLakes(map);
+            CreateSmallLakes(map);
+
+
 
             while (rivers >= 0)
             {
+                float totalAcrossMap = FeatureGeneratorUtils.TotalProbBuckets(map, StartingLocationProbFunction);
                 MapPosition startLocation = FeatureGeneratorUtils.GetLocation(map, totalAcrossMap, StartingLocationProbFunction);
 
-                // if it is in water try again
-                if (map.Data.IsWaterTile(startLocation))
+                // if it is in ocean try again
+                if (map.Data.IsWaterTile(startLocation) && map.Data.GetTile(startLocation).TileType != _lakeTile)
                     continue;
                 if (AlreadyIsRiver(map, startLocation))
                     continue;
 
                 River river = new River();
-                float curr = SumHeight(map, startLocation.X, startLocation.Y);
-                float momentumX = 0;
-                float momentumY = 0;
-                float currMomentum = _riverMomentum;
+                float curr = SumHeight(map, startLocation.Q, startLocation.R);
                 MapPosition currLocation = startLocation;
+                MapPosition delta = new MapPosition(0, 0);
                 while (true)
                 {
                     river.Add(currLocation);
-                    if (map.Data.IsWaterTile(currLocation))
+                    if (currLocation != startLocation && map.Data.IsWaterTile(currLocation))
                         break;
                     if (AlreadyIsRiver(map, currLocation))
                         break;
@@ -317,10 +320,15 @@ namespace Njord
                     {
                         if (river.Contains(neighbours[i])) continue;
                         if (map.StringRegistry.Contains(_excludeTiles, map.Data.GetTile(neighbours[i]).TileType)) continue;
-                        int dx = neighbours[i].X - currLocation.X;
-                        int dy = neighbours[i].Y - currLocation.Y;
+                        
+                        int dq = neighbours[i].Q - currLocation.Q;
+                        int dr = neighbours[i].R - currLocation.R;
+                        if (new MapPosition(dq, dr).Dot(delta) < 0)
+                            continue;
 
-                        float height = SumHeight(map, neighbours[i]) - (momentumX * dx) - (momentumY * dy);
+                        //if (sq)
+
+                        float height = SumHeight(map, neighbours[i]);// - (momentumX * dq) - (momentumY * dr);
                         if (height < best)
                         {
                             best = height;
@@ -328,22 +336,23 @@ namespace Njord
                         }
                     }
                     if (bestNeighbour == -1)
+                    {
+                        GD.Print(currLocation, " ", delta);
                         break;
-                    momentumX = neighbours[bestNeighbour].X.CompareTo(currLocation.X) * currMomentum * Math.Max(curr - best, 0);
-                    momentumY = neighbours[bestNeighbour].Y.CompareTo(currLocation.Y) * currMomentum * Math.Max(curr - best, 0);
+                    }
+                    delta += new MapPosition(neighbours[bestNeighbour].Q -currLocation.Q, neighbours[bestNeighbour].R -currLocation.R);
                     //currMomentum = Mathf.Max(currMomentum - 0.6f, 0f);
                     currLocation = neighbours[bestNeighbour];
                     curr = best;
                 }
                 if (river.Count < _minLengthToExist)
                     continue;
+                if (!map.Data.IsWaterTile(currLocation))
+                    continue;
                 map.Rivers.Add(river);
                 if (river.Count >= _minLengthToCountAsRiver)
                     rivers--;
             }
-
-            CreateBigLakes(map);
-            CreateSmallLakes(map);
 
             map.BakeRivers();
         }
@@ -436,7 +445,6 @@ namespace Njord
             _maxLakesBig = json.GetProperty("max_big_lakes").GetInt32();
             _minLakeTilesInBigLakes = json.GetProperty("min_tiles_in_big_lakes").GetInt32();
             _maxLakeTilesInBigLakes = json.GetProperty("max_tiles_in_big_lakes").GetInt32();
-            _riverMomentum = json.GetProperty("river_momentum").GetSingle();
             _excludeTiles = stringRegistry.GetId(json.GetProperty("exclude_tiles").GetIds(stringRegistry));
         }
     }
@@ -466,7 +474,7 @@ namespace Njord
                 }
             }
 
-            positiveScores.Sort((a, b) => map.NoiseMaps[_noiseMap][a.X, a.Y].CompareTo(map.NoiseMaps[_noiseMap][b.X, b.Y]));
+            positiveScores.Sort((a, b) => map.NoiseMaps[_noiseMap][a.Q, a.R].CompareTo(map.NoiseMaps[_noiseMap][b.Q, b.R]));
 
             for (int i = 0; i < _tierMaxes.Length; i++)
             {
@@ -548,7 +556,7 @@ namespace Njord
                 }
             }
 
-            positiveScores.Sort((a, b) => scores[a.X, a.Y].CompareTo(scores[b.X, b.Y]));
+            positiveScores.Sort((a, b) => scores[a.Q, a.R].CompareTo(scores[b.Q, b.R]));
 
             int highTierTiles = map.Random.Next(_minHighTierTiles, _maxHighTierTiles);
             for (int i = 0; i < highTierTiles; i++)
@@ -591,7 +599,7 @@ namespace Njord
                     {
                         if (!map.Data.IsInBounds(neighbour) || map.Data.GetTile(neighbour).TileType != _baseTile)
                             continue;
-                        newScores[x, y] += scores[neighbour.X, neighbour.Y];
+                        newScores[x, y] += scores[neighbour.Q, neighbour.R];
                     }
                 }
             }

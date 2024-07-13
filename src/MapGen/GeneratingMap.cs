@@ -73,7 +73,7 @@ namespace Njord
             }
         }
 
-        public void SetTile(MapPosition pos, StringID tileType) => SetTile(pos.X, pos.Y, tileType);
+        public void SetTile(MapPosition pos, StringID tileType) => SetTile(pos.Q, pos.R, tileType);
         public void SetTile(int x, int y, StringID tileType)
         {
             Tile tile = Data.Tiles[x, y];
@@ -82,7 +82,7 @@ namespace Njord
             Data.Tiles[x, y] = tile;
         }
 
-        public void AddTag(MapPosition pos, StringID tag) => AddTag(pos.X, pos.Y, tag);
+        public void AddTag(MapPosition pos, StringID tag) => AddTag(pos.Q, pos.R, tag);
         public void AddTag(int x, int y, StringID tag)
         {
             Tile tile = Data.Tiles[x, y];

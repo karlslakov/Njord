@@ -23,26 +23,26 @@ namespace Njord
 
         public Tile GetTile(MapPosition pos)
         {
-            return Tiles[pos.X, pos.Y];
+            return Tiles[pos.Q, pos.R];
         }
         public Tile GetTile(int x, int y)
         {
             return Tiles[x, y];
         }
 
-        public bool IsInBounds(MapPosition pos) => IsInBounds(pos.X, pos.Y);
+        public bool IsInBounds(MapPosition pos) => IsInBounds(pos.Q, pos.R);
         public bool IsInBounds(int x, int y)
         {
             return x >= 0 && x < Width && y >= 0 && y < Height;
         }
 
-        public bool IsWaterTile(MapPosition position) => IsWaterTile(position.X, position.Y);
+        public bool IsWaterTile(MapPosition position) => IsWaterTile(position.Q, position.R);
         public bool IsWaterTile(int x, int y)
         {
             return IsInBounds(x, y) && HasTag(x, y, MapTagConstants.WaterTag);
         }
 
-        public bool HasTag(MapPosition pos, StringID tag) => HasTag(pos.X, pos.Y, tag);
+        public bool HasTag(MapPosition pos, StringID tag) => HasTag(pos.Q, pos.R, tag);
         public bool HasTag(int x, int y, StringID tag)
         {
             return _stringRegistry.Contains(GetTile(x, y).Tags, tag);

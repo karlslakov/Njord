@@ -35,7 +35,7 @@ namespace Njord
                 Sprite2D propertySprite = new Sprite2D();
                 propertySprite.Modulate = PlayerColors.GetColor(component.Owner);
                 propertySprite.Texture = _propertyTex;
-                propertySprite.Position = _mapPresentation.MapToLocal(new Vector2I(component.Position.X, component.Position.Y));
+                propertySprite.Position = _mapPresentation.MapToLocal(component.Position);
                 AddChild(propertySprite);
                 _propertyCircles.Add(entity, propertySprite);
             }

@@ -127,18 +127,18 @@ namespace Njord
     }
     public unsafe partial struct MapPosition
     {
-        public int X;
-        public int Y;
+        public int Q;
+        public int R;
         public void Serialize(ISerializer serializer)
         {
-            serializer.Serialize(ref X);
-            serializer.Serialize(ref Y);
+            serializer.Serialize(ref Q);
+            serializer.Serialize(ref R);
         }
         public static MapPosition FromJson(JsonElement json, StringRegistry stringRegistry)
         {
             MapPosition value;
-            value.X = json.GetProperty("x").GetInt32();
-            value.Y = json.GetProperty("y").GetInt32();
+            value.Q = json.GetProperty("q").GetInt32();
+            value.R = json.GetProperty("r").GetInt32();
             return value;
 }
     }

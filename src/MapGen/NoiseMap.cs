@@ -32,7 +32,8 @@ namespace Njord
 
         public float GetNoise(int x, int y)
         {
-            float radialFalloff = RadialFalloff * ((x - _centerX) * (x - _centerX) + (y - _centerY) * (y - _centerY));
+            int distance = MapPosition.HexDistance(new MapPosition(x, y), new MapPosition(_centerY, _centerY));
+            float radialFalloff = RadialFalloff * distance * distance; // ((x - _centerX) * (x - _centerX) + (y - _centerY) * (y - _centerY));
             radialFalloff /= _radius * _radius;
             return Scale * (_noise.GetNoise(x, y) - radialFalloff);
         }
