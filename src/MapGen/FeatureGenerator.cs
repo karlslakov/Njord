@@ -256,6 +256,15 @@ namespace Njord
             float radialFalloff = 2 * ((x - map.Settings.Width / 2) * (x - map.Settings.Width / 2) + (y - map.Settings.Height / 2) * (y - map.Settings.Height / 2));
             radialFalloff /= (map.Settings.Width + map.Settings.Height) * (map.Settings.Width + map.Settings.Height) / 16f;
             return map.NoiseMaps[_heightMap][x, y] * _heightMapWeight
+                + map.NoiseMaps[_mountainMap][x, y] * _mountainMapWeight * 2
+                - radialFalloff;
+        }
+        private float SumHeight2(GeneratingMap map, int x, int y)
+        {
+            if (!map.Data.IsInBounds(x, y)) return float.MinValue;
+            float radialFalloff = 2 * ((x - map.Settings.Width / 2) * (x - map.Settings.Width / 2) + (y - map.Settings.Height / 2) * (y - map.Settings.Height / 2));
+            radialFalloff /= (map.Settings.Width + map.Settings.Height) * (map.Settings.Width + map.Settings.Height) / 16f;
+            return map.NoiseMaps[_heightMap][x, y] * _heightMapWeight
                 + map.NoiseMaps[_mountainMap][x, y] * _mountainMapWeight
                 - radialFalloff;
         }
@@ -275,7 +284,7 @@ namespace Njord
 
         private float StartingLocationProbFunction(GeneratingMap map, MapPosition pos)
         {
-            float noise = SumHeight(map, pos.Q, pos.R) + _startLocationProbsShiftUpHeight;
+            float noise = SumHeight2(map, pos.Q, pos.R) + _startLocationProbsShiftUpHeight;
             if (map.Data.GetTile(pos).TileType == _lakeTile)
                 noise += 0.5f;
 
@@ -288,8 +297,6 @@ namespace Njord
 
             CreateBigLakes(map);
             CreateSmallLakes(map);
-
-
 
             while (rivers >= 0)
             {
