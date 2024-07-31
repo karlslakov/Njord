@@ -1,12 +1,13 @@
 ﻿using Godot;
 using System.Collections;
 using System.Data.Common;
+using System.Diagnostics.CodeAnalysis;
 using System.Xml.Serialization;
 
 namespace Njord
 {
     // using math from https://www.redblobgames.com/grids/hexagons/
-    public partial struct MapPosition
+    public partial struct MapPosition : IEquatable<MapPosition>
     {
         public const int NUM_NEIGHBOURS = 6;
         public static readonly MapPosition[] DIRECTIONS = new MapPosition[] {
@@ -71,6 +72,11 @@ namespace Njord
             return new MapPositionNeighboursIterator(this);
         }
 
+        public MapPositionRadialIterator GetWithinRadius(int radius)
+        {
+            return new MapPositionRadialIterator(this, radius);
+        }
+
         public static int HexDistance(MapPosition a, MapPosition b)
         {
             return (Math.Abs(a.Q - b.Q) + Math.Abs(a.R - b.R) + Math.Abs(a.Q + a.R - b.Q - b.R)) / 2;
@@ -81,6 +87,15 @@ namespace Njord
             return $"({Q}, {R})";
         }
 
+        public bool Equals(MapPosition other)
+        {
+            return Q == other.Q && R == other.R;
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Q, R);
+        }
 
         public struct MapPositionNeighboursIterator
         {
@@ -110,6 +125,52 @@ namespace Njord
             {
                 MapPosition origin = _origin;
                 return DIRECTIONS.Select(x => x + origin).ToArray();
+            }
+        }
+
+        public struct MapPositionRadialIterator
+        {
+            private MapPosition _origin;
+            private int _q;
+            private int _r;
+            private int _radius;
+
+            // (q, r, s) in delta
+            // distance is max(abs(q), abs(r), abs(s))         s = -q-r
+            // max(abs(q), abs(r), abs(s)) <= radius
+            // therefor
+            // abs(q) <= radius
+            // abs(r) <= radius
+            // abs(-q-r) <= radius
+            //   -> -q-r <= radius    -r <= radius + q       r >= -radius-q
+            //   ->  q+r <= radius    r <= radius - q
+            //   r goes from -radius-q to radius-q
+            //   but abs(r) also <= radius, hence min/max
+
+
+            public MapPositionRadialIterator(MapPosition origin, int radius)
+            {
+                _origin = origin;
+                _radius = radius;
+                _q = -radius;
+                _r = 0; // -radius - q == 0
+            }
+
+            public bool Next(out MapPosition pos)
+            {
+                if (_q > _radius)
+                {
+                    pos = default;
+                    return false;
+                }
+                pos = _origin + new MapPosition(_q, _r);
+                _r++;
+                if (_r >= Math.Min(_radius, _radius - _q))
+                {
+                    _q++;
+                    _r = Math.Max(-_radius, -_radius - _q);
+                }
+                return true;
             }
         }
     }

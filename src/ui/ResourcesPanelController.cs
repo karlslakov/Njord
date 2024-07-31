@@ -32,8 +32,7 @@ namespace Njord
 
         public void OnGameDirty(NjordGame game)
         {
-            GameStateService gameStateService = game.Dependencies.Get<GameStateService>();
-            GameState gameState = gameStateService.GetGameState();
+            var gameState = game.Dependencies.Get<GameStateSystem>().GetGameState();
 
             bool active = gameState switch
             {

@@ -3,6 +3,7 @@
     "display_name": "test faction 1",
     "description": "this faction is for display purposes",
     "hq_archetype": "hq_basic",
+    "start_location_predicate": "pred_default_start",
     "starting_resources": {
         "resource_money": 50,
         "resource_lumber": 25

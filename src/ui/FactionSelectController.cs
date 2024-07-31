@@ -11,7 +11,7 @@ namespace Njord
 		
 		public override void _Ready()
 		{
-			_selectedTilePanelController = GetNode<SelectedTilePanelController>("../..");
+			_selectedTilePanelController = GetNode<SelectedTilePanelController>("../../..");
 			_factionsContainer = (TabContainer)FindChild("FactionsContainer");
 			PackedScene factionTab = GD.Load<PackedScene>("res://ui/faction_tab.tscn");
 
@@ -35,7 +35,8 @@ namespace Njord
 
         public void OnGameDirty(NjordGame game)
 		{
-            GameState gameState = NjordGame.Instance.Dependencies.Get<GameStateService>().GetGameState();
+            var gameState = game.Dependencies.Get<GameStateSystem>().GetGameState();
+
             switch (gameState)
             {
 				case GameState.FactionSelect:

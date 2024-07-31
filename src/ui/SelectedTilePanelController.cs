@@ -15,10 +15,18 @@ namespace Njord
 
         public static MapPosition SelectedTile;
 
+        private Label _title;
+        private Label _tileInfoName;
+        private Label _tileInfoSubtext;
+
         public override void _Ready()
         {
             _selectedIndicator = new Sprite2D();
             _selectedIndicator.Texture = GD.Load<Texture2D>("res://art/selected_indicator.png");
+
+            _title = (Label)FindChild("PanelTitle");
+            _tileInfoName = (Label)FindChild("TileInfoName");
+            _tileInfoSubtext = (Label)FindChild("TileInfoSubtext");
 
             _mapPresentation = GetNode<MapPresentation>("/root/Main/TileMap");
             _mapPresentation.TileClicked += TileClicked;
@@ -36,6 +44,16 @@ namespace Njord
             SelectedTile = position;
             _selectedIndicator.Visible = true;
             _selectedIndicator.Position = _mapPresentation.MapToLocal(position);
+
+            Tile tile = NjordGame.Instance.Dependencies.Get<WorldMap>().GetTile(position);
+            TileType tileType = NjordGame.Instance.Assets.GetAsset<TileType>(tile.TileType);
+
+            _tileInfoName.Text = NjordGame.Instance.StringRegistry.GetString(tileType.AssetNameID);
+
+            string tags = string.Join(",", NjordGame.Instance.StringRegistry.GetIds(tile.Tags).Select(x => NjordGame.Instance.StringRegistry.GetString(x)));
+            _tileInfoSubtext.Text = $"{tile.Position}\nUnowned\n{tags}";
+
+
             Visible = true;
         }
 

@@ -28,6 +28,7 @@ namespace Njord
         private StringRegistry _stringRegistry;
         private AssetDatabase _assetDatabase;
         private List<NjordSystem> _systems;
+        private WorldMap _worldMap;
 
         public DependencyInjector Dependencies { get { return _dependencies; } }
         public Fix64 DeltaTime { get; private set; }
@@ -36,6 +37,7 @@ namespace Njord
         public AssetDatabase Assets { get { return _assetDatabase; } }
         public StringRegistry StringRegistry { get {  return _stringRegistry; } }
         public PlayerID LocalPlayer { get { return new PlayerID(1); } }
+        public WorldMap Map { get { return _worldMap; } }
 
         public event Action<NjordGame> Dirty;
 
@@ -117,6 +119,7 @@ namespace Njord
                 generator.Apply(generatingMap);
             }
 
+            _worldMap = generatingMap.Data;
             _dependencies.RegisterDependency(generatingMap.Data);
         }
 

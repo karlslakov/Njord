@@ -45,7 +45,7 @@ namespace Njord
 
         private void RegisterDependencies()
         {
-            Game.RegisterDependency(new GameStateService());
+            
         }
 
         private void RegisterSystems()
@@ -54,6 +54,7 @@ namespace Njord
             Game.RegisterSystem(new AuctionSystem());
             Game.RegisterSystem(new PlayerSystem());
             Game.RegisterSystem(new MarketSystem());
+            Game.RegisterSystem(new PropertySystem());
         }
 
         public override void _PhysicsProcess(double delta)

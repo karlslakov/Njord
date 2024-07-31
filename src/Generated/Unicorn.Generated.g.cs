@@ -69,6 +69,38 @@ namespace Njord
             entity.Add(_buildingComponent);
         }
     }
+    public unsafe partial struct BuildingAttributes : IComponent
+    {
+        public StringID BuildingData;
+        public void Serialize(ISerializer serializer)
+        {
+            BuildingData.Serialize(serializer);
+        }
+    }
+    public partial class BuildingAttributesBlueprint : IBlueprintSchema
+    {
+        private BuildingAttributes _buildingAttributes;
+    
+        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+            _buildingAttributes.BuildingData = stringRegistry.GetId(json.GetProperty("building_data").GetString());
+        }
+        public void ApplyToEntity(Entity entity)
+        {
+            entity.Add(_buildingAttributes);
+        }
+    }
+    public class BuildingDataAssetBase : IAsset
+    {
+        public StringID AssetNameID { get; set; }
+        public bool IsSingleton { get { return false; } }
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+        }
+    }
+    public unsafe partial class BuildingData : BuildingDataAssetBase
+    {
+    }
     public class FactionAssetBase : IAsset
     {
         public StringID AssetNameID { get; set; }
@@ -289,6 +321,17 @@ namespace Njord
             entity.Add(_playerComponent);
         }
     }
+    public class PredicateAssetBase : IAsset
+    {
+        public StringID AssetNameID { get; set; }
+        public bool IsSingleton { get { return false; } }
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+        }
+    }
+    public unsafe partial class Predicate : PredicateAssetBase
+    {
+    }
     public unsafe partial struct OwnedPropertyComponent : IComponent
     {
         public PlayerID Owner;
@@ -406,6 +449,7 @@ namespace Njord
             int index = ComponentId.NumComponents;
             ComponentId<BidStateComponent>.Initialize(index++);
             ComponentId<BuildingComponent>.Initialize(index++);
+            ComponentId<BuildingAttributes>.Initialize(index++);
             ComponentId<GameStateComponent>.Initialize(index++);
             ComponentId<PlayerComponent>.Initialize(index++);
             ComponentId<OwnedPropertyComponent>.Initialize(index++);
@@ -420,6 +464,8 @@ namespace Njord
             AssetFactories.AddFactory("auction_settings", () => new AuctionSettings());
             BlueprintSchemaFactories.AddFactory("bid_state", () => new BidStateComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("building", () => new BuildingComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("building_attributes", () => new BuildingAttributesBlueprint());
+            AssetFactories.AddFactory("building_data", () => new BuildingData());
             AssetFactories.AddFactory("faction", () => new Faction());
             BlueprintSchemaFactories.AddFactory("game_state", () => new GameStateComponentBlueprint());
             AssetFactories.AddFactory("tile_type", () => new TileType());
@@ -427,6 +473,7 @@ namespace Njord
             AssetFactories.AddFactory("noise_map", () => new NoiseMap());
             AssetFactories.AddFactory("feature_generator", () => new FeatureGenerator());
             BlueprintSchemaFactories.AddFactory("player", () => new PlayerComponentBlueprint());
+            AssetFactories.AddFactory("predicate", () => new Predicate());
             BlueprintSchemaFactories.AddFactory("owned_property", () => new OwnedPropertyComponentBlueprint());
             AssetFactories.AddFactory("njord_resource", () => new NjordResource());
             BlueprintSchemaFactories.AddFactory("resource_store", () => new ResourceStoreComponentBlueprint());

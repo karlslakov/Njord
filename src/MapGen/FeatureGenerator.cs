@@ -295,9 +295,6 @@ namespace Njord
         {
             int rivers = map.Random.Next(_riversMin, _riversMax);
 
-            CreateBigLakes(map);
-            CreateSmallLakes(map);
-
             while (rivers >= 0)
             {
                 float totalAcrossMap = FeatureGeneratorUtils.TotalProbBuckets(map, StartingLocationProbFunction);
@@ -360,6 +357,8 @@ namespace Njord
                 if (river.Count >= _minLengthToCountAsRiver)
                     rivers--;
             }
+            CreateBigLakes(map);
+            CreateSmallLakes(map);
 
             map.BakeRivers();
         }
@@ -634,6 +633,7 @@ namespace Njord
         private StringID _tag;
         public StringID _changeToTile;
         private bool _includeNeighbours;
+        private float _neighbourProcChance = 1.0f;
         public void Apply(GeneratingMap map)
         {
             for (int x = 0; x < map.Settings.Width; x++)
@@ -647,7 +647,7 @@ namespace Njord
                             map.SetTile(x, y, _changeToTile);
                             continue;
                         }
-                        if (!_includeNeighbours)
+                        if (!_includeNeighbours || map.Random.NextDouble() > _neighbourProcChance)
                             continue;
 
                         var neighbours = new MapPosition(x, y).GetNeighbours();
@@ -670,6 +670,8 @@ namespace Njord
             _changeToTile = json.GetProperty("change_to_tile").GetId(stringRegistry);
             _baseTile = json.GetProperty("base_tile").GetId(stringRegistry);
             _includeNeighbours = json.GetProperty("include_neighbours").GetBoolean();
+            if (json.TryGetProperty("neighbour_proc_chance", out var prop))
+                _neighbourProcChance = prop.GetSingle();
         }
     }
 

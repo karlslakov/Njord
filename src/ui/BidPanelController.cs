@@ -28,8 +28,7 @@ namespace Njord
 		
 		public void OnGameDirty(NjordGame game)
 		{
-			GameStateService gameStateService = game.Dependencies.Get<GameStateService>();
-			GameState gameState = gameStateService.GetGameState();
+			GameState gameState = game.Dependencies.Get<GameStateSystem>().GetGameState();
 
 			bool active = gameState == GameState.OpenBidding;
 			Visible = active;

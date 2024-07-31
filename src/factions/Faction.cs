@@ -9,6 +9,7 @@ namespace Njord
         public StringID Description;
         public StringID HQArchetpye;
         public ResourceDict StartingResources;
+        public StringID StartLocationPredicate;
 
         public override void Parse(JsonElement json, StringRegistry stringRegistry)
         {
@@ -16,6 +17,7 @@ namespace Njord
             Description = json.GetProperty("description").GetId(stringRegistry);
             HQArchetpye = json.GetProperty("hq_archetype").GetId(stringRegistry);
             StartingResources = json.GetProperty("starting_resources").GetResourceDict(stringRegistry);
+            StartLocationPredicate = json.GetProperty("start_location_predicate").GetId(stringRegistry);
         }
     }
 }

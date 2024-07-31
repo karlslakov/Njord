@@ -4,5 +4,6 @@
 	"base_tile": "tile_grassland",
 	"change_to_tile": "tile_farmland",
 	"tag": "river",
-	"include_neighbours": false
+	"include_neighbours": true,
+	"neighbour_proc_chance": 0.15
 }

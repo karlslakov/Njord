@@ -26,10 +26,19 @@ namespace Njord
                 break;
             }
 
+            Faction faction = game.Assets.GetAsset<Faction>(Faction);
+            Predicate predicate = game.Assets.GetAsset<Predicate>(faction.StartLocationPredicate);
+
+            if (!predicate.Passes(game, Position, asPlayer))
+            {
+                Godot.GD.Print("FAILED PRED");
+                return;
+            }
+
+
             player->HQPosition = Position;
             player->Faction = Faction;
 
-            Faction faction = game.Assets.GetAsset<Faction>(Faction);
             EntityId hqEntity = game.CreateEntity(faction.HQArchetpye);
             game.Registry.AddComponent(hqEntity, new BuildingComponent
             {

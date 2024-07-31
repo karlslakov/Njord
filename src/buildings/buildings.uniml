@@ -2,4 +2,8 @@ component BuildingComponent {
 	MapPosition Position;
 	PlayerID Owner;
 }
+component BuildingAttributes { 
+	StringID BuildingData;
+}
 
+asset BuildingData;

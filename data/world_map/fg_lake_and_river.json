@@ -1,8 +1,8 @@
 {
 	"asset_type": "feature_generator",
 	"type": "lake_and_river_generator",
-	"min_rivers": 3,
-	"max_rivers": 5,
+	"min_rivers": 4,
+	"max_rivers": 6,
 	"height_map": "noisemap_height",
 	"rainfall_map": "noisemap_rainfall",
 	"mountain_map": "noisemap_mountain",

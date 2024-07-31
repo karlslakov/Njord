@@ -11,7 +11,7 @@ namespace Njord
             if (!view.Next(out _, out BidStateComponent* bidStateComponent))
                 return;
 
-            var gameState = game.Dependencies.Get<GameStateService>().GetGameState();
+            var gameState = game.Dependencies.Get<GameStateSystem>().GetGameState();
             AuctionSettings settings = game.Dependencies.Get<AuctionSettings>();
             bidStateComponent->CurrentLeader = asPlayer;
 
