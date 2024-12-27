@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3 uid="uid://ui48ynbvrwot"]
+[gd_scene load_steps=4 format=3 uid="uid://ui48ynbvrwot"]
 
 [ext_resource type="Script" path="res://src/ui/SelectedTilePanelController.cs" id="1_yx5i3"]
 [ext_resource type="Script" path="res://src/ui/FactionSelectController.cs" id="2_ed3ha"]
+[ext_resource type="Script" path="res://src/ui/ChooseActionPanelController.cs" id="3_0jbu8"]
 
 [node name="SelectedTilePanel" type="Panel"]
 anchors_preset = -1
@@ -40,6 +41,7 @@ offset_right = 77.5
 offset_bottom = 23.0
 grow_horizontal = 2
 text = "Choose your faction"
+horizontal_alignment = 1
 
 [node name="FactionSelect" type="Control" parent="MarginContainer/Container"]
 layout_mode = 1
@@ -47,6 +49,8 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = 165.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 1
 script = ExtResource("2_ed3ha")
 
@@ -89,6 +93,36 @@ grow_horizontal = 2
 theme_override_font_sizes/font_size = 25
 text = "Deep Forest"
 horizontal_alignment = 1
+
+[node name="ChooseActionsPanel" type="Panel" parent="MarginContainer/Container"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 165.0
+grow_horizontal = 2
+script = ExtResource("3_0jbu8")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/Container/ChooseActionsPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 5.0
+offset_top = 5.0
+offset_right = -5.0
+offset_bottom = -5.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Build Button" type="Button" parent="MarginContainer/Container/ChooseActionsPanel/VBoxContainer"]
+layout_mode = 2
+text = "Build Building"
+
+[node name="Sell Button" type="Button" parent="MarginContainer/Container/ChooseActionsPanel/VBoxContainer"]
+layout_mode = 2
+text = "Blerp
+"
 
 [node name="Button" type="Button" parent="."]
 layout_mode = 1

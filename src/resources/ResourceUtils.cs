@@ -1,4 +1,5 @@
 ﻿
+using Godot;
 using System.ComponentModel;
 using Unicorn;
 
@@ -17,6 +18,21 @@ namespace Njord
                 if (resources.TryGetValue(component->Resource, out Fix64 toAdd))
                 {
                     component->Amount += toAdd;
+                }
+                next = component->Next;
+            }
+        }
+        public unsafe static void RemoveResources(NjordGame game, EntityId resourceEntity, ResourceDict resources)
+        {
+            ResourceStoreComponent resourceStoreComponent = game.Registry.GetComponent<ResourceStoreComponent>(resourceEntity);
+
+            EntityId next = resourceStoreComponent.ResourcesListHead;
+            while (game.Registry.HasComponent<ResourceStoreChildComponent>(next))
+            {
+                ResourceStoreChildComponent* component = game.Registry.GetComponentPtr<ResourceStoreChildComponent>(next);
+                if (resources.TryGetValue(component->Resource, out Fix64 toAdd))
+                {
+                    component->Amount -= toAdd;
                 }
                 next = component->Next;
             }
@@ -55,6 +71,23 @@ namespace Njord
             }
 
             return (Fix64)0;
+        }
+
+        public static unsafe bool HasResources(NjordGame game, EntityId resourceEntity, ResourceDict resources)
+        {
+            ResourceStoreComponent resourceStoreComponent = game.Registry.GetComponent<ResourceStoreComponent>(resourceEntity);
+
+            EntityId next = resourceStoreComponent.ResourcesListHead;
+            while (game.Registry.HasComponent<ResourceStoreChildComponent>(next))
+            {
+                ResourceStoreChildComponent* component = game.Registry.GetComponentPtr<ResourceStoreChildComponent>(next);
+                if (resources.TryGetValue(component->Resource, out Fix64 amount) && component->Amount < amount)
+                {
+                    return false;
+                }
+                next = component->Next;
+            }
+            return true;
         }
     }
 }

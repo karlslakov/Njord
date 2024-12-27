@@ -12,6 +12,7 @@ namespace Njord
 
         private Sprite2D _selectedIndicator;
         private MapPresentation _mapPresentation;
+        private Control _chooseActionsPanel;
 
         public static MapPosition SelectedTile;
 
@@ -59,7 +60,20 @@ namespace Njord
 
         public void OnGameDirty(NjordGame game)
         {
-           
+            var gameState = game.Dependencies.Get<GameStateSystem>().GetGameState();
+            switch (gameState)
+            {
+                case GameState.FactionSelect:
+                    _title.Text = "Choose your faction";
+                    break;
+                case GameState.ActiveRound:
+                    _title.Text = "Select action";
+                    break;
+
+                default:
+                    _title.Text = "Bad gamestate";
+                    break;
+            }
         }
 
         public override void _Process(double delta)
