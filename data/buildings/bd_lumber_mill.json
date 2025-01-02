@@ -1,8 +1,15 @@
 {
-	"asset_type": "building_data",
-	"cost": {         
-		"resource_iron": 4
-	},
-	"upkeep": { "resource_labor": 1, "resource_coal": 1},
-	"income": { "resource_lumber": 4 }
+	"asset_type": "entity_blueprint",
+	"components": {
+		"building": {},
+		"cost": {
+			"resource_iron": 4
+		},
+		"income": {
+			"resource_lumber": 5
+		},
+		"upkeep": {
+			"resource_coal": 2
+		}
+	}
 }

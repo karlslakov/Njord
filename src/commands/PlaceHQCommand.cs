@@ -40,28 +40,22 @@ namespace Njord
             player->Faction = Faction;
 
             EntityId hqEntity = game.CreateEntity(faction.HQArchetpye);
-            game.Registry.AddComponent(hqEntity, new BuildingComponent
-            {
-                Owner = asPlayer,
-                Position = Position
-            });
+            game.Registry.AddComponent(hqEntity, new MapPositionComponent { Position = Position });
+            game.Registry.AddComponent(hqEntity, new OwnedByPlayerComponent { Owner = asPlayer });
 
             var neighbours = Position.GetNeighbours();
             while (neighbours.Next(out var neighbour))
             {
                 EntityId property = game.Registry.CreateEntity();
-                game.Registry.AddComponent(property, new OwnedPropertyComponent
-                {
-                    Owner = asPlayer,
-                    Position = neighbour
-                });
+                game.Registry.AddComponent(property, new OwnedPropertyComponent());
+                game.Registry.AddComponent(property, new MapPositionComponent { Position = neighbour });
+                game.Registry.AddComponent(property, new OwnedByPlayerComponent { Owner = asPlayer });
             }
+
             EntityId hqproperty = game.Registry.CreateEntity();
-            game.Registry.AddComponent(hqproperty, new OwnedPropertyComponent
-            {
-                Owner = asPlayer,
-                Position = Position
-            });
+            game.Registry.AddComponent(hqproperty, new OwnedPropertyComponent());
+            game.Registry.AddComponent(hqproperty, new MapPositionComponent { Position = Position });
+            game.Registry.AddComponent(hqproperty, new OwnedByPlayerComponent { Owner = asPlayer });
 
             var bidStateView = game.Registry.View<BidStateComponent>();
             EntityId bidEntity = EntityId.None;

@@ -7,3 +7,7 @@ component PlayerComponent {
 	StringID Faction;
 	MapPosition HQPosition;
 }
+
+component OwnedByPlayerComponent {
+	PlayerID Owner;
+}

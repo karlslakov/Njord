@@ -1,4 +1,5 @@
 using Godot;
+using Unicorn;
 
 namespace Njord
 {
@@ -12,14 +13,12 @@ namespace Njord
         }
 
         private SelectedTilePanelController _selectedTilePanelController;
-		private IEnumerable<BuildingData> _allBuildings;
 		
 		public override void _Ready()
 		{
 			base._Ready();
 
 			_selectedTilePanelController = GetNode<SelectedTilePanelController>("../../..");
-			_allBuildings = NjordGame.Instance.Assets.FindAssetsOfType<BuildingData>();
 
             GetNode<MapPresentation>("/root/Main/TileMap").TileClicked += TileClicked;
 
@@ -68,25 +67,30 @@ namespace Njord
 
 			using (buildingsContainer.BeginUpdate())
 			{
-				foreach (var building in _allBuildings)
+				var view = game.Registry.View<ActionComponent, BuildBuildingActionComponent>();
+				while (view.NextC(out var actionEntity, out var _, out var buildActionComponent))
 				{
-					string name = game.StringRegistry.GetString(building.AssetNameID);
+					string name = game.StringRegistry.GetString(buildActionComponent.Building);
 					if (buildingsContainer.ShouldCreate(name, out var add))
 					{
                         Button button = new Button();
                         button.Name = name;
 						button.SizeFlagsHorizontal = SizeFlags.Fill;
                         button.Text = name;
-						button.Pressed += () => OnBuildClicked(building);
+						button.Pressed += () => OnBuildClicked(actionEntity);
 						add(button);
                     }
 				}
 			}
 		}
 
-		private void OnBuildClicked(BuildingData building)
+		private void OnBuildClicked(EntityId actionEntity)
 		{
-			PlaceBuildingCommand command = new PlaceBuildingCommand(building.AssetNameID, SelectedTilePanelController.SelectedTile);
+			TakeActionCommand command = new TakeActionCommand
+			{
+				Action = actionEntity,
+				Targets = new ActionTargets(SelectedTilePanelController.SelectedTile)
+			};			
 			NjordGame.Instance.RunCommand(command, NjordGame.Instance.LocalPlayer);
 		}
 

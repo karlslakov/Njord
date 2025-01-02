@@ -13,10 +13,10 @@ namespace Njord
         {
             _propertyMap.Clear();
 
-            var view = game.Registry.View<OwnedPropertyComponent>();
-            while (view.NextC(out EntityId entity, out var component))
+            var view = game.Registry.View<OwnedPropertyComponent, MapPositionComponent, OwnedByPlayerComponent>();
+            while (view.NextC(out EntityId entity, out var _, out var positionComponent, out var ownedByPlayerComponent))
             {
-                _propertyMap.Add(component.Position, entity);
+                _propertyMap.Add(positionComponent.Position, entity);
             }
         }
 
@@ -24,7 +24,7 @@ namespace Njord
         {
             if (_propertyMap.TryGetValue(pos, out var entity))
             {
-                OwnedPropertyComponent component = _registry.GetComponent<OwnedPropertyComponent>(entity);
+                OwnedByPlayerComponent component = _registry.GetComponent<OwnedByPlayerComponent>(entity);
                 return component.Owner;
             }
 

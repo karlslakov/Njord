@@ -10,14 +10,14 @@ namespace Njord
             
             EntityId tail = EntityId.None;
             EntityId curr = EntityId.None;
-            foreach (var resource in game.Assets.FindAssetsOfType<NjordResource>())
+            foreach (var kvp in resources)
             {
                 curr = game.Registry.CreateEntity();
                 game.Registry.AddComponent(curr, new ResourceStoreChildComponent
                 {
-                    Amount = Fix64.Zero,
+                    Amount = kvp.Value,
                     Owner = owner,
-                    Resource = resource.AssetNameID,
+                    Resource = kvp.Key,
                     Next = tail
                 });
                 tail = curr;
@@ -58,6 +58,21 @@ namespace Njord
             }
         }
 
+        // slow. is that ok?
+        public unsafe static void RemoveResources(NjordGame game, EntityId from, EntityId amounts)
+        {
+            ResourceStoreComponent resourceStoreComponent = game.Registry.GetComponent<ResourceStoreComponent>(amounts);
+
+            EntityId next = resourceStoreComponent.ResourcesListHead;
+            while (game.Registry.HasComponent<ResourceStoreChildComponent>(next))
+            {
+                ResourceStoreChildComponent* component = game.Registry.GetComponentPtr<ResourceStoreChildComponent>(next);
+                RemoveResource(game, from, component->Resource, component->Amount);
+
+                next = component->Next;
+            }
+        }
+
         public unsafe static void AddResource(NjordGame game, EntityId resourceEntity, StringID resource, Fix64 amount)
         {
             ResourceStoreComponent resourceStoreComponent = game.Registry.GetComponent<ResourceStoreComponent>(resourceEntity);
@@ -69,6 +84,22 @@ namespace Njord
                 if (component->Resource == resource)
                 {
                     component->Amount += amount;
+                    return;
+                }
+                next = component->Next;
+            }
+        }
+        public unsafe static void RemoveResource(NjordGame game, EntityId resourceEntity, StringID resource, Fix64 amount)
+        {
+            ResourceStoreComponent resourceStoreComponent = game.Registry.GetComponent<ResourceStoreComponent>(resourceEntity);
+
+            EntityId next = resourceStoreComponent.ResourcesListHead;
+            while (game.Registry.HasComponent<ResourceStoreChildComponent>(next))
+            {
+                ResourceStoreChildComponent* component = game.Registry.GetComponentPtr<ResourceStoreChildComponent>(next);
+                if (component->Resource == resource)
+                {
+                    component->Amount -= amount;
                     return;
                 }
                 next = component->Next;

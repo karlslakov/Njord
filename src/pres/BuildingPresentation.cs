@@ -30,20 +30,19 @@ namespace Njord
 
         private void OnGameDirty(NjordGame game)
         {
-            var view = game.Registry.View<BuildingComponent, BlueprintComponent>();
+            var view = game.Registry.View<BuildingComponent, BlueprintComponent, MapPositionComponent>();
             _destroyedBuildingsScratchpad.AddRange(_buildings.Keys);
 
-            while (view.NextC(out EntityId entity, out BuildingComponent component, out BlueprintComponent blueprint))
+            while (view.NextC(out EntityId entity, out BuildingComponent _, out BlueprintComponent blueprint, out MapPositionComponent mapPositionComponent))
             {
                 if (_buildings.ContainsKey(entity))
                 {
                     _destroyedBuildingsScratchpad.Remove(entity);
                     continue;
                 }
-                GD.Print("asdf");
                 BuildingAsset building = new BuildingAsset();
                 building.Text = game.StringRegistry.GetString(blueprint.BlueprintName);
-                building.Position = _mapPresentation.MapToLocal(component.Position);
+                building.Position = _mapPresentation.MapToLocal(mapPositionComponent.Position);
                 AddChild(building);
                 _buildings.Add(entity, building);
             }

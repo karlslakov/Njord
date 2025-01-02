@@ -2,6 +2,10 @@ component ActionComponent {
 
 }
 
+component BuildBuildingActionComponent {
+	StringID Building;
+}
+
 component CostComponent {
 	Entity ResourceEntity;
 }

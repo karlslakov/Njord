@@ -3,6 +3,10 @@ struct MapPosition {
 	Int R;
 }
 
+component MapPositionComponent {
+	MapPosition Position;
+}
+
 asset TileType;
 
 struct Tile {

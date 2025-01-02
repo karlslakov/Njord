@@ -50,6 +50,7 @@ namespace Njord
 
         private void RegisterSystems()
         {
+            Game.RegisterSystem(new ActionsSystem());
             Game.RegisterSystem(new GameStateSystem());
             Game.RegisterSystem(new AuctionSystem());
             Game.RegisterSystem(new PlayerSystem());

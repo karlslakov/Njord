@@ -32,10 +32,13 @@ namespace Njord
                 }
                 //_mapPresentation.SetCell((int)TileMapLayers.PlayerProperties + (int)component.Owner.Id - 1, new Vector2I(component.Position.X, component.Position.Y), 0, new Vector2I(0, 0), 0);
 
+                MapPositionComponent positionComponent = game.Registry.GetComponent<MapPositionComponent>(entity);
+                OwnedByPlayerComponent ownershipComponent = game.Registry.GetComponent<OwnedByPlayerComponent>(entity);
+
                 Sprite2D propertySprite = new Sprite2D();
-                propertySprite.Modulate = PlayerColors.GetColor(component.Owner);
+                propertySprite.Modulate = PlayerColors.GetColor(ownershipComponent.Owner);
                 propertySprite.Texture = _propertyTex;
-                propertySprite.Position = _mapPresentation.MapToLocal(component.Position);
+                propertySprite.Position = _mapPresentation.MapToLocal(positionComponent.Position);
                 AddChild(propertySprite);
                 _propertyCircles.Add(entity, propertySprite);
             }
