@@ -30,6 +30,7 @@ namespace Njord
             EntityId buildingEntity = game.Registry.CreateEntity();
             game.Registry.AddComponent(buildingEntity, new BuildingComponent { Owner = asPlayer, Position = Position });
             game.Registry.AddComponent(buildingEntity, new BuildingAttributes { BuildingData = Building });
+            game.Registry.AddComponent(buildingEntity, new BlueprintComponent { BlueprintName = Building }); // hack
 
             ResourceUtils.RemoveResources(game, player->ResourceEntity, buildingData.Cost);
 

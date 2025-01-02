@@ -1,0 +1,8 @@
+component ActionComponent {
+
+}
+
+component CostComponent {
+	Entity ResourceEntity;
+}
+

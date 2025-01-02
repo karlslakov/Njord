@@ -46,15 +46,23 @@ namespace Njord
             _selectedIndicator.Visible = true;
             _selectedIndicator.Position = _mapPresentation.MapToLocal(position);
 
-            Tile tile = NjordGame.Instance.Dependencies.Get<WorldMap>().GetTile(position);
-            TileType tileType = NjordGame.Instance.Assets.GetAsset<TileType>(tile.TileType);
+            NjordGame game = NjordGame.Instance;
+            Tile tile = game.Dependencies.Get<WorldMap>().GetTile(position);
+            TileType tileType = game.Assets.GetAsset<TileType>(tile.TileType);
 
-            _tileInfoName.Text = NjordGame.Instance.StringRegistry.GetString(tileType.AssetNameID);
+            _tileInfoName.Text = game.StringRegistry.GetString(tileType.AssetNameID);
 
-            string tags = string.Join(",", NjordGame.Instance.StringRegistry.GetIds(tile.Tags).Select(x => NjordGame.Instance.StringRegistry.GetString(x)));
-            _tileInfoSubtext.Text = $"{tile.Position}\nUnowned\n{tags}";
+            string tags = string.Join(",", game.StringRegistry.GetIds(tile.Tags).Select(x => game.StringRegistry.GetString(x)));
 
-
+            PlayerID owner = game.Dependencies.Get<PropertySystem>().GetOwner(position);
+            string playerName = "Unowned";
+            if (owner.HasValue())
+            {
+                EntityId playerEntity = game.Dependencies.Get<PlayerSystem>().GetPlayer(owner);
+                playerName = game.StringRegistry.GetString(game.Registry.GetComponent<PlayerComponent>(playerEntity).Name);
+            }
+            _tileInfoSubtext.Text = $"{tile.Position}\n{playerName}\n{tags}";
+            
             Visible = true;
         }
 

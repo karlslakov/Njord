@@ -22,7 +22,7 @@ namespace Njord
                 BiddingTimeDeltaPerBid = (Fix64)1,
                 RoundTime = (Fix64)180,
                 FactionSelectTime = (Fix64)30,
-                NumPlayers = 4
+                NumPlayers = 1
             });
 
             Game.LoadData("data/");

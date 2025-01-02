@@ -4,6 +4,47 @@ using System.Text.Json;
 
 namespace Njord
 {
+    public unsafe partial struct ActionComponent : IComponent
+    {
+        public void Serialize(ISerializer serializer)
+        {
+        }
+    }
+    public partial class ActionComponentBlueprintBase : IBlueprintSchema
+    {
+        protected ActionComponent _actionComponent;
+    
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+        }
+        public virtual void ApplyToEntity(Entity entity)
+        {
+            entity.Add(_actionComponent);
+        }
+    }
+    public partial class ActionComponentBlueprint : ActionComponentBlueprintBase { }
+    public unsafe partial struct CostComponent : IComponent
+    {
+        public EntityId ResourceEntity;
+        public void Serialize(ISerializer serializer)
+        {
+            ResourceEntity.Serialize(serializer);
+        }
+    }
+    public partial class CostComponentBlueprintBase : IBlueprintSchema
+    {
+        protected CostComponent _costComponent;
+    
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+            _costComponent.ResourceEntity = EntityId.None;
+        }
+        public virtual void ApplyToEntity(Entity entity)
+        {
+            entity.Add(_costComponent);
+        }
+    }
+    public partial class CostComponentBlueprint : CostComponentBlueprintBase { }
     public class AuctionSettingsAssetBase : IAsset
     {
         public StringID AssetNameID { get; set; }
@@ -29,22 +70,23 @@ namespace Njord
             serializer.Serialize(ref RemainingTime);
         }
     }
-    public partial class BidStateComponentBlueprint : IBlueprintSchema
+    public partial class BidStateComponentBlueprintBase : IBlueprintSchema
     {
-        private BidStateComponent _bidStateComponent;
+        protected BidStateComponent _bidStateComponent;
     
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
         {
             _bidStateComponent.CurrentLeader = new PlayerID(json.GetProperty("current_leader").GetUInt32());
             _bidStateComponent.CurrentBid = (Fix64)json.GetProperty("current_bid").GetDecimal();
             _bidStateComponent.InitialTime = (Fix64)json.GetProperty("initial_time").GetDecimal();
             _bidStateComponent.RemainingTime = (Fix64)json.GetProperty("remaining_time").GetDecimal();
         }
-        public void ApplyToEntity(Entity entity)
+        public virtual void ApplyToEntity(Entity entity)
         {
             entity.Add(_bidStateComponent);
         }
     }
+    public partial class BidStateComponentBlueprint : BidStateComponentBlueprintBase { }
     public unsafe partial struct BuildingComponent : IComponent
     {
         public MapPosition Position;
@@ -55,20 +97,21 @@ namespace Njord
             Owner.Serialize(serializer);
         }
     }
-    public partial class BuildingComponentBlueprint : IBlueprintSchema
+    public partial class BuildingComponentBlueprintBase : IBlueprintSchema
     {
-        private BuildingComponent _buildingComponent;
+        protected BuildingComponent _buildingComponent;
     
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
         {
             _buildingComponent.Position = MapPosition.FromJson(json.GetProperty("position"), stringRegistry);
             _buildingComponent.Owner = new PlayerID(json.GetProperty("owner").GetUInt32());
         }
-        public void ApplyToEntity(Entity entity)
+        public virtual void ApplyToEntity(Entity entity)
         {
             entity.Add(_buildingComponent);
         }
     }
+    public partial class BuildingComponentBlueprint : BuildingComponentBlueprintBase { }
     public unsafe partial struct BuildingAttributes : IComponent
     {
         public StringID BuildingData;
@@ -77,19 +120,64 @@ namespace Njord
             BuildingData.Serialize(serializer);
         }
     }
-    public partial class BuildingAttributesBlueprint : IBlueprintSchema
+    public partial class BuildingAttributesBlueprintBase : IBlueprintSchema
     {
-        private BuildingAttributes _buildingAttributes;
+        protected BuildingAttributes _buildingAttributes;
     
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
         {
             _buildingAttributes.BuildingData = stringRegistry.GetId(json.GetProperty("building_data").GetString());
         }
-        public void ApplyToEntity(Entity entity)
+        public virtual void ApplyToEntity(Entity entity)
         {
             entity.Add(_buildingAttributes);
         }
     }
+    public partial class BuildingAttributesBlueprint : BuildingAttributesBlueprintBase { }
+    public unsafe partial struct IncomeComponent : IComponent
+    {
+        public EntityId ResourceEntity;
+        public void Serialize(ISerializer serializer)
+        {
+            ResourceEntity.Serialize(serializer);
+        }
+    }
+    public partial class IncomeComponentBlueprintBase : IBlueprintSchema
+    {
+        protected IncomeComponent _incomeComponent;
+    
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+            _incomeComponent.ResourceEntity = EntityId.None;
+        }
+        public virtual void ApplyToEntity(Entity entity)
+        {
+            entity.Add(_incomeComponent);
+        }
+    }
+    public partial class IncomeComponentBlueprint : IncomeComponentBlueprintBase { }
+    public unsafe partial struct UpkeepComponent : IComponent
+    {
+        public EntityId ResourceEntity;
+        public void Serialize(ISerializer serializer)
+        {
+            ResourceEntity.Serialize(serializer);
+        }
+    }
+    public partial class UpkeepComponentBlueprintBase : IBlueprintSchema
+    {
+        protected UpkeepComponent _upkeepComponent;
+    
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
+        {
+            _upkeepComponent.ResourceEntity = EntityId.None;
+        }
+        public virtual void ApplyToEntity(Entity entity)
+        {
+            entity.Add(_upkeepComponent);
+        }
+    }
+    public partial class UpkeepComponentBlueprint : UpkeepComponentBlueprintBase { }
     public class BuildingDataAssetBase : IAsset
     {
         public StringID AssetNameID { get; set; }
@@ -142,21 +230,22 @@ namespace Njord
             serializer.Serialize(ref InitialTime);
         }
     }
-    public partial class GameStateComponentBlueprint : IBlueprintSchema
+    public partial class GameStateComponentBlueprintBase : IBlueprintSchema
     {
-        private GameStateComponent _gameStateComponent;
+        protected GameStateComponent _gameStateComponent;
     
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
         {
             _gameStateComponent.State = Enum.Parse<GameState>(json.GetProperty("state").GetString());
             _gameStateComponent.TimeRemaining = (Fix64)json.GetProperty("time_remaining").GetDecimal();
             _gameStateComponent.InitialTime = (Fix64)json.GetProperty("initial_time").GetDecimal();
         }
-        public void ApplyToEntity(Entity entity)
+        public virtual void ApplyToEntity(Entity entity)
         {
             entity.Add(_gameStateComponent);
         }
     }
+    public partial class GameStateComponentBlueprint : GameStateComponentBlueprintBase { }
     public unsafe partial struct MapPosition
     {
         public int Q;
@@ -304,11 +393,11 @@ namespace Njord
             HQPosition.Serialize(serializer);
         }
     }
-    public partial class PlayerComponentBlueprint : IBlueprintSchema
+    public partial class PlayerComponentBlueprintBase : IBlueprintSchema
     {
-        private PlayerComponent _playerComponent;
+        protected PlayerComponent _playerComponent;
     
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
         {
             _playerComponent.Name = stringRegistry.GetId(json.GetProperty("name").GetString());
             _playerComponent.ID = new PlayerID(json.GetProperty("i_d").GetUInt32());
@@ -316,11 +405,12 @@ namespace Njord
             _playerComponent.Faction = stringRegistry.GetId(json.GetProperty("faction").GetString());
             _playerComponent.HQPosition = MapPosition.FromJson(json.GetProperty("h_q_position"), stringRegistry);
         }
-        public void ApplyToEntity(Entity entity)
+        public virtual void ApplyToEntity(Entity entity)
         {
             entity.Add(_playerComponent);
         }
     }
+    public partial class PlayerComponentBlueprint : PlayerComponentBlueprintBase { }
     public class PredicateAssetBase : IAsset
     {
         public StringID AssetNameID { get; set; }
@@ -342,20 +432,21 @@ namespace Njord
             Position.Serialize(serializer);
         }
     }
-    public partial class OwnedPropertyComponentBlueprint : IBlueprintSchema
+    public partial class OwnedPropertyComponentBlueprintBase : IBlueprintSchema
     {
-        private OwnedPropertyComponent _ownedPropertyComponent;
+        protected OwnedPropertyComponent _ownedPropertyComponent;
     
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
         {
             _ownedPropertyComponent.Owner = new PlayerID(json.GetProperty("owner").GetUInt32());
             _ownedPropertyComponent.Position = MapPosition.FromJson(json.GetProperty("position"), stringRegistry);
         }
-        public void ApplyToEntity(Entity entity)
+        public virtual void ApplyToEntity(Entity entity)
         {
             entity.Add(_ownedPropertyComponent);
         }
     }
+    public partial class OwnedPropertyComponentBlueprint : OwnedPropertyComponentBlueprintBase { }
     public class NjordResourceAssetBase : IAsset
     {
         public StringID AssetNameID { get; set; }
@@ -375,19 +466,20 @@ namespace Njord
             ResourcesListHead.Serialize(serializer);
         }
     }
-    public partial class ResourceStoreComponentBlueprint : IBlueprintSchema
+    public partial class ResourceStoreComponentBlueprintBase : IBlueprintSchema
     {
-        private ResourceStoreComponent _resourceStoreComponent;
+        protected ResourceStoreComponent _resourceStoreComponent;
     
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
         {
             _resourceStoreComponent.ResourcesListHead = EntityId.None;
         }
-        public void ApplyToEntity(Entity entity)
+        public virtual void ApplyToEntity(Entity entity)
         {
             entity.Add(_resourceStoreComponent);
         }
     }
+    public partial class ResourceStoreComponentBlueprint : ResourceStoreComponentBlueprintBase { }
     public unsafe partial struct ResourceStoreChildComponent : IComponent
     {
         public EntityId Owner;
@@ -402,22 +494,23 @@ namespace Njord
             serializer.Serialize(ref Amount);
         }
     }
-    public partial class ResourceStoreChildComponentBlueprint : IBlueprintSchema
+    public partial class ResourceStoreChildComponentBlueprintBase : IBlueprintSchema
     {
-        private ResourceStoreChildComponent _resourceStoreChildComponent;
+        protected ResourceStoreChildComponent _resourceStoreChildComponent;
     
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
         {
             _resourceStoreChildComponent.Owner = EntityId.None;
             _resourceStoreChildComponent.Next = EntityId.None;
             _resourceStoreChildComponent.Resource = stringRegistry.GetId(json.GetProperty("resource").GetString());
             _resourceStoreChildComponent.Amount = (Fix64)json.GetProperty("amount").GetDecimal();
         }
-        public void ApplyToEntity(Entity entity)
+        public virtual void ApplyToEntity(Entity entity)
         {
             entity.Add(_resourceStoreChildComponent);
         }
     }
+    public partial class ResourceStoreChildComponentBlueprint : ResourceStoreChildComponentBlueprintBase { }
     public unsafe partial struct ResourceMarketComponent : IComponent
     {
         public StringID Resource;
@@ -428,28 +521,33 @@ namespace Njord
             serializer.Serialize(ref Price);
         }
     }
-    public partial class ResourceMarketComponentBlueprint : IBlueprintSchema
+    public partial class ResourceMarketComponentBlueprintBase : IBlueprintSchema
     {
-        private ResourceMarketComponent _resourceMarketComponent;
+        protected ResourceMarketComponent _resourceMarketComponent;
     
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public virtual void Parse(JsonElement json, StringRegistry stringRegistry)
         {
             _resourceMarketComponent.Resource = stringRegistry.GetId(json.GetProperty("resource").GetString());
             _resourceMarketComponent.Price = (Fix64)json.GetProperty("price").GetDecimal();
         }
-        public void ApplyToEntity(Entity entity)
+        public virtual void ApplyToEntity(Entity entity)
         {
             entity.Add(_resourceMarketComponent);
         }
     }
+    public partial class ResourceMarketComponentBlueprint : ResourceMarketComponentBlueprintBase { }
     public static class UnicornInitializer
     {
         public static void Init()
         {
             int index = ComponentId.NumComponents;
+            ComponentId<ActionComponent>.Initialize(index++);
+            ComponentId<CostComponent>.Initialize(index++);
             ComponentId<BidStateComponent>.Initialize(index++);
             ComponentId<BuildingComponent>.Initialize(index++);
             ComponentId<BuildingAttributes>.Initialize(index++);
+            ComponentId<IncomeComponent>.Initialize(index++);
+            ComponentId<UpkeepComponent>.Initialize(index++);
             ComponentId<GameStateComponent>.Initialize(index++);
             ComponentId<PlayerComponent>.Initialize(index++);
             ComponentId<OwnedPropertyComponent>.Initialize(index++);
@@ -461,10 +559,14 @@ namespace Njord
 
         private static void RegisterFactories()
         {
+            BlueprintSchemaFactories.AddFactory("action", () => new ActionComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("cost", () => new CostComponentBlueprint());
             AssetFactories.AddFactory("auction_settings", () => new AuctionSettings());
             BlueprintSchemaFactories.AddFactory("bid_state", () => new BidStateComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("building", () => new BuildingComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("building_attributes", () => new BuildingAttributesBlueprint());
+            BlueprintSchemaFactories.AddFactory("income", () => new IncomeComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("upkeep", () => new UpkeepComponentBlueprint());
             AssetFactories.AddFactory("building_data", () => new BuildingData());
             AssetFactories.AddFactory("faction", () => new Faction());
             BlueprintSchemaFactories.AddFactory("game_state", () => new GameStateComponentBlueprint());

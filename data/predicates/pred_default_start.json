@@ -1,16 +1,16 @@
 {
-    "asset_type": "predicate",
-    "type": "and",
-    "a" : {
-        "type": "basic",
-        "exclude_tags": ["water"]
-    },
-    "b": {
-        "type": "and_footprint",
-        "radius": 1,
-        "predicate": {
-            "type": "basic",
-            "ownership_flags": "Unowned"
-        }
-    }
+	"asset_type": "predicate",
+	"type": "and",
+	"a" : {
+		"type": "basic",
+		"exclude_tags": ["water"]
+	},
+	"b": {
+		"type": "and_footprint",
+		"radius": 1,
+		"predicate": {
+			"type": "basic",
+			"ownership_flags": "Unowned"
+		}
+	}
 }

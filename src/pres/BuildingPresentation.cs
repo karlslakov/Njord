@@ -40,6 +40,7 @@ namespace Njord
                     _destroyedBuildingsScratchpad.Remove(entity);
                     continue;
                 }
+                GD.Print("asdf");
                 BuildingAsset building = new BuildingAsset();
                 building.Text = game.StringRegistry.GetString(blueprint.BlueprintName);
                 building.Position = _mapPresentation.MapToLocal(component.Position);

@@ -1,12 +1,32 @@
-﻿
-using Godot;
-using System.ComponentModel;
-using Unicorn;
+﻿using Unicorn;
 
 namespace Njord
 {
     public static class ResourceUtils
     {
+        public unsafe static EntityId CreateStore(NjordGame game, EntityId owner, ResourceDict resources)
+        {
+            EntityId resourceEntity = game.Registry.CreateEntity();
+            
+            EntityId tail = EntityId.None;
+            EntityId curr = EntityId.None;
+            foreach (var resource in game.Assets.FindAssetsOfType<NjordResource>())
+            {
+                curr = game.Registry.CreateEntity();
+                game.Registry.AddComponent(curr, new ResourceStoreChildComponent
+                {
+                    Amount = Fix64.Zero,
+                    Owner = owner,
+                    Resource = resource.AssetNameID,
+                    Next = tail
+                });
+                tail = curr;
+            }
+
+            game.Registry.AddComponent(resourceEntity, new ResourceStoreComponent { ResourcesListHead = curr });
+            return resourceEntity;
+        }
+
         public unsafe static void AddResources(NjordGame game, EntityId resourceEntity, ResourceDict resources)
         {
             ResourceStoreComponent resourceStoreComponent = game.Registry.GetComponent<ResourceStoreComponent>(resourceEntity);

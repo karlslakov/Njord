@@ -2,8 +2,17 @@ component BuildingComponent {
 	MapPosition Position;
 	PlayerID Owner;
 }
+
 component BuildingAttributes { 
 	StringID BuildingData;
+}
+
+component IncomeComponent {
+	Entity ResourceEntity;
+}
+
+component UpkeepComponent { 
+	Entity ResourceEntity;
 }
 
 asset BuildingData;
