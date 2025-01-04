@@ -20,6 +20,7 @@
     <None Include="src\factions\factions.uniml" />
     <None Include="src\gamestate\gamestate.uniml" />
     <None Include="src\mapgen\Maps.uniml" />
+    <None Include="src\modifications\modifications.uniml" />
     <None Include="src\players\players.uniml" />
     <None Include="src\predicates\predicates.uniml" />
     <None Include="src\property\property.uniml" />

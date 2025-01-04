@@ -335,6 +335,97 @@ namespace Njord
     public unsafe partial class FeatureGenerator : FeatureGeneratorAssetBase
     {
     }
+    public unsafe partial struct FilterByPlayerComponent : IComponent
+    {
+        public PlayerID Player;
+        public void Serialize(ISerializer serializer)
+        {
+            Player.Serialize(serializer);
+        }
+    }
+    public partial class FilterByPlayerComponentBlueprintBase : IBlueprintSchema
+    {
+        protected FilterByPlayerComponent _filterByPlayerComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _filterByPlayerComponent.Player = new PlayerID(json.GetProperty("player").GetUInt32());
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _filterByPlayerComponent);
+        }
+    }
+    public partial class FilterByPlayerComponentBlueprint : FilterByPlayerComponentBlueprintBase { }
+    public unsafe partial struct FilterByPredicateComponent : IComponent
+    {
+        public AssetID Predicate;
+        public void Serialize(ISerializer serializer)
+        {
+            Predicate.Serialize(serializer);
+        }
+    }
+    public partial class FilterByPredicateComponentBlueprintBase : IBlueprintSchema
+    {
+        protected FilterByPredicateComponent _filterByPredicateComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _filterByPredicateComponent.Predicate = deps.Assets.GetId(json.GetProperty("predicate").GetString());
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _filterByPredicateComponent);
+        }
+    }
+    public partial class FilterByPredicateComponentBlueprint : FilterByPredicateComponentBlueprintBase { }
+    public unsafe partial struct FilterByResourceComponent : IComponent
+    {
+        public AssetID Resource;
+        public void Serialize(ISerializer serializer)
+        {
+            Resource.Serialize(serializer);
+        }
+    }
+    public partial class FilterByResourceComponentBlueprintBase : IBlueprintSchema
+    {
+        protected FilterByResourceComponent _filterByResourceComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _filterByResourceComponent.Resource = deps.Assets.GetId(json.GetProperty("resource").GetString());
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _filterByResourceComponent);
+        }
+    }
+    public partial class FilterByResourceComponentBlueprint : FilterByResourceComponentBlueprintBase { }
+    public unsafe partial struct IncomeModifierComponent : IComponent
+    {
+        public Fix64 AddMod;
+        public Fix64 MulMod;
+        public void Serialize(ISerializer serializer)
+        {
+            serializer.Serialize(ref AddMod);
+            serializer.Serialize(ref MulMod);
+        }
+    }
+    public partial class IncomeModifierComponentBlueprintBase : IBlueprintSchema
+    {
+        protected IncomeModifierComponent _incomeModifierComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _incomeModifierComponent.AddMod = (Fix64)json.GetProperty("add_mod").GetDecimal();
+            _incomeModifierComponent.MulMod = (Fix64)json.GetProperty("mul_mod").GetDecimal();
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _incomeModifierComponent);
+        }
+    }
+    public partial class IncomeModifierComponentBlueprint : IncomeModifierComponentBlueprintBase { }
     public partial struct PlayerID : IEquatable<PlayerID>, ISerializable
     {
         public static readonly PlayerID None = default;
@@ -568,6 +659,10 @@ namespace Njord
             ComponentId<UpkeepComponent>.Initialize(index++);
             ComponentId<GameStateComponent>.Initialize(index++);
             ComponentId<MapPositionComponent>.Initialize(index++);
+            ComponentId<FilterByPlayerComponent>.Initialize(index++);
+            ComponentId<FilterByPredicateComponent>.Initialize(index++);
+            ComponentId<FilterByResourceComponent>.Initialize(index++);
+            ComponentId<IncomeModifierComponent>.Initialize(index++);
             ComponentId<PlayerComponent>.Initialize(index++);
             ComponentId<OwnedByPlayerComponent>.Initialize(index++);
             ComponentId<OwnedPropertyComponent>.Initialize(index++);
@@ -594,6 +689,10 @@ namespace Njord
             AssetFactories.AddFactory("map_gen_settings", () => new MapGenSettings());
             AssetFactories.AddFactory("noise_map", () => new NoiseMap());
             AssetFactories.AddFactory("feature_generator", () => new FeatureGenerator());
+            BlueprintSchemaFactories.AddFactory("filter_by_player", () => new FilterByPlayerComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("filter_by_predicate", () => new FilterByPredicateComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("filter_by_resource", () => new FilterByResourceComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("income_modifier", () => new IncomeModifierComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("player", () => new PlayerComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("owned_by_player", () => new OwnedByPlayerComponentBlueprint());
             AssetFactories.AddFactory("predicate", () => new Predicate());

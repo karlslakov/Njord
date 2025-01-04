@@ -1,0 +1,16 @@
+component FilterByPlayerComponent {
+	PlayerID Player;
+}
+
+component FilterByPredicateComponent {
+	AssetID Predicate;
+}
+
+component FilterByResourceComponent {
+	AssetID Resource;
+}
+
+component IncomeModifierComponent {
+	Fix64 AddMod;
+	Fix64 MulMod;
+}
