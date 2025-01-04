@@ -24,10 +24,9 @@ namespace Njord
                 EntityId resourceEntity = game.Registry.CreateEntity();
                 game.Registry.AddComponent(entity, new PlayerComponent
                 {
-                    Faction = StringID.None,
+                    Faction = AssetID.None,
                     HQPosition = new MapPosition(-1, -1),
                     ID = new PlayerID((uint)(i + 1)),
-                    Name = game.StringRegistry.GetId("player " + (i + 1)),
                     ResourceEntity = resourceEntity,
                 });
 
@@ -40,7 +39,7 @@ namespace Njord
                     {
                         Amount = Fix64.Zero,
                         Owner = entity,
-                        Resource = resource.AssetNameID,
+                        Resource = resource.AssetID,
                         Next = tail
                     });
                     tail = curr;
@@ -51,9 +50,13 @@ namespace Njord
             game.SetDirty();
         }
 
-        public EntityId GetPlayer(PlayerID id)
+        public static EntityId GetPlayerEntity(NjordGame game, PlayerID player)
         {
-            return _players[id];
+            return game.GetService<PlayerSystem>()._players[player];
+        }
+        public static EntityId GetLocalPlayerEntity(NjordGame game)
+        {
+            return GetPlayerEntity(game, game.LocalPlayer);
         }
     }
 }

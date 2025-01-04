@@ -79,7 +79,7 @@ namespace Njord
         [FieldOffset(4)]
         private MapPosition _positionTarget;
         [FieldOffset(4)]
-        private StringID _stringId;
+        private TagID _stringId;
         [FieldOffset(4)]
         private PlayerID _playerTarget;
 
@@ -99,13 +99,13 @@ namespace Njord
             return target;
         }
 
-        public static implicit operator StringID(ActionTarget target)
+        public static implicit operator TagID(ActionTarget target)
         {
             if (target._type != TargetType.StringID)
                 throw new Exception($"Tried to convert target of type {target._type} to stringId");
             return target._stringId;
         }
-        public static implicit operator ActionTarget(StringID stringId)
+        public static implicit operator ActionTarget(TagID stringId)
         {
             ActionTarget target = default;
             target._type = TargetType.StringID;

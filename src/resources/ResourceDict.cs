@@ -3,14 +3,14 @@ using Unicorn;
 
 namespace Njord
 {
-    public unsafe class ResourceDict : Dictionary<StringID, Fix64>
+    public unsafe class ResourceDict : Dictionary<AssetID, Fix64>
     {
-        public static ResourceDict FromJson(JsonElement jsonElement, StringRegistry stringRegistry)
+        public static ResourceDict FromJson(JsonElement jsonElement, ILoadtimeDependencyHolder deps)
         {
             ResourceDict dict = new ResourceDict();
             foreach (var json in jsonElement.EnumerateObject())
             {
-                StringID resource = stringRegistry.GetId(json.Name);
+                AssetID resource = deps.Assets.GetId(json.Name);
                 Fix64 amount = (Fix64)json.Value.GetDecimal();
                 dict.Add(resource, amount);
             }
@@ -20,9 +20,9 @@ namespace Njord
 
     public static class ResourceDictParsingExt
     {
-        public static ResourceDict GetResourceDict(this JsonElement json, StringRegistry stringRegistry)
+        public static ResourceDict GetResourceDict(this JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            return ResourceDict.FromJson(json, stringRegistry);
+            return ResourceDict.FromJson(json, deps);
         }
     }
 }

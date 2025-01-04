@@ -4,9 +4,6 @@ namespace Njord
 {
     public class PropertySystem : NjordSystem
     {
-        [DependencyFlag]
-        private EntityRegistry _registry;
-
         private Dictionary<MapPosition, EntityId> _propertyMap = new Dictionary<MapPosition, EntityId>();
 
         public override void OnDirty(NjordGame game)
@@ -20,15 +17,17 @@ namespace Njord
             }
         }
 
-        public PlayerID GetOwner(MapPosition pos)
+        public static PlayerID GetOwner(NjordGame game, MapPosition pos)
         {
-            if (_propertyMap.TryGetValue(pos, out var entity))
+            PropertySystem propertySystem = game.GetService<PropertySystem>();
+            
+            if (propertySystem._propertyMap.TryGetValue(pos, out var entity))
             {
-                OwnedByPlayerComponent component = _registry.GetComponent<OwnedByPlayerComponent>(entity);
+                OwnedByPlayerComponent component = game.Registry.GetComponent<OwnedByPlayerComponent>(entity);
                 return component.Owner;
             }
 
             return PlayerID.None;
-        }
+        }        
     }
 }

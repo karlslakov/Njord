@@ -6,15 +6,15 @@ namespace Njord
     public partial class CostComponentBlueprint
     {
         private ResourceDict _cost;
-        public override void Parse(JsonElement json, StringRegistry stringRegistry)
+        public override void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            _cost = json.GetResourceDict(stringRegistry);
+            _cost = json.GetResourceDict(deps);
         }
 
-        public override void ApplyToEntity(Entity entity)
+        public override void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
         {
-            EntityId resourceEntity = ResourceUtils.CreateStore(NjordGame.Instance, entity.Id, _cost); // using NjordGame.Instance here is oof
-            entity.Add(new CostComponent { ResourceEntity = resourceEntity });
+            EntityId resourceEntity = ResourceUtils.CreateStore(deps.Registry, entity, _cost);
+            deps.Registry.AddComponent(entity, new CostComponent { ResourceEntity = resourceEntity });
         }
     }
 }

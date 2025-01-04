@@ -5,19 +5,19 @@ namespace Njord
 {
     public partial class Faction
     {
-        public StringID DisplayName;
-        public StringID Description;
-        public StringID HQArchetpye;
+        public string DisplayName;
+        public string Description;
+        public AssetID HQArchetpye;
         public ResourceDict StartingResources;
-        public StringID StartLocationPredicate;
+        public AssetID StartLocationPredicate;
 
-        public override void Parse(JsonElement json, StringRegistry stringRegistry)
+        public override void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            DisplayName = json.GetProperty("display_name").GetId(stringRegistry);
-            Description = json.GetProperty("description").GetId(stringRegistry);
-            HQArchetpye = json.GetProperty("hq_archetype").GetId(stringRegistry);
-            StartingResources = json.GetProperty("starting_resources").GetResourceDict(stringRegistry);
-            StartLocationPredicate = json.GetProperty("start_location_predicate").GetId(stringRegistry);
+            DisplayName = json.GetProperty("display_name").GetString();
+            Description = json.GetProperty("description").GetString();
+            HQArchetpye = json.GetProperty("hq_archetype").GetAsset(deps);
+            StartingResources = json.GetProperty("starting_resources").GetResourceDict(deps);
+            StartLocationPredicate = json.GetProperty("start_location_predicate").GetAsset(deps);
         }
     }
 }

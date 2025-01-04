@@ -37,7 +37,7 @@ namespace Njord
             radialFalloff /= _radius * _radius;
             return Scale * (_noise.GetNoise(x, y) - radialFalloff);
         }
-        public override void Parse(JsonElement json, StringRegistry stringRegistry)
+        public override void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
             Frequency = json.GetProperty("frequency").GetSingle();
 

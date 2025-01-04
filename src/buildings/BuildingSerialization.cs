@@ -6,29 +6,29 @@ namespace Njord
     public partial class IncomeComponentBlueprint
     {
         private ResourceDict _income;
-        public override void Parse(JsonElement json, StringRegistry stringRegistry)
+        public override void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            _income = json.GetResourceDict(stringRegistry);
+            _income = json.GetResourceDict(deps);
         }
 
-        public override void ApplyToEntity(Entity entity)
+        public override void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
         {
-            EntityId resourceEntity = ResourceUtils.CreateStore(NjordGame.Instance, entity.Id, _income); // using NjordGame.Instance here is oof
-            entity.Add(new IncomeComponent { ResourceEntity = resourceEntity });
+            EntityId resourceEntity = ResourceUtils.CreateStore(deps.Registry, entity, _income);
+            deps.Registry.AddComponent(entity, new IncomeComponent { ResourceEntity = resourceEntity });
         }
     }
     public partial class UpkeepComponentBlueprint
     {
         private ResourceDict _upkeep;
-        public override void Parse(JsonElement json, StringRegistry stringRegistry)
+        public override void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            _upkeep = json.GetResourceDict(stringRegistry);
+            _upkeep = json.GetResourceDict(deps);
         }
 
-        public override void ApplyToEntity(Entity entity)
+        public override void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
         {
-            EntityId resourceEntity = ResourceUtils.CreateStore(NjordGame.Instance, entity.Id, _upkeep); // using NjordGame.Instance here is oof
-            entity.Add(new UpkeepComponent { ResourceEntity = resourceEntity });
+            EntityId resourceEntity = ResourceUtils.CreateStore(deps.Registry, entity, _upkeep);
+            deps.Registry.AddComponent(entity, new UpkeepComponent { ResourceEntity = resourceEntity });
         }
     }
 }

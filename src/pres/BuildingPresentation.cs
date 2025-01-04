@@ -25,7 +25,7 @@ namespace Njord
         public override void _Ready()
         {
             _mapPresentation = GetNode<MapPresentation>("/root/Main/TileMap");
-            NjordGame.Instance.Dirty += OnGameDirty;
+            NjordGame.Pres.Dirty += OnGameDirty;
         }
 
         private void OnGameDirty(NjordGame game)
@@ -41,7 +41,7 @@ namespace Njord
                     continue;
                 }
                 BuildingAsset building = new BuildingAsset();
-                building.Text = game.StringRegistry.GetString(blueprint.BlueprintName);
+                building.Text = game.Assets.GetAssetName(blueprint.BlueprintID);
                 building.Position = _mapPresentation.MapToLocal(mapPositionComponent.Position);
                 AddChild(building);
                 _buildings.Add(entity, building);

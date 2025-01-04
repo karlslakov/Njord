@@ -15,27 +15,27 @@ namespace Njord
 			_factionsContainer = (TabContainer)FindChild("FactionsContainer");
 			PackedScene factionTab = GD.Load<PackedScene>("res://ui/faction_tab.tscn");
 
-            foreach (var faction in NjordGame.Instance.Assets.FindAssetsOfType<Faction>())
+            foreach (var faction in NjordGame.Pres.Assets.FindAssetsOfType<Faction>())
 			{
 				Control tab = (Control)factionTab.Instantiate();
-				tab.Name = NjordGame.Instance.StringRegistry.GetString(faction.DisplayName);
+				tab.Name = faction.DisplayName;
                 Label factionName = (Label)tab.FindChild("FactionName");
 				Label factionDesc = (Label)tab.FindChild("FactionDesc");
-				factionName.Text = NjordGame.Instance.StringRegistry.GetString(faction.DisplayName);
-				factionDesc.Text = NjordGame.Instance.StringRegistry.GetString(faction.Description);
+				factionName.Text = faction.DisplayName;
+				factionDesc.Text = faction.Description;
 				Button selectButton = (Button)tab.FindChild("SelectButton");
-				selectButton.Pressed += () => _onSelectPressed(faction.AssetNameID);
+				selectButton.Pressed += () => _onSelectPressed(faction.AssetID);
 				_factionsContainer.AddChild(tab);
 			}
 
-            NjordGame.Instance.Dirty += OnGameDirty;
-            OnGameDirty(NjordGame.Instance);
+            NjordGame.Pres.Dirty += OnGameDirty;
+            OnGameDirty(NjordGame.Pres);
         }
 
 
         public void OnGameDirty(NjordGame game)
 		{
-            var gameState = game.Dependencies.Get<GameStateSystem>().GetGameState();
+			var gameState = GameStateSystem.GetGameState(game);
 
             switch (gameState)
             {
@@ -47,14 +47,14 @@ namespace Njord
             }
         }
 
-		private void _onSelectPressed(StringID faction)
+		private void _onSelectPressed(AssetID faction)
 		{
 			PlayerID auctionWinner = PlayerID.None;
-			var view = NjordGame.Instance.Registry.View<BidStateComponent>();
+			var view = NjordGame.Pres.Registry.View<BidStateComponent>();
 			while (view.NextC(out _, out var bidStateComponent))
 				auctionWinner = bidStateComponent.CurrentLeader;
 
-            NjordGame.Instance.RunCommand(new PlaceHQCommand(faction, SelectedTilePanelController.SelectedTile), auctionWinner);
+            NjordGame.Pres.RunCommand(new PlaceHQCommand(faction, SelectedTilePanelController.SelectedTile), auctionWinner);
 			_selectedTilePanelController.Close();
         }
 	}

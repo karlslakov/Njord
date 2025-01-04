@@ -7,11 +7,11 @@ component ResourceStoreComponent {
 component ResourceStoreChildComponent {
 	Entity Owner;
 	Entity Next;
-	StringID Resource;
+	AssetID Resource;
 	Fix64 Amount;
 }
 
 component ResourceMarketComponent {
-	StringID Resource;
+	AssetID Resource;
 	Fix64 Price;
 }

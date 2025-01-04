@@ -4,16 +4,16 @@ namespace Njord
 {
     public static class ResourceUtils
     {
-        public unsafe static EntityId CreateStore(NjordGame game, EntityId owner, ResourceDict resources)
+        public unsafe static EntityId CreateStore(EntityRegistry registry, EntityId owner, ResourceDict resources)
         {
-            EntityId resourceEntity = game.Registry.CreateEntity();
+            EntityId resourceEntity = registry.CreateEntity();
             
             EntityId tail = EntityId.None;
             EntityId curr = EntityId.None;
             foreach (var kvp in resources)
             {
-                curr = game.Registry.CreateEntity();
-                game.Registry.AddComponent(curr, new ResourceStoreChildComponent
+                curr = registry.CreateEntity();
+                registry.AddComponent(curr, new ResourceStoreChildComponent
                 {
                     Amount = kvp.Value,
                     Owner = owner,
@@ -23,7 +23,7 @@ namespace Njord
                 tail = curr;
             }
 
-            game.Registry.AddComponent(resourceEntity, new ResourceStoreComponent { ResourcesListHead = curr });
+            registry.AddComponent(resourceEntity, new ResourceStoreComponent { ResourcesListHead = curr });
             return resourceEntity;
         }
 
@@ -42,6 +42,7 @@ namespace Njord
                 next = component->Next;
             }
         }
+
         public unsafe static void RemoveResources(NjordGame game, EntityId resourceEntity, ResourceDict resources)
         {
             ResourceStoreComponent resourceStoreComponent = game.Registry.GetComponent<ResourceStoreComponent>(resourceEntity);
@@ -73,7 +74,7 @@ namespace Njord
             }
         }
 
-        public unsafe static void AddResource(NjordGame game, EntityId resourceEntity, StringID resource, Fix64 amount)
+        public unsafe static void AddResource(NjordGame game, EntityId resourceEntity, AssetID resource, Fix64 amount)
         {
             ResourceStoreComponent resourceStoreComponent = game.Registry.GetComponent<ResourceStoreComponent>(resourceEntity);
 
@@ -89,7 +90,7 @@ namespace Njord
                 next = component->Next;
             }
         }
-        public unsafe static void RemoveResource(NjordGame game, EntityId resourceEntity, StringID resource, Fix64 amount)
+        public unsafe static void RemoveResource(NjordGame game, EntityId resourceEntity, AssetID resource, Fix64 amount)
         {
             ResourceStoreComponent resourceStoreComponent = game.Registry.GetComponent<ResourceStoreComponent>(resourceEntity);
 
@@ -106,7 +107,7 @@ namespace Njord
             }
         }
 
-        public static unsafe Fix64 GetResource(NjordGame game, EntityId resourceEntity, StringID resource)
+        public static unsafe Fix64 GetResource(NjordGame game, EntityId resourceEntity, AssetID resource)
         {
             ResourceStoreComponent resourceStoreComponent = game.Registry.GetComponent<ResourceStoreComponent>(resourceEntity);
 

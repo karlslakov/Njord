@@ -21,14 +21,14 @@ namespace Njord
 			_bidButton = (Button)FindChild("BidButton");
 			_bidTimer = (Control)FindChild("BidTimer");
 
-			NjordGame.Instance.Dirty += OnGameDirty;
-			OnGameDirty(NjordGame.Instance);
+			NjordGame.Pres.Dirty += OnGameDirty;
+			OnGameDirty(NjordGame.Pres);
 		}
 
 		
 		public void OnGameDirty(NjordGame game)
 		{
-			GameState gameState = game.Dependencies.Get<GameStateSystem>().GetGameState();
+			GameState gameState = GameStateSystem.GetGameState(game);
 
 			bool active = gameState == GameState.OpenBidding;
 			Visible = active;
@@ -36,7 +36,7 @@ namespace Njord
 			if (!Visible) return;
 
             var view = game.Registry.View<BidStateComponent>();
-			var settings = game.Dependencies.Get<AuctionSettings>();
+			var settings = game.GetService<AuctionSettings>();
             view.NextC(out _, out BidStateComponent bidStateComponent);
 
 			_bidName.Text = "Bid on start order!";
@@ -49,7 +49,7 @@ namespace Njord
 		{
 			if (!Visible) return;
 
-			var view = NjordGame.Instance.Registry.View<BidStateComponent>();
+			var view = NjordGame.Pres.Registry.View<BidStateComponent>();
 			view.NextC(out _, out BidStateComponent bidStateComponent);
 
 			_timeRemaining.Text = $"Time Remaining: {bidStateComponent.RemainingTime.ToOneDecimalPlaceString()}s";
@@ -58,7 +58,7 @@ namespace Njord
 
 		private void _onBidButtonPressed()
 		{
-			NjordGame.Instance.RunCommand(new PlaceBidCommand(), NjordGame.Instance.LocalPlayer);
+			NjordGame.Pres.RunCommand(new PlaceBidCommand(), NjordGame.Pres.LocalPlayer);
 		}
 	}
 }

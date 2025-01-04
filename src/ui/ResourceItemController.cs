@@ -5,7 +5,7 @@ namespace Njord
 {
     public partial class ResourceItemController : Control
     {
-        public StringID Resource;
+        public AssetID Resource;
 
         private Label _resourceName;
         private Label _resourcePrice;
@@ -17,8 +17,8 @@ namespace Njord
             _resourcePrice = (Label)FindChild("ResourcePrice");
             _resourceStash = (Label)FindChild("ResourceStash");
 
-            OnGameDirty(NjordGame.Instance);
-            NjordGame.Instance.Dirty += OnGameDirty;
+            OnGameDirty(NjordGame.Pres);
+            NjordGame.Pres.Dirty += OnGameDirty;
         }
 
         public void OnGameDirty(NjordGame game)
@@ -26,7 +26,7 @@ namespace Njord
             if (!Visible) return;
 
             _resourceName.Text = game.Assets.GetAsset<NjordResource>(Resource).DisplayName;
-            EntityId localPlayer = game.Dependencies.Get<PlayerSystem>().GetPlayer(game.LocalPlayer);
+            EntityId localPlayer = PlayerSystem.GetLocalPlayerEntity(game);
 
             var stashView = game.Registry.View<ResourceStoreChildComponent>();
             while (stashView.NextC(out _, out var component))

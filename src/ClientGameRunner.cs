@@ -1,4 +1,5 @@
 ﻿using Godot;
+using System.Reflection;
 using Unicorn;
 
 namespace Njord
@@ -6,61 +7,111 @@ namespace Njord
     public partial class ClientGameRunner : Node
     {
         static readonly Fix64 WaitTimeMulti = (Fix64)0.1;
+        private static bool _staticInitializersCalled = false;
 
-        public NjordGame Game;
+        private static readonly NjordSettings _settings = new NjordSettings
+        {
+            MaxEntities = 2000,
+            DeltaTime = (Fix64)(1f / (float)Engine.PhysicsTicksPerSecond),
+
+            PreGamePauseDuration = (Fix64)30 * WaitTimeMulti,
+            BiddingTimeMax = (Fix64)10 * WaitTimeMulti,
+            BiddingTimeMin = (Fix64)2,
+            BiddingTimeDeltaPerBid = (Fix64)1,
+            RoundTime = (Fix64)180,
+            FactionSelectTime = (Fix64)30,
+            NumPlayers = 1
+        };
+
+
+        private class LoadtimeDependencies : ILoadtimeDependencyHolder
+        {
+            public TagRegistry TagRegistry { get; set; }
+
+            public AssetDatabase Assets { get; set; }
+        }
 
         public override void _Ready()
         {
-            Game = new NjordGame(new NjordSettings
+            // 1. Run unicorn intializers
+            if (!_staticInitializersCalled)
             {
-                MaxEntities = 2000,
-                DeltaTime = (Fix64)(1f / (float)Engine.PhysicsTicksPerSecond),
+                Type[] initializers = AppDomain.CurrentDomain.GetAssemblies()
+                .SelectMany(x => x.GetTypes())
+                .Where(x => x.Name == "UnicornInitializer").ToArray();
 
-                PreGamePauseDuration = (Fix64)30 * WaitTimeMulti,
-                BiddingTimeMax = (Fix64)10 * WaitTimeMulti,
-                BiddingTimeMin = (Fix64)2,
-                BiddingTimeDeltaPerBid = (Fix64)1,
-                RoundTime = (Fix64)180,
-                FactionSelectTime = (Fix64)30,
-                NumPlayers = 1
-            });
+                foreach (Type type in initializers)
+                {
+                    MethodInfo? init = type.GetMethod("Init", BindingFlags.Static | BindingFlags.Public);
+                    init?.Invoke(null, null);
+                }
+                _staticInitializersCalled = true;
+            }
+            // ---------------------------
 
-            Game.LoadData("data/");
+            // 2. Load data
+            LoadtimeDependencies loadDeps = new LoadtimeDependencies();
+            loadDeps.Assets = new AssetDatabase();
+            loadDeps.TagRegistry = new TagRegistry();
 
-            /*
-            _baseGui = new Control();
-            _baseGui.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-            _baseGui.Theme = GD.Load<Theme>("res://assets/default.tres");
-            CallDeferred("add_child", _baseGui);
-            */
-            Game.GenerateMap();
-            
+            DataParser.LoadAll("data/", loadDeps);
 
-            RegisterDependencies();
-            RegisterSystems();
+            // 3. Map tag constants and resource constants init
+            MapTagConstants.Init(loadDeps);
+            ResourceConstants.Init(loadDeps);
 
-            Game.Initialize();
-            Game.Start();
+            // 4. Map gen
+            Random random = new Random();
+            MapGenSettings mapGenSettings = loadDeps.Assets.GetSingleton<MapGenSettings>();
+            GeneratingMap generatingMap = new GeneratingMap(mapGenSettings, random, loadDeps);
+
+            foreach (AssetID featureGeneratorID in mapGenSettings.OrderedFeatureGenerators)
+            {
+                FeatureGenerator generator = loadDeps.Assets.GetAsset<FeatureGenerator>(featureGeneratorID);
+                generator.Apply(generatingMap);
+            }
+
+            WorldMap worldMap = generatingMap.Data;
+
+            // 5. Create verified and pres NjordGames
+            NjordGame verified = new NjordGame(_settings, loadDeps, worldMap);
+            NjordGame pres = new NjordGame(_settings, loadDeps, worldMap);
+
+            RegisterDependencies(verified);
+            RegisterSystems(verified);
+            RegisterDependencies(pres);
+            RegisterSystems(pres);
+
+            NjordGame.Verified = verified;
+            NjordGame.Pres = pres;
+
+            verified.Initialize();
+            verified.Start();
+
+            pres.Initialize();
+            pres.Start();
         }
+        
 
-        private void RegisterDependencies()
+        private void RegisterDependencies(NjordGame game)
         {
             
         }
 
-        private void RegisterSystems()
+        private void RegisterSystems(NjordGame game)
         {
-            Game.RegisterSystem(new ActionsSystem());
-            Game.RegisterSystem(new GameStateSystem());
-            Game.RegisterSystem(new AuctionSystem());
-            Game.RegisterSystem(new PlayerSystem());
-            Game.RegisterSystem(new MarketSystem());
-            Game.RegisterSystem(new PropertySystem());
+            game.RegisterSystem(new ActionsSystem());
+            game.RegisterSystem(new GameStateSystem());
+            game.RegisterSystem(new AuctionSystem());
+            game.RegisterSystem(new PlayerSystem());
+            game.RegisterSystem(new MarketSystem());
+            game.RegisterSystem(new PropertySystem());
         }
 
         public override void _PhysicsProcess(double delta)
         {
-            Game.Tick();
+            NjordGame.Verified.Tick();
+            NjordGame.Pres.Tick();
         }
     }
 }

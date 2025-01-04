@@ -36,8 +36,8 @@ namespace Njord
             Visible = false;
             _selectedIndicator.Visible = false;
 
-            OnGameDirty(NjordGame.Instance);
-            NjordGame.Instance.Dirty += OnGameDirty;
+            OnGameDirty(NjordGame.Pres);
+            NjordGame.Pres.Dirty += OnGameDirty;
         }
 
         private void TileClicked(MapPosition position)
@@ -46,20 +46,20 @@ namespace Njord
             _selectedIndicator.Visible = true;
             _selectedIndicator.Position = _mapPresentation.MapToLocal(position);
 
-            NjordGame game = NjordGame.Instance;
-            Tile tile = game.Dependencies.Get<WorldMap>().GetTile(position);
+            NjordGame game = NjordGame.Pres;
+            Tile tile = game.Map.GetTile(position);
             TileType tileType = game.Assets.GetAsset<TileType>(tile.TileType);
 
-            _tileInfoName.Text = game.StringRegistry.GetString(tileType.AssetNameID);
+            _tileInfoName.Text = game.Assets.GetAssetName(tile.TileType);
 
-            string tags = string.Join(",", game.StringRegistry.GetIds(tile.Tags).Select(x => game.StringRegistry.GetString(x)));
+            string tags = string.Join(",", game.TagRegistry.GetIds(tile.Tags).Select(x => game.TagRegistry.GetTag(x)));
 
-            PlayerID owner = game.Dependencies.Get<PropertySystem>().GetOwner(position);
+            PlayerID owner = PropertySystem.GetOwner(game, position);
             string playerName = "Unowned";
             if (owner.HasValue())
             {
-                EntityId playerEntity = game.Dependencies.Get<PlayerSystem>().GetPlayer(owner);
-                playerName = game.StringRegistry.GetString(game.Registry.GetComponent<PlayerComponent>(playerEntity).Name);
+                EntityId playerEntity = PlayerSystem.GetPlayerEntity(game, owner);
+                playerName = $"Player {game.Registry.GetComponent<PlayerComponent>(playerEntity).ID.Id}";
             }
             _tileInfoSubtext.Text = $"{tile.Position}\n{playerName}\n{tags}";
             
@@ -68,7 +68,7 @@ namespace Njord
 
         public void OnGameDirty(NjordGame game)
         {
-            var gameState = game.Dependencies.Get<GameStateSystem>().GetGameState();
+            var gameState =  GameStateSystem.GetGameState(game);
             switch (gameState)
             {
                 case GameState.FactionSelect:

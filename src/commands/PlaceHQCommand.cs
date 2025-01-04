@@ -4,10 +4,10 @@ namespace Njord
 {
     public struct PlaceHQCommand : ICommand
     {
-        public StringID Faction;
+        public AssetID Faction;
         public MapPosition Position;
 
-        public PlaceHQCommand(StringID faction, MapPosition position)
+        public PlaceHQCommand(AssetID faction, MapPosition position)
         {
             Faction = faction;
             Position = position;

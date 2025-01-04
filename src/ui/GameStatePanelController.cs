@@ -13,13 +13,13 @@ namespace Njord
             _helperText = (Label)FindChild("HelperText");
             _roundTimer = (Control)FindChild("RoundTimer");
 
-            NjordGame.Instance.Dirty += OnGameDirty;
-            OnGameDirty(NjordGame.Instance);
+            NjordGame.Pres.Dirty += OnGameDirty;
+            OnGameDirty(NjordGame.Pres);
         }
 
         public void OnGameDirty(NjordGame game)
         {
-            var gameState = game.Dependencies.Get<GameStateSystem>().GetGameState();
+            var gameState = GameStateSystem.GetGameState(game);
 
             bool active = gameState switch
             {
@@ -45,7 +45,7 @@ namespace Njord
         {
             if (!Visible) return;
 
-            var view = NjordGame.Instance.Registry.View<GameStateComponent>();
+            var view = NjordGame.Pres.Registry.View<GameStateComponent>();
             view.NextC(out _, out GameStateComponent gameStateComponent);
 
             _roundTimer.CustomMinimumSize = gameStateComponent.InitialTime < Fix64.Zero ? 

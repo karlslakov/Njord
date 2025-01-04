@@ -7,7 +7,7 @@ namespace Njord
     public interface IPredicate
     {
         bool Passes(NjordGame game, MapPosition pos, PlayerID player);
-        void Parse(JsonElement json, StringRegistry registry);
+        void Parse(JsonElement json, ILoadtimeDependencyHolder deps);
     }
     public partial class Predicate
     {
@@ -20,18 +20,18 @@ namespace Njord
 
         private IPredicate _predicate;
 
-        public override void Parse(JsonElement json, StringRegistry stringRegistry)
+        public override void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            _predicate = FromJson(json, stringRegistry);
+            _predicate = FromJson(json, deps);
         }
 
-        public static IPredicate FromJson(JsonElement json, StringRegistry stringRegistry)
+        public static IPredicate FromJson(JsonElement json, ILoadtimeDependencyHolder deps)
         {
             string type = json.GetProperty("type").GetString();
             if (!_factoryTable.ContainsKey(type))
                 throw new Exception("Missing predicate type " + type);
             IPredicate predicate = _factoryTable[type]();
-            predicate.Parse(json, stringRegistry);
+            predicate.Parse(json, deps);
             return predicate;
         }
 
@@ -69,22 +69,22 @@ namespace Njord
 
     public class BasicPredicate : IPredicate
     {
-        private StringSetID _excludeTiles;
-        private StringSetID _oneOfTiles;
-        private StringSetID _requireTags;
-        private StringSetID _excludeTags;
+        private HashSet<AssetID> _excludeTiles;
+        private HashSet<AssetID> _oneOfTiles;
+        private TagSetID _requireTags;
+        private TagSetID _excludeTags;
         private OwnershipFlags _ownershipFlags = OwnershipFlags.Any;
 
-        public void Parse(JsonElement json, StringRegistry registry)
+        public void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
             if (json.TryGetProperty("exclude_tiles", out var excludeTiles))
-                _excludeTiles = registry.LoadId(excludeTiles);
-            if (json.TryGetProperty("one_of_tiles", out var outOfTiles))
-                _oneOfTiles = registry.LoadId(outOfTiles);
+                _excludeTiles = new HashSet<AssetID>(excludeTiles.GetAssets(deps));
+            if (json.TryGetProperty("one_of_tiles", out var oneOfTiles))
+                _oneOfTiles = new HashSet<AssetID>(oneOfTiles.GetAssets(deps));
             if (json.TryGetProperty("require_tags", out var requireTags))
-                _requireTags = registry.LoadId(requireTags);
+                _requireTags = requireTags.GetTagSet(deps);
             if (json.TryGetProperty("exclude_tags", out var excludeTags))
-                _excludeTags = registry.LoadId(excludeTags);
+                _excludeTags = excludeTags.GetTagSet(deps);
             if (json.TryGetProperty("ownership_flags", out var ownership))
                 _ownershipFlags = Enum.Parse<OwnershipFlags>(ownership.GetString());
             
@@ -93,15 +93,15 @@ namespace Njord
         public bool Passes(NjordGame game, MapPosition pos, PlayerID player)
         {
             Tile tile = game.Map.GetTile(pos);
-            if (_excludeTiles.HasValue() && game.StringRegistry.Contains(_excludeTiles, tile.TileType))
+            if (_excludeTiles != null && _excludeTiles.Contains(tile.TileType))
                 return false;
-            if (_oneOfTiles.HasValue() && !game.StringRegistry.Contains(_oneOfTiles, tile.TileType))
+            if (_oneOfTiles != null && !_oneOfTiles.Contains(tile.TileType))
                 return false;
-            if (_requireTags.HasValue() && !game.StringRegistry.IsSubset(_requireTags, tile.Tags))
+            if (_requireTags.HasValue() && !game.TagRegistry.IsSubset(_requireTags, tile.Tags))
                 return false;
-            if (_excludeTags.HasValue() && game.StringRegistry.Intersects(_excludeTags, tile.Tags))
+            if (_excludeTags.HasValue() && game.TagRegistry.Intersects(_excludeTags, tile.Tags))
                 return false;
-            if (!_ownershipFlags.Accepts(player, game.Dependencies.Get<PropertySystem>().GetOwner(pos)))
+            if (!_ownershipFlags.Accepts(player, PropertySystem.GetOwner(game, pos)))
                 return false;
             return true;
         }
@@ -112,10 +112,10 @@ namespace Njord
         public IPredicate A;
         public IPredicate B;
 
-        public void Parse(JsonElement json, StringRegistry registry)
+        public void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            A = Predicate.FromJson(json.GetProperty("a"), registry);
-            B = Predicate.FromJson(json.GetProperty("b"), registry);
+            A = Predicate.FromJson(json.GetProperty("a"), deps);
+            B = Predicate.FromJson(json.GetProperty("b"), deps);
         }
 
         public bool Passes(NjordGame game, MapPosition pos, PlayerID player)
@@ -129,9 +129,9 @@ namespace Njord
         public IPredicate Pred;
         public int Radius;
 
-        public void Parse(JsonElement json, StringRegistry registry)
+        public void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            Pred = Predicate.FromJson(json.GetProperty("predicate"), registry);
+            Pred = Predicate.FromJson(json.GetProperty("predicate"), deps);
             Radius = json.GetProperty("radius").GetInt32();
         }
 

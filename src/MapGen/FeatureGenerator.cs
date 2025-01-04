@@ -1,13 +1,10 @@
 ﻿using Godot;
-using Godot.NativeInterop;
-using System.ComponentModel.DataAnnotations;
-using System.Security.Cryptography;
 using System.Text.Json;
-using System.Xml;
 using Unicorn;
 
 namespace Njord
 {
+    // TODO: unload this stuff after mapgen
     public partial class FeatureGenerator
     {
         private static readonly Dictionary<string, Func<IGenerateFeatures>> _factoryTable = new Dictionary<string, Func<IGenerateFeatures>>
@@ -22,13 +19,13 @@ namespace Njord
 
         private IGenerateFeatures _generator;
 
-        public override void Parse(JsonElement json, StringRegistry stringRegistry)
+        public override void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
             string type = json.GetProperty("type").GetString();
             if (!_factoryTable.ContainsKey(type))
                 throw new Exception("Missing feature generator type " + type);
             _generator = _factoryTable[type]();
-            _generator.Parse(json, stringRegistry);
+            _generator.Parse(json, deps);
         }
 
         public void Apply(GeneratingMap map)
@@ -40,23 +37,23 @@ namespace Njord
     public interface IGenerateFeatures
     {
         void Apply(GeneratingMap map);
-        void Parse(JsonElement json, StringRegistry stringRegistry);
+        public void Parse(JsonElement json, ILoadtimeDependencyHolder deps);
     }
 
     public struct FillRule
     {
-        public StringID[] NoiseMaps;
+        public AssetID[] NoiseMaps;
         public float? Min;
         public float? Max;
-        public StringID[] ExcludeTiles;
-        public StringID[] RequireTiles;
+        public HashSet<AssetID> ExcludeTiles;
+        public HashSet<AssetID> RequireTiles;
 
         public bool Passes(GeneratingMap map, int x, int y)
         {
             if (NoiseMaps != null)
             {
                 float value = 0;
-                foreach (StringID noiseMap in NoiseMaps)
+                foreach (AssetID noiseMap in NoiseMaps)
                 {
                     value += map.NoiseMaps[noiseMap][x, y];
                 }
@@ -68,23 +65,23 @@ namespace Njord
             return true;
         }
 
-        public static FillRule FromJson(JsonElement json, StringRegistry stringRegistry)
+        public static FillRule FromJson(JsonElement json, ILoadtimeDependencyHolder deps)
         {
             FillRule rule = new FillRule();
-            rule.NoiseMaps = json.GetProperty("noise_maps").GetIds(stringRegistry);
+            rule.NoiseMaps = json.GetProperty("noise_maps").GetAssets(deps);
             if (json.TryGetProperty("min", out var minProp))
                 rule.Min = minProp.GetSingle();
             if (json.TryGetProperty("max", out var maxProp))
                 rule.Max = maxProp.GetSingle();
-            rule.ExcludeTiles = json.TryGetProperty("exclude_tiles", out var excludeProp) ? excludeProp.GetIds(stringRegistry) : null;
-            rule.RequireTiles = json.TryGetProperty("require_tiles", out var includeProp) ? includeProp.GetIds(stringRegistry) : null;
+            rule.ExcludeTiles = json.TryGetProperty("exclude_tiles", out var excludeProp) ? new HashSet<AssetID>(excludeProp.GetAssets(deps)) : null;
+            rule.RequireTiles = json.TryGetProperty("require_tiles", out var includeProp) ? new HashSet<AssetID>(includeProp.GetAssets(deps)) : null;
             return rule;
         }
     }
 
     public class SimpleFill : IGenerateFeatures
     {
-        private StringID _fillTile;
+        private AssetID _fillTile;
         private FillRule[] _rules;
 
         public void Apply(GeneratingMap map)
@@ -104,16 +101,16 @@ namespace Njord
             }
         }
 
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            _fillTile = json.GetProperty("fill_tile").GetId(stringRegistry);
-            _rules = json.GetProperty("rules").EnumerateArray().Select(x => FillRule.FromJson(x, stringRegistry)).ToArray();
+            _fillTile = json.GetProperty("fill_tile").GetAsset(deps);
+            _rules = json.GetProperty("rules").EnumerateArray().Select(x => FillRule.FromJson(x, deps)).ToArray();
         }
     }
 
     public class MultiFill : IGenerateFeatures
     {
-        private KeyValuePair<StringID, FillRule[]>[] _orderedFillRules;
+        private KeyValuePair<AssetID, FillRule[]>[] _orderedFillRules;
 
         public void Apply(GeneratingMap map)
         {
@@ -139,20 +136,20 @@ namespace Njord
             }
         }
 
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
             _orderedFillRules = json.GetProperty("fills").EnumerateArray().Select(x =>
             {
-                StringID tile = x.GetProperty("tile").GetId(stringRegistry);
-                FillRule[] rules = x.GetProperty("rules").EnumerateArray().Select(x => FillRule.FromJson(x, stringRegistry)).ToArray();
-                return new KeyValuePair<StringID, FillRule[]>(tile, rules);
+                AssetID tile = x.GetProperty("tile").GetAsset(deps);
+                FillRule[] rules = x.GetProperty("rules").EnumerateArray().Select(x => FillRule.FromJson(x, deps)).ToArray();
+                return new KeyValuePair<AssetID, FillRule[]>(tile, rules);
             }).ToArray();
         }
     }
 
     public class FillInlandOceans : IGenerateFeatures
     {
-        private StringID _fillWithTile;
+        private AssetID _fillWithTile;
 
         public void Apply(GeneratingMap map)
         {
@@ -209,19 +206,19 @@ namespace Njord
             }
         }
 
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            _fillWithTile = json.GetProperty("fill_with_tile").GetId(stringRegistry);
+            _fillWithTile = json.GetProperty("fill_with_tile").GetAsset(deps);
         }
     }
 
     public class LakeAndRiverGenerator : IGenerateFeatures
     {
-        private StringID _heightMap;
-        private StringID _rainfallMap;
-        private StringID _mountainMap;
+        private AssetID _heightMap;
+        private AssetID _rainfallMap;
+        private AssetID _mountainMap;
 
-        private StringSetID _excludeTiles;
+        private AssetID[] _excludeTiles;
 
         private float _heightMapWeight;
         private float _rainfallMapWeight;
@@ -235,7 +232,7 @@ namespace Njord
         private int _minLengthToExist;
         private int _minLengthToCountAsRiver;
 
-        private StringID _lakeTile;
+        private AssetID _lakeTile;
 
         private int _minLakesSmall;
         private int _maxLakesSmall;
@@ -323,7 +320,7 @@ namespace Njord
                     for (int i = 0; i < neighbours.Length; i++)
                     {
                         if (river.Contains(neighbours[i])) continue;
-                        if (map.StringRegistry.Contains(_excludeTiles, map.Data.GetTile(neighbours[i]).TileType)) continue;
+                        if (_excludeTiles.Contains( map.Data.GetTile(neighbours[i]).TileType)) continue;
                         
                         int dq = neighbours[i].Q - currLocation.Q;
                         int dr = neighbours[i].R - currLocation.R;
@@ -431,36 +428,36 @@ namespace Njord
             }
         }
 
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
             _riversMin = json.GetProperty("min_rivers").GetInt32();
             _riversMax = json.GetProperty("max_rivers").GetInt32();
-            _heightMap = json.GetProperty("height_map").GetId(stringRegistry);
-            _rainfallMap = json.GetProperty("rainfall_map").GetId(stringRegistry);
-            _mountainMap = json.GetProperty("mountain_map").GetId(stringRegistry);
+            _heightMap = json.GetProperty("height_map").GetAsset(deps);
+            _rainfallMap = json.GetProperty("rainfall_map").GetAsset(deps);
+            _mountainMap = json.GetProperty("mountain_map").GetAsset(deps);
             _heightMapWeight = json.GetProperty("height_map_weight").GetSingle();
             _rainfallMapWeight = json.GetProperty("rainfall_map_weight").GetSingle();
             _mountainMapWeight = json.GetProperty("mountain_map_weight").GetSingle();
             _minLengthToCountAsRiver = json.GetProperty("min_length_to_count_as_river").GetInt32();
             _minLengthToExist = json.GetProperty("min_length_to_exist").GetInt32();
             _startLocationProbsShiftUpHeight = json.GetProperty("start_location_prob_shift_up_height").GetSingle();
-            _lakeTile = json.GetProperty("lake_tile").GetId(stringRegistry);
+            _lakeTile = json.GetProperty("lake_tile").GetAsset(deps);
             _minLakesSmall = json.GetProperty("min_small_lakes").GetInt32();
             _maxLakesSmall = json.GetProperty("max_small_lakes").GetInt32();
             _minLakesBig = json.GetProperty("min_big_lakes").GetInt32();
             _maxLakesBig = json.GetProperty("max_big_lakes").GetInt32();
             _minLakeTilesInBigLakes = json.GetProperty("min_tiles_in_big_lakes").GetInt32();
             _maxLakeTilesInBigLakes = json.GetProperty("max_tiles_in_big_lakes").GetInt32();
-            _excludeTiles = stringRegistry.GetId(json.GetProperty("exclude_tiles").GetIds(stringRegistry));
+            _excludeTiles = json.GetProperty("exclude_tiles").GetAssets(deps);
         }
     }
 
     public class TiersByMaxGenerator : IGenerateFeatures
     {
-        private StringID _noiseMap;
-        private StringID _baseTile;
+        private AssetID _noiseMap;
+        private AssetID _baseTile;
 
-        private StringID[] _tierTiles;
+        private AssetID[] _tierTiles;
         private int[] _tierMins;
         private int[] _tierMaxes;
 
@@ -503,24 +500,24 @@ namespace Njord
             }
         }
 
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            _baseTile = json.GetProperty("base_tile").GetId(stringRegistry);
-            _noiseMap = json.GetProperty("noise_map").GetId(stringRegistry);
+            _baseTile = json.GetProperty("base_tile").GetAsset(deps);
+            _noiseMap = json.GetProperty("noise_map").GetAsset(deps);
             _tierMins = json.GetProperty("min_tiles_per_tier").EnumerateArray().Select(x => x.GetInt32()).ToArray();
             _tierMaxes = json.GetProperty("max_tiles_per_tier").EnumerateArray().Select(x => x.GetInt32()).ToArray();
-            _tierTiles = json.GetProperty("tier_tiles").GetIds(stringRegistry);
+            _tierTiles = json.GetProperty("tier_tiles").GetAssets(deps);
         }
     }
 
     public class TieredRingGenerator : IGenerateFeatures
     {
-        private StringID _baseTile;
+        private AssetID _baseTile;
         private int _sumNeighbourRounds;
 
-        private StringID _highTierTile;
-        private StringID _midTierTile;
-        private StringID _lowTierTile;
+        private AssetID _highTierTile;
+        private AssetID _midTierTile;
+        private AssetID _lowTierTile;
 
         private int _minHighTierTiles;
         private int _maxHighTierTiles;
@@ -612,12 +609,12 @@ namespace Njord
             return newScores;
         }
 
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            _baseTile = stringRegistry.GetId(json.GetProperty("base_tile").GetString());
-            _highTierTile = stringRegistry.GetId(json.GetProperty("high_tier_tile").GetString());
-            _midTierTile = stringRegistry.GetId(json.GetProperty("mid_tier_tile").GetString());
-            _lowTierTile = stringRegistry.GetId(json.GetProperty("low_tier_tile").GetString());
+            _baseTile = json.GetProperty("base_tile").GetAsset(deps);
+            _highTierTile =  json.GetProperty("high_tier_tile").GetAsset(deps);
+            _midTierTile = json.GetProperty("mid_tier_tile").GetAsset(deps);
+            _lowTierTile = json.GetProperty("low_tier_tile").GetAsset(deps);
             _countWaterAsBase = json.GetProperty("count_water_as_base").GetBoolean();
             _minHighTierTiles = json.GetProperty("min_high_tier_tiles").GetInt32();
             _maxHighTierTiles = json.GetProperty("max_high_tier_tiles").GetInt32();
@@ -629,9 +626,9 @@ namespace Njord
 
     public class TaggedLandModifier : IGenerateFeatures
     {
-        private StringID _baseTile;
-        private StringID _tag;
-        public StringID _changeToTile;
+        private AssetID _baseTile;
+        private TagID _tag;
+        public AssetID _changeToTile;
         private bool _includeNeighbours;
         private float _neighbourProcChance = 1.0f;
         public void Apply(GeneratingMap map)
@@ -664,11 +661,11 @@ namespace Njord
             }
         }
 
-        public void Parse(JsonElement json, StringRegistry stringRegistry)
+        public void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            _tag = json.GetProperty("tag").GetId(stringRegistry);
-            _changeToTile = json.GetProperty("change_to_tile").GetId(stringRegistry);
-            _baseTile = json.GetProperty("base_tile").GetId(stringRegistry);
+            _tag = json.GetProperty("tag").GetTag(deps);
+            _changeToTile = json.GetProperty("change_to_tile").GetAsset(deps);
+            _baseTile = json.GetProperty("base_tile").GetAsset(deps);
             _includeNeighbours = json.GetProperty("include_neighbours").GetBoolean();
             if (json.TryGetProperty("neighbour_proc_chance", out var prop))
                 _neighbourProcChance = prop.GetSingle();

@@ -14,7 +14,7 @@ namespace Njord
                 EntityId marketEntity = game.Registry.CreateEntity();
                 game.Registry.AddComponent<ResourceMarketComponent>(marketEntity, new ResourceMarketComponent
                 {
-                    Resource = resource.AssetNameID,
+                    Resource = resource.AssetID,
                     Price = (Fix64)40
                 });
             }

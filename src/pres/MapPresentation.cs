@@ -56,8 +56,8 @@ namespace Njord
 
         public override void _Ready()
         {
-            _worldMap = NjordGame.Instance.Dependencies.Get<WorldMap>();
-            _assetDatabase = NjordGame.Instance.Dependencies.Get<AssetDatabase>();
+            _worldMap = NjordGame.Pres.Map;
+            _assetDatabase = NjordGame.Pres.Assets;
             _camera = GetViewport().GetCamera2D();
 
             _hoveredTileIndicator = new Sprite2D();
@@ -274,7 +274,7 @@ namespace Njord
 
         private void SetupTerrain()
         {
-            TileType edgeTileType = _assetDatabase.GetAsset<TileType>(NjordGame.Instance.Dependencies.Get<StringRegistry>().GetId("tile_ocean")); // hack, obviously
+            TileType edgeTileType = _assetDatabase.GetAsset<TileType>(NjordGame.Pres.Assets.GetId("tile_ocean")); // hack, obviously
             int layer = (int)TileMapLayers.Terrain;
 
             for (int q = -200; q < _worldMap.Width + 200; q++)

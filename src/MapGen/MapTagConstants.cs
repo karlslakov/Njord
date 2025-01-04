@@ -4,15 +4,15 @@ namespace Njord
 {
     public static class MapTagConstants
     {
-        public static StringID WaterTag;
-        public static StringID RiverTag;
-        public static StringID CoastalTag;
+        public static TagID WaterTag;
+        public static TagID RiverTag;
+        public static TagID CoastalTag;
 
-        public static void Init(StringRegistry registry)
+        public static void Init(ILoadtimeDependencyHolder deps)
         {
-            WaterTag = registry.GetId("water");
-            RiverTag = registry.GetId("river");
-            CoastalTag = registry.GetId("coastal");
+            WaterTag = deps.TagRegistry.GetId("water");
+            RiverTag = deps.TagRegistry.GetId("river");
+            CoastalTag = deps.TagRegistry.GetId("coastal");
         }
     }
 }

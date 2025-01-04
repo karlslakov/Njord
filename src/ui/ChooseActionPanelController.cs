@@ -22,8 +22,8 @@ namespace Njord
 
             GetNode<MapPresentation>("/root/Main/TileMap").TileClicked += TileClicked;
 
-            NjordGame.Instance.Dirty += OnGameDirty;
-            OnGameDirty(NjordGame.Instance);
+            NjordGame.Pres.Dirty += OnGameDirty;
+            OnGameDirty(NjordGame.Pres);
         }
 
         private void TileClicked(MapPosition pos)
@@ -31,8 +31,8 @@ namespace Njord
 			if (!Visible)
 				return;
 
-			NjordGame game = NjordGame.Instance;
-            PlayerID tileOwner = game.Dependencies.Get<PropertySystem>().GetOwner(pos);
+			NjordGame game = NjordGame.Pres;
+			PlayerID tileOwner = PropertySystem.GetOwner(game, pos);
             if (tileOwner == game.LocalPlayer)
             {
 				SetActive(PanelState.OwnedPropertyPanel);
@@ -45,7 +45,7 @@ namespace Njord
 
         public void OnGameDirty(NjordGame game)
 		{
-            var gameState = game.Dependencies.Get<GameStateSystem>().GetGameState();
+			var gameState = GameStateSystem.GetGameState(game);
 
             switch (gameState)
             {
@@ -63,14 +63,14 @@ namespace Njord
 
 			var buildingsContainer = GetPanel<CachedDynamicContentContainer>(PanelState.BuildingsPanel);
 
-			var game = NjordGame.Instance;
+			var game = NjordGame.Pres;
 
 			using (buildingsContainer.BeginUpdate())
 			{
 				var view = game.Registry.View<ActionComponent, BuildBuildingActionComponent>();
 				while (view.NextC(out var actionEntity, out var _, out var buildActionComponent))
 				{
-					string name = game.StringRegistry.GetString(buildActionComponent.Building);
+					string name = game.Assets.GetAssetName(buildActionComponent.Building);
 					if (buildingsContainer.ShouldCreate(name, out var add))
 					{
                         Button button = new Button();
@@ -91,7 +91,7 @@ namespace Njord
 				Action = actionEntity,
 				Targets = new ActionTargets(SelectedTilePanelController.SelectedTile)
 			};			
-			NjordGame.Instance.RunCommand(command, NjordGame.Instance.LocalPlayer);
+			NjordGame.Pres.RunCommand(command, NjordGame.Pres.LocalPlayer);
 		}
 
 		public void BackPressed()

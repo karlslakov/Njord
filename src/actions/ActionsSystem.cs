@@ -14,11 +14,11 @@ namespace Njord
                 {
                     EntityId actionEntity = game.Registry.CreateEntity();
                     game.Registry.AddComponent(actionEntity, new ActionComponent { });
-                    game.Registry.AddComponent(actionEntity, new BuildBuildingActionComponent { Building = blueprint.AssetNameID });
+                    game.Registry.AddComponent(actionEntity, new BuildBuildingActionComponent { Building = blueprint.AssetID });
 
                     if (blueprint.TryFindSchema<CostComponentBlueprint>(out var costSchema))
                     {
-                        costSchema.ApplyToEntity(game.Registry.Get(actionEntity));
+                        costSchema.ApplyToEntity(actionEntity, game);
                     }
                 }
             }
@@ -31,7 +31,7 @@ namespace Njord
         }
         public static unsafe void ExecuteAction(NjordGame game, EntityId actionEntity, PlayerID asPlayer, in ActionTargets targets)
         {
-            EntityId playerEntity = game.Dependencies.Get<PlayerSystem>().GetPlayer(asPlayer);
+            EntityId playerEntity = PlayerSystem.GetPlayerEntity(game, asPlayer);
             PlayerComponent* player = game.Registry.GetComponentPtr<PlayerComponent>(playerEntity);
 
 

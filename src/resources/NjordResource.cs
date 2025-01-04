@@ -10,7 +10,7 @@ namespace Njord
         public int Tier;
         public int DisplayOrder;
 
-        public override void Parse(JsonElement json, StringRegistry stringRegistry)
+        public override void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
             DisplayName = json.GetProperty("display_name").GetString();
             IsTradable = json.GetProperty("is_tradable").GetBoolean();

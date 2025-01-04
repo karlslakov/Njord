@@ -9,16 +9,15 @@ namespace Njord
         public int Height { get; }
         public List<River> Rivers { get; }
 
-        [DependencyFlag]
-        private StringRegistry _stringRegistry;
+        private TagRegistry _tagRegistry;
 
-        public WorldMap(Tile[,] tiles, int width, int height, List<River> rivers, StringRegistry registry)
+        public WorldMap(Tile[,] tiles, int width, int height, List<River> rivers, ILoadtimeDependencyHolder deps)
         {
             Tiles = tiles;
             Width = width;
             Height = height;  
             Rivers = rivers;
-            _stringRegistry = registry;
+            _tagRegistry = deps.TagRegistry;
         }
 
         public Tile GetTile(MapPosition pos)
@@ -42,10 +41,10 @@ namespace Njord
             return IsInBounds(x, y) && HasTag(x, y, MapTagConstants.WaterTag);
         }
 
-        public bool HasTag(MapPosition pos, StringID tag) => HasTag(pos.Q, pos.R, tag);
-        public bool HasTag(int x, int y, StringID tag)
+        public bool HasTag(MapPosition pos, TagID tag) => HasTag(pos.Q, pos.R, tag);
+        public bool HasTag(int x, int y, TagID tag)
         {
-            return _stringRegistry.Contains(GetTile(x, y).Tags, tag);
+            return _tagRegistry.Contains(GetTile(x, y).Tags, tag);
         }
     }
 }

@@ -5,9 +5,6 @@ namespace Njord
 {
     public class GameStateSystem : NjordSystem
     {
-        [DependencyFlag]
-        private EntityRegistry _registry;
-
         private EntityId _gameStateEntity;
 
         public override void Start(NjordGame game)
@@ -66,15 +63,16 @@ namespace Njord
             }
         }
 
-        public GameState GetGameState()
+        public static GameState GetGameState(NjordGame game)
         {
-            return _registry.GetComponent<GameStateComponent>(_gameStateEntity).State;
+            GameStateSystem gameStateSystem = game.GetService<GameStateSystem>();
+            return game.Registry.GetComponent<GameStateComponent>(gameStateSystem._gameStateEntity).State;
         }
 
         private void StartOpenBidding(NjordGame game)
         {
             EntityId biddingEntity = game.Registry.CreateEntity();
-            AuctionSettings settings = game.Dependencies.Get<AuctionSettings>();
+            AuctionSettings settings = game.GetService<AuctionSettings>();
 
             game.Registry.AddComponent(biddingEntity, new BidStateComponent
             {

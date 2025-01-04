@@ -1,10 +1,9 @@
 idtype PlayerID;
 
 component PlayerComponent {
-	StringID Name;
 	PlayerID ID;
 	Entity ResourceEntity;
-	StringID Faction;
+	AssetID Faction;
 	MapPosition HQPosition;
 }
 

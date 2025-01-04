@@ -7,26 +7,26 @@ namespace Njord
     public struct GeneratingMap
     {
         public readonly MapGenSettings Settings;
-        public readonly Dictionary<StringID, float[,]> NoiseMaps;
+        public readonly Dictionary<AssetID, float[,]> NoiseMaps;
         public readonly WorldMap Data;
         //public readonly MapTileData TileData;
         //public readonly TileTagsDescription TileTypes;
         public readonly Random Random;
         public readonly AssetDatabase AssetDatabase;
-        public readonly StringRegistry StringRegistry;
+        public readonly TagRegistry TagRegistry;
         public readonly List<River> Rivers;
         //public readonly RiverData RiverData;
 
-        public GeneratingMap(MapGenSettings settings, Random random, StringRegistry stringRegistry, AssetDatabase assetDatabase)
+        public GeneratingMap(MapGenSettings settings, Random random, ILoadtimeDependencyHolder deps)
         {
             Settings = settings;
             Random = random;
-            AssetDatabase = assetDatabase;
-            StringRegistry = stringRegistry;
+            AssetDatabase = deps.Assets;
+            TagRegistry = deps.TagRegistry;
             Rivers = new List<River>();
 
             Tile[,] tiles = new Tile[settings.Width, settings.Height];
-            StringSetID defaultTileTags = stringRegistry.GetId(assetDatabase.GetAsset<TileType>(settings.DefaultTile).Tags);
+            TagSetID defaultTileTags = TagRegistry.GetId(AssetDatabase.GetAsset<TileType>(settings.DefaultTile).Tags);
 
             for (int x = 0; x < settings.Width; x++)
             {
@@ -42,12 +42,12 @@ namespace Njord
                 }
             }
 
-            Data = new WorldMap(tiles, settings.Width, settings.Height, Rivers, stringRegistry);
+            Data = new WorldMap(tiles, settings.Width, settings.Height, Rivers, deps);
 
-            NoiseMaps = new Dictionary<StringID, float[,]>();
-            foreach (StringID noiseMapId in settings.NoiseMaps)
+            NoiseMaps = new Dictionary<AssetID, float[,]>();
+            foreach (AssetID noiseMapId in settings.NoiseMaps)
             {
-                NoiseMap noiseMap = assetDatabase.GetAsset<NoiseMap>(noiseMapId);
+                NoiseMap noiseMap = AssetDatabase.GetAsset<NoiseMap>(noiseMapId);
                 noiseMap.Init(random.Next(), settings.Width, settings.Height);
                 float[,] noiseData = new float[settings.Width, settings.Height];
                 for (int x = 0; x < settings.Width; x++)
@@ -58,7 +58,7 @@ namespace Njord
                         noiseData[x, y] = noise;
                     }
                 }
-                NoiseMaps.Add(noiseMap.AssetNameID, noiseData);
+                NoiseMaps.Add(noiseMap.AssetID, noiseData);
             }
         }
 
@@ -73,21 +73,21 @@ namespace Njord
             }
         }
 
-        public void SetTile(MapPosition pos, StringID tileType) => SetTile(pos.Q, pos.R, tileType);
-        public void SetTile(int x, int y, StringID tileType)
+        public void SetTile(MapPosition pos, AssetID tileType) => SetTile(pos.Q, pos.R, tileType);
+        public void SetTile(int x, int y, AssetID tileType)
         {
             Tile tile = Data.Tiles[x, y];
             tile.TileType = tileType;
-            tile.Tags = StringRegistry.Union(StringRegistry.GetId(AssetDatabase.GetAsset<TileType>(tileType).Tags), tile.AddedTags);
+            tile.Tags = TagRegistry.Union(TagRegistry.GetId(AssetDatabase.GetAsset<TileType>(tileType).Tags), tile.AddedTags);
             Data.Tiles[x, y] = tile;
         }
 
-        public void AddTag(MapPosition pos, StringID tag) => AddTag(pos.Q, pos.R, tag);
-        public void AddTag(int x, int y, StringID tag)
+        public void AddTag(MapPosition pos, TagID tag) => AddTag(pos.Q, pos.R, tag);
+        public void AddTag(int x, int y, TagID tag)
         {
             Tile tile = Data.Tiles[x, y];
-            tile.AddedTags = StringRegistry.Union(tile.AddedTags, tag);
-            tile.Tags = StringRegistry.Union(tile.Tags, tag);
+            tile.AddedTags = TagRegistry.Union(tile.AddedTags, tag);
+            tile.Tags = TagRegistry.Union(tile.Tags, tag);
             Data.Tiles[x, y] = tile;
         }
     }

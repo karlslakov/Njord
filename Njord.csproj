@@ -24,6 +24,8 @@
     <None Include="src\predicates\predicates.uniml" />
     <None Include="src\property\property.uniml" />
     <None Include="src\resources\resources.uniml" />
+    <None Include="Unicorn\Core\Assets\blueprints.uniml" />
+    <None Include="Unicorn\Core\ids.uniml" />
   </ItemGroup>
 	<Target Name="PreBuild" BeforeTargets="PreBuildEvent">
 		<Exec Command="&quot;C:/Projects/Njord/Unicorn/SourceGen/bin/Debug/Net6.0/SourceGen.exe&quot; &quot;./src/&quot; &quot;Njord&quot;" />

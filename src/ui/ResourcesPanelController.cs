@@ -8,22 +8,22 @@ namespace Njord
         private Control _itemsContainer;
         private PackedScene _resourceItem;
 
-        private Dictionary<StringID, ResourceItemController> _resources = new Dictionary<StringID, ResourceItemController>();
+        private Dictionary<AssetID, ResourceItemController> _resources = new Dictionary<AssetID, ResourceItemController>();
 
         public override void _Ready()
         {
             _itemsContainer = (Control)FindChild("ItemsContainer");
             _resourceItem = GD.Load<PackedScene>("res://ui/resource_item.tscn");
 
-            NjordGame game = NjordGame.Instance;
+            NjordGame game = NjordGame.Pres;
             var resources = game.Assets.FindAssetsOfType<NjordResource>().Where(x => x.IsTradable).OrderBy(x => x.DisplayOrder);
 
             foreach (var resource in resources)
             {
                 ResourceItemController resourceItem = _resourceItem.Instantiate<ResourceItemController>();
-                resourceItem.Resource = resource.AssetNameID;
+                resourceItem.Resource = resource.AssetID;
                 _itemsContainer.AddChild(resourceItem);
-                _resources.Add(resource.AssetNameID, resourceItem);
+                _resources.Add(resource.AssetID, resourceItem);
             }
 
             OnGameDirty(game);
@@ -32,7 +32,7 @@ namespace Njord
 
         public void OnGameDirty(NjordGame game)
         {
-            var gameState = game.Dependencies.Get<GameStateSystem>().GetGameState();
+            var gameState = GameStateSystem.GetGameState(game);
 
             bool active = gameState switch
             {

@@ -7,14 +7,28 @@ namespace Njord
 {
     public static class ParsingExtensions
     {
-        public static StringID[] GetIds(this JsonElement json, StringRegistry stringRegistry)
+        public static TagID[] GetTags(this JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            return json.EnumerateArray().Select(x => stringRegistry.GetId(x.GetString())).ToArray();
+            return json.EnumerateArray().Select(x => deps.TagRegistry.GetId(x.GetString())).ToArray();
         }
 
-        public static StringID GetId(this JsonElement json, StringRegistry registry)
+        public static TagID GetTag(this JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            return registry.GetId(json.GetString());
+            return deps.TagRegistry.GetId(json.GetString());
+        }
+        public static AssetID[] GetAssets(this JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            return json.EnumerateArray().Select(x => deps.Assets.GetId(x.GetString())).ToArray();
+        }
+
+        public static AssetID GetAsset(this JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            return deps.Assets.GetId(json.GetString());
+        }
+
+        public static TagSetID GetTagSet(this JsonElement element, ILoadtimeDependencyHolder deps)
+        {
+            return deps.TagRegistry.GetId(element.EnumerateArray().Select(x => deps.TagRegistry.GetId(x.GetString())));
         }
     }
 }

@@ -16,7 +16,7 @@ namespace Njord
             _money = (Label)FindChild("Money");
             _debt = (Label)FindChild("Debt");
 
-            NjordGame game = NjordGame.Instance;
+            NjordGame game = NjordGame.Pres;
 
 
             game.Dirty += OnGameDirty;
@@ -25,10 +25,10 @@ namespace Njord
 
         public void OnGameDirty(NjordGame game)
         {
-            EntityId playerId = game.Dependencies.Get<PlayerSystem>().GetPlayer(game.LocalPlayer);
+            EntityId playerId = PlayerSystem.GetLocalPlayerEntity(game);
             PlayerComponent playerComponent = game.Registry.GetComponent<PlayerComponent>(playerId);
 
-            _playerName.Text = game.StringRegistry.GetString(playerComponent.Name);
+            _playerName.Text = $"Player {playerComponent.ID.Id}";
             _money.Text = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Money).ToCurrencyString();
             _debt.Text = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Debt).ToCurrencyString();
         }

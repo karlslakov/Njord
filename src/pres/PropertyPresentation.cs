@@ -15,7 +15,7 @@ namespace Njord
         {
             _propertyTex = GD.Load<Texture2D>("res://art/propertycircle.png");
             _mapPresentation = GetNode<MapPresentation>("/root/Main/TileMap");
-            NjordGame.Instance.Dirty += OnGameDirty;
+            NjordGame.Pres.Dirty += OnGameDirty;
         }
 
         private void OnGameDirty(NjordGame game)

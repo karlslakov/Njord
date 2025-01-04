@@ -4,13 +4,13 @@ namespace Njord
 {
     public static class ResourceConstants
     {
-        public static StringID Money;
-        public static StringID Debt;
+        public static AssetID Money;
+        public static AssetID Debt;
 
-        public static void Init(StringRegistry registry)
+        public static void Init(ILoadtimeDependencyHolder deps)
         {
-            Money = registry.GetId("resource_money");
-            Debt = registry.GetId("resource_debt");
+            Money = deps.Assets.GetId("resource_money");
+            Debt = deps.Assets.GetId("resource_debt");
         }
     }
 }
