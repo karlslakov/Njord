@@ -25,6 +25,7 @@
     <None Include="src\predicates\predicates.uniml" />
     <None Include="src\property\property.uniml" />
     <None Include="src\resources\resources.uniml" />
+    <None Include="src\tags\tags.uniml" />
     <None Include="Unicorn\Core\Assets\blueprints.uniml" />
     <None Include="Unicorn\Core\ids.uniml" />
   </ItemGroup>

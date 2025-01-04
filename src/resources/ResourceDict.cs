@@ -3,7 +3,7 @@ using Unicorn;
 
 namespace Njord
 {
-    public unsafe class ResourceDict : Dictionary<AssetID, Fix64>
+    public unsafe class ResourceDict : Dictionary<AssetID, Fix64>, IFreeable
     {
         public static ResourceDict FromJson(JsonElement jsonElement, ILoadtimeDependencyHolder deps)
         {
@@ -15,6 +15,11 @@ namespace Njord
                 dict.Add(resource, amount);
             }
             return dict;
+        }
+
+        public void Free()
+        {
+            Clear();
         }
     }
 

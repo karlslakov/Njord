@@ -2,17 +2,24 @@
 
 namespace Njord
 {
-    public interface IModificationComponent
+    public interface IModificationComponent : IComponent
     {
-        Fix64 AddMod { get; }
-        Fix64 MulMod { get; }
+        Modifiers Mods { get; }
+    }
+
+    public interface IPerResourceModificationComponent : IComponent
+    {
+        EntityId ResourceEntity { get; }
     }
 
     public partial struct IncomeModifierComponent : IModificationComponent
     {
-        readonly Fix64 IModificationComponent.AddMod => AddMod;
+        readonly Modifiers IModificationComponent.Mods => Mods;
+    }
 
-        readonly Fix64 IModificationComponent.MulMod => MulMod;
+    public partial struct IncomeModifierByResourceComponent : IPerResourceModificationComponent
+    {
+        EntityId IPerResourceModificationComponent.ResourceEntity => ResourceEntity;
     }
 
 }

@@ -21,14 +21,7 @@ namespace Njord
             for (int i = 0; i < game.Settings.NumPlayers; i++)
             {
                 EntityId entity = game.Registry.CreateEntity();
-                EntityId resourceEntity = game.Registry.CreateEntity();
-                game.Registry.AddComponent(entity, new PlayerComponent
-                {
-                    Faction = AssetID.None,
-                    HQPosition = new MapPosition(-1, -1),
-                    ID = new PlayerID((uint)(i + 1)),
-                    ResourceEntity = resourceEntity,
-                });
+                
 
                 EntityId tail = EntityId.None;
                 EntityId curr = EntityId.None;
@@ -45,7 +38,13 @@ namespace Njord
                     tail = curr;
                 }
 
-                game.Registry.AddComponent(resourceEntity, new ResourceStoreComponent { ResourcesListHead = curr });
+                game.Registry.AddComponent(entity, new PlayerComponent
+                {
+                    Faction = AssetID.None,
+                    HQPosition = new MapPosition(-1, -1),
+                    ID = new PlayerID((uint)(i + 1)),
+                    ResourceEntity = curr,
+                });
             }
             game.SetDirty();
         }

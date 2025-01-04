@@ -1,3 +1,8 @@
+struct Modifiers {
+	Fix64 AddMod;
+	Fix64 MulMod;
+}
+
 component FilterByPlayerComponent {
 	PlayerID Player;
 }
@@ -6,11 +11,20 @@ component FilterByPredicateComponent {
 	AssetID Predicate;
 }
 
-component FilterByResourceComponent {
-	AssetID Resource;
+component FilterByTagsComponent {
+	TagSetID Include;
+	TagSetID Exclude;
 }
 
 component IncomeModifierComponent {
-	Fix64 AddMod;
-	Fix64 MulMod;
+	Modifiers Mods;
+}
+component IncomeModifierByResourceComponent {
+	Entity ResourceEntity;
+}
+
+component ResourceModifierComponent {
+	AssetID Resource;
+	Modifiers Mods;
+	Entity Next;
 }

@@ -14,7 +14,6 @@ namespace Njord
     // sort of a stub in, need to start using it to know if this is how it should be used
     public class ModificationsSystem : NjordSystem
     {
-
         public struct ModificationsQuery
         {
             private Optional<MapPosition> _position;
@@ -41,35 +40,67 @@ namespace Njord
                 return this;
             }
 
-            public (Fix64, Fix64) Aggregate<T>() where T : unmanaged, IModificationComponent, IComponent
+            private bool PassesFilter(EntityId entity)
             {
-                var view = _game.Registry.View<T>();
-                Fix64 addMod = Fix64.Zero;
-                Fix64 mulMod = Fix64.One;
-                while (view.NextC(out EntityId entity, out T modComponent))
+                if (_game.Registry.HasComponent<FilterByPlayerComponent>(entity))
                 {
-                    if (_game.Registry.HasComponent<FilterByPlayerComponent>(entity))
-                    {
-                        if (!_player.HasValue)
-                            continue;
-                        if (_player.Value != _game.Registry.GetComponent<FilterByPlayerComponent>(entity).Player)
-                            continue;
-                    }
-
-                    if (_game.Registry.HasComponent<FilterByPredicateComponent>(entity))
-                    {
-                        if (!_position.HasValue)
-                            continue;
-                        Predicate predicate = _game.Assets.GetAsset<Predicate>(_game.Registry.GetComponent<FilterByPredicateComponent>(entity).Predicate);
-                        if (!predicate.Passes(_game, _position.Value, _player.Value)) // using invalid player if player not specified .. is that ok?
-                            continue;
-                    }
-
-                    addMod += modComponent.MulMod;
-                    mulMod += modComponent.MulMod;
+                    if (!_player.HasValue)
+                        return false;
+                    if (_player.Value != _game.Registry.GetComponent<FilterByPlayerComponent>(entity).Player)
+                        return false;
                 }
 
-                return (addMod, mulMod);
+                if (_game.Registry.HasComponent<FilterByPredicateComponent>(entity))
+                {
+                    if (!_position.HasValue)
+                        return false;
+                    Predicate predicate = _game.Assets.GetAsset<Predicate>(_game.Registry.GetComponent<FilterByPredicateComponent>(entity).Predicate);
+                    if (!predicate.Passes(_game, _position.Value, _player.Value)) // using invalid player if player not specified .. is that ok?
+                        return false;
+                }
+
+                return true;
+            }
+
+            public Modifiers Aggregate<T>() where T : unmanaged, IModificationComponent
+            {
+                var view = _game.Registry.View<T>();
+                Modifiers mods = Modifiers.New();
+
+                while (view.NextC(out EntityId entity, out T modComponent))
+                {
+                    if (!PassesFilter(entity))
+                        continue;
+
+                    mods += modComponent.Mods;
+                }
+
+                return mods;
+            }
+
+            public void AggregateByResource<T>(PerResourceMods perResourceMods) where T:  unmanaged, IPerResourceModificationComponent
+            {
+                var view = _game.Registry.View<T>();
+
+                while (view.NextC(out EntityId entity, out T modComponent))
+                {
+                    if (!PassesFilter(entity))
+                        continue;
+
+                    EntityId next = modComponent.ResourceEntity;
+                    
+                    while (_game.Registry.HasComponent<ResourceModifierComponent>(next))
+                    {
+                        ResourceModifierComponent component = _game.Registry.GetComponent<ResourceModifierComponent>(next);
+
+                        if (!perResourceMods.ContainsKey(component.Resource))
+                            perResourceMods.Add(component.Resource, Modifiers.New());
+
+                        perResourceMods[component.Resource] = perResourceMods[component.Resource] + component.Mods;
+
+                        next = component.Next;
+                    }
+                }
             }
         }
 

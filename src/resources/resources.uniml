@@ -1,9 +1,5 @@
 asset NjordResource;
 
-component ResourceStoreComponent {
-	Entity ResourcesListHead;
-}
-
 component ResourceStoreChildComponent {
 	Entity Owner;
 	Entity Next;

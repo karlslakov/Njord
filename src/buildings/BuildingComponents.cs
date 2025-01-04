@@ -31,4 +31,14 @@ namespace Njord
             deps.Registry.AddComponent(entity, new UpkeepComponent { ResourceEntity = resourceEntity });
         }
     }
+
+    public partial struct IncomeComponent : IHaveResourcesComponent
+    {
+        EntityId IHaveResourcesComponent.ResourceEntity => ResourceEntity;
+    }
+
+    public partial struct UpkeepComponent : IHaveResourcesComponent
+    {
+        EntityId IHaveResourcesComponent.ResourceEntity => ResourceEntity;
+    }
 }
