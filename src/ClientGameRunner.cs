@@ -106,6 +106,7 @@ namespace Njord
             game.RegisterSystem(new PlayerSystem());
             game.RegisterSystem(new MarketSystem());
             game.RegisterSystem(new PropertySystem());
+            game.RegisterSystem(new BuildingsSystem());
         }
 
         public override void _PhysicsProcess(double delta)

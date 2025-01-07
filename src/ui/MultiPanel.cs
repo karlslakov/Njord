@@ -24,7 +24,7 @@ namespace Njord
             return _panels[value] as TControl;
         }
 
-        public void SetActive(T value)
+        public virtual void SetActive(T value)
         {
             _panels[_activeChild].Visible = false;
             _panels[value].Visible = true;

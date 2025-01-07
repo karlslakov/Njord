@@ -7,7 +7,7 @@
 
     public static class Pool<T> where T : IFreeable, new()
     {
-        private static Lazy<Stack<T>> _stack;
+        private static Lazy<Stack<T>> _stack = new Lazy<Stack<T>>();
 
         public struct PoolLifetime : IDisposable
         {

@@ -108,5 +108,14 @@ namespace Njord
             }
             return true;
         }
+
+        public static unsafe void PopulateDict(NjordGame game, EntityId resourceEntity, ResourceDict dict)
+        {
+            var iter = game.IterateEntityList<ResourceStoreChildComponent>(resourceEntity);
+            while (iter.Next(out _, out var component))
+            {
+                dict.Add(component->Resource, component->Amount);
+            }
+        }
     }
 }

@@ -9,21 +9,29 @@ namespace Njord
         {
             BuildingsPanel,
 			OwnedPropertyPanel,
-			//BuildingInfoPanel
+			BuildingInfoPanel
         }
 
         private SelectedTilePanelController _selectedTilePanelController;
+		private Button _backButton;
 		
 		public override void _Ready()
 		{
 			base._Ready();
 
 			_selectedTilePanelController = GetNode<SelectedTilePanelController>("../../..");
+			_backButton = GetNode<Button>("Back Button");
 
             GetNode<MapPresentation>("/root/Main/TileMap").TileClicked += TileClicked;
 
             NjordGame.Pres.Dirty += OnGameDirty;
             OnGameDirty(NjordGame.Pres);
+        }
+
+        public override void SetActive(PanelState value)
+        {
+			_backButton.Visible = value != PanelState.OwnedPropertyPanel;
+            base.SetActive(value);
         }
 
         private void TileClicked(MapPosition pos)
@@ -77,21 +85,18 @@ namespace Njord
                         button.Name = name;
 						button.SizeFlagsHorizontal = SizeFlags.Fill;
                         button.Text = name;
-						button.Pressed += () => OnBuildClicked(actionEntity);
+						button.Pressed += () => OnBuildClicked(actionEntity, buildActionComponent.Building);
 						add(button);
                     }
 				}
 			}
 		}
 
-		private void OnBuildClicked(EntityId actionEntity)
+		private void OnBuildClicked(EntityId actionEntity, AssetID building)
 		{
-			TakeActionCommand command = new TakeActionCommand
-			{
-				Action = actionEntity,
-				Targets = new ActionTargets(SelectedTilePanelController.SelectedTile)
-			};			
-			NjordGame.Pres.RunCommand(command, NjordGame.Pres.LocalPlayer);
+			SetActive(PanelState.BuildingInfoPanel);
+			var panel = GetPanel<BuildingInfoPanelController>(PanelState.BuildingInfoPanel);
+			panel.SetSelectedBuilding(actionEntity, building);
 		}
 
 		public void BackPressed()
