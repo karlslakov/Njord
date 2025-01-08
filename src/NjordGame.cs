@@ -70,6 +70,15 @@ namespace Njord
 
             _services.Init();
         }
+
+        // used only once, ie. doesn't run on load. used for creating entities/etc.
+        public void SetupGame()
+        {
+            foreach (var system in _systems)
+                system.SetupGame(this);
+            Clean();
+        }
+
         public void Start()
         {
             _services.Start();

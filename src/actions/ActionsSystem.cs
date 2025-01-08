@@ -4,22 +4,26 @@ namespace Njord
 {
     public class ActionsSystem : NjordSystem
     {
-        public override void Start(NjordGame game)
+        public override void SetupGame(NjordGame game)
         {
-            var blueprints = game.Assets.FindAssetsOfType<EntityBlueprint>();
-
-            foreach (var blueprint in blueprints)
+            var view = game.Registry.View<DummyEntityFlagComponent, BuildingComponent>();
+            while (view.NextC(out EntityId entity, out _, out BuildingComponent buildingComponent))
             {
-                if (blueprint.TryFindSchema<BuildingComponentBlueprint>(out var _))
-                {
-                    EntityId actionEntity = game.Registry.CreateEntity();
-                    game.Registry.AddComponent(actionEntity, new ActionComponent { });
-                    game.Registry.AddComponent(actionEntity, new BuildBuildingActionComponent { Building = blueprint.AssetID });
+                EntityId actionEntity = game.Registry.CreateEntity();
+                game.Registry.AddComponent(actionEntity, new ActionComponent { });
+                game.Registry.AddComponent(actionEntity, new BuildBuildingActionComponent { Building = game.Registry.GetComponent<BlueprintComponent>(entity).BlueprintID });
 
-                    if (blueprint.TryFindSchema<CostComponentBlueprint>(out var costSchema))
-                    {
-                        costSchema.ApplyToEntity(actionEntity, game);
-                    }
+                if (game.Registry.HasComponent<CostComponent>(entity))
+                {
+                    game.Registry.AddComponent(actionEntity,
+                        game.Registry.GetComponent<CostComponent>(entity)); // this will point to the same resource linked list -- that's good/correct right?
+                }
+
+                if (buildingComponent.PlacementPredicate.HasValue())
+                {
+                    EntityId predicateChild = game.Registry.CreateEntity();
+                    game.Registry.AddComponent(predicateChild, new ActionPredicateChildComponent { Predicate = buildingComponent.PlacementPredicate });
+                    game.Registry.AddComponent(actionEntity, new ActionPredicatesComponent { Head =  predicateChild });
                 }
             }
         }

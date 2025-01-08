@@ -6,16 +6,26 @@ namespace Njord
 {
     public interface IPredicate
     {
-        bool Passes(NjordGame game, MapPosition pos, PlayerID player);
+        bool Passes(NjordGame game, PlayerID player, Optional<ActionTarget> target);
         void Parse(JsonElement json, ILoadtimeDependencyHolder deps);
+    }
+    public abstract class PredicateBase : IPredicate
+    {
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            
+        }
+
+        public abstract bool Passes(NjordGame game, PlayerID player, Optional<ActionTarget> target);        
     }
     public partial class Predicate
     {
         private static readonly Dictionary<string, Func<IPredicate>> _factoryTable = new Dictionary<string, Func<IPredicate>>
         {
-            { "basic", () => new BasicPredicate() },
+            { "positional", () => new MapPredicate() },
             { "and", () => new AndPredicate() },
-            { "and_footprint", () => new AndFootprintPredicate() }
+            { "and_radial", () => new AndWithinRadiusPredicate() },
+            { "ref", () => new AssetRefPredicate() }
         };
 
         private IPredicate _predicate;
@@ -35,9 +45,9 @@ namespace Njord
             return predicate;
         }
 
-        public bool Passes(NjordGame game, MapPosition pos, PlayerID player)
+        public bool Passes(NjordGame game, PlayerID player, Optional<ActionTarget> target)
         {
-            return _predicate.Passes(game, pos, player);
+            return _predicate.Passes(game, player, target);
         }
     }
 
@@ -52,7 +62,17 @@ namespace Njord
         Any = 0xFF
     }
 
-    public static class OwnershipExtentions
+    [Flags]
+    public enum OccupationFlags : byte
+    {
+        None = 0,
+        Allied = 1,
+        Enemy = 1 << 2,
+        Empty = 1 << 3,
+        Any = 0xFF
+    }
+
+    public static class OwnershipExtensions
     {
         public static bool Accepts(this OwnershipFlags flags, PlayerID player, PlayerID owner)
         {
@@ -67,15 +87,36 @@ namespace Njord
         }
     }
 
-    public class BasicPredicate : IPredicate
+    public static class OccupationExtensions
+    {
+        public static bool Accepts(this OccupationFlags flags, PlayerID player, PlayerID buildingOwner)
+        {
+            OccupationFlags condition = OccupationFlags.None;
+            if (buildingOwner == PlayerID.None)
+                condition |= OccupationFlags.Empty;
+            else if (player == buildingOwner)
+                condition |= OccupationFlags.Allied;
+            else
+                condition |= OccupationFlags.Enemy;
+            return (condition & flags) != OccupationFlags.None;
+        }
+
+        public static bool Accepts(this OccupationFlags flags, OccupationFlags other)
+        {
+            return (flags & other) != 0;
+        }
+    }
+
+    public class MapPredicate : PredicateBase
     {
         private HashSet<AssetID> _excludeTiles;
         private HashSet<AssetID> _oneOfTiles;
         private TagSetID _requireTags;
         private TagSetID _excludeTags;
         private OwnershipFlags _ownershipFlags = OwnershipFlags.Any;
+        private OccupationFlags _occupationFlags = OccupationFlags.Any;
 
-        public void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        public override void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
             if (json.TryGetProperty("exclude_tiles", out var excludeTiles))
                 _excludeTiles = new HashSet<AssetID>(excludeTiles.GetAssets(deps));
@@ -85,14 +126,18 @@ namespace Njord
                 _requireTags = requireTags.GetTagSet(deps);
             if (json.TryGetProperty("exclude_tags", out var excludeTags))
                 _excludeTags = excludeTags.GetTagSet(deps);
-            if (json.TryGetProperty("ownership_flags", out var ownership))
+            if (json.TryGetProperty("ownership", out var ownership))
                 _ownershipFlags = Enum.Parse<OwnershipFlags>(ownership.GetString());
-            
+            if (json.TryGetProperty("occupation", out var occupation))
+                _occupationFlags = Enum.Parse<OccupationFlags>(occupation.GetString());
+
         }
 
-        public bool Passes(NjordGame game, MapPosition pos, PlayerID player)
+        public override bool Passes(NjordGame game, PlayerID player, Optional<ActionTarget> target)
         {
-            Tile tile = game.Map.GetTile(pos);
+            Debug.Assert(target.HasValue && target.Value.Type == TargetType.Position, "Map predicate must get position target");
+
+            Tile tile = game.Map.GetTile(target.Value);
             if (_excludeTiles != null && _excludeTiles.Contains(tile.TileType))
                 return false;
             if (_oneOfTiles != null && !_oneOfTiles.Contains(tile.TileType))
@@ -101,49 +146,68 @@ namespace Njord
                 return false;
             if (_excludeTags.HasValue() && game.TagRegistry.Intersects(_excludeTags, tile.Tags))
                 return false;
-            if (!_ownershipFlags.Accepts(player, PropertySystem.GetOwner(game, pos)))
+            if (_ownershipFlags != OwnershipFlags.Any && !_ownershipFlags.Accepts(player, PropertySystem.GetOwner(game, target.Value)))
+                return false;
+            if (_occupationFlags != OccupationFlags.Any && !_occupationFlags.Accepts(BuildingsSystem.GetOccupation(game, player, target.Value)))
                 return false;
             return true;
         }
     }
 
-    public class AndPredicate : IPredicate
+    public class AndPredicate : PredicateBase
     {
         public IPredicate A;
         public IPredicate B;
 
-        public void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        public override void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
             A = Predicate.FromJson(json.GetProperty("a"), deps);
             B = Predicate.FromJson(json.GetProperty("b"), deps);
         }
 
-        public bool Passes(NjordGame game, MapPosition pos, PlayerID player)
+        public override bool Passes(NjordGame game, PlayerID player, Optional<ActionTarget> target)
         {
-            return A.Passes(game, pos, player) && B.Passes(game, pos, player);
+            return A.Passes(game, player, target) && B.Passes(game, player, target);
         }
     }
 
-    public class AndFootprintPredicate : IPredicate
+    public class AndWithinRadiusPredicate : PredicateBase
     {
         public IPredicate Pred;
         public int Radius;
 
-        public void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        public override void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
             Pred = Predicate.FromJson(json.GetProperty("predicate"), deps);
             Radius = json.GetProperty("radius").GetInt32();
         }
 
-        public bool Passes(NjordGame game, MapPosition pos, PlayerID player)
+        public override bool Passes(NjordGame game, PlayerID player, Optional<ActionTarget> target)
         {
+            Debug.Assert(target.HasValue && target.Value.Type == TargetType.Position, "And within radius predicate must get position target");
+
+            MapPosition pos = target.Value;
             var positions = pos.GetWithinRadius(Radius);
             while (positions.Next(out var toCheck))
             {
-                if (!Pred.Passes(game, toCheck, player))
+                if (!Pred.Passes(game, player, (ActionTarget)toCheck))
                     return false;
             }
             return true;
+        }
+    }    
+
+    public class AssetRefPredicate : PredicateBase
+    {
+        private AssetID _predicate;
+        public override void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _predicate = json.GetProperty("predicate").GetAsset(deps);
+        }
+        public override bool Passes(NjordGame game, PlayerID player, Optional<ActionTarget> target)
+        {
+            Predicate loadedPredicate = game.Assets.GetAsset<Predicate>(_predicate);
+            return loadedPredicate.Passes(game, player, target);
         }
     }
 }

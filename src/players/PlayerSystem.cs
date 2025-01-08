@@ -6,6 +6,7 @@ namespace Njord
     {
         private Dictionary<PlayerID, EntityId> _players = new Dictionary<PlayerID, EntityId>();
 
+        // TODO: just do this onestart?
         public override void OnDirty(NjordGame game)
         {
             _players.Clear();
@@ -16,7 +17,7 @@ namespace Njord
             }
         }
 
-        public override void Start(NjordGame game)
+        public override void SetupGame(NjordGame game)
         {
             for (int i = 0; i < game.Settings.NumPlayers; i++)
             {

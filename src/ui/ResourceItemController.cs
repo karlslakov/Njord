@@ -46,6 +46,26 @@ namespace Njord
                 }
             }
         }
+
+        public void OnBuy5()
+        {
+
+        }
+
+        public void OnBuy1()
+        {
+
+        }
+
+        public void OnSell1()
+        {
+
+        }
+
+        public void OnSell5()
+        {
+
+        }
         
     }
 }

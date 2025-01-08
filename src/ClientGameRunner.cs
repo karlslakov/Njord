@@ -86,9 +86,11 @@ namespace Njord
             NjordGame.Pres = pres;
 
             verified.Initialize();
+            verified.SetupGame();
             verified.Start();
 
             pres.Initialize();
+            pres.SetupGame();
             pres.Start();
         }
         
@@ -100,13 +102,13 @@ namespace Njord
 
         private void RegisterSystems(NjordGame game)
         {
+            game.RegisterSystem(new BuildingsSystem());
             game.RegisterSystem(new ActionsSystem());
             game.RegisterSystem(new GameStateSystem());
             game.RegisterSystem(new AuctionSystem());
             game.RegisterSystem(new PlayerSystem());
             game.RegisterSystem(new MarketSystem());
             game.RegisterSystem(new PropertySystem());
-            game.RegisterSystem(new BuildingsSystem());
         }
 
         public override void _PhysicsProcess(double delta)

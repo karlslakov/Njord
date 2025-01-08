@@ -1,4 +1,5 @@
-﻿using System.Runtime.InteropServices;
+﻿using Godot;
+using System.Runtime.InteropServices;
 using Unicorn;
 
 namespace Njord
@@ -63,14 +64,6 @@ namespace Njord
         }
     }
 
-    public enum TargetType
-    {
-        None,
-        Position,
-        StringID,
-        PlayerID
-    }
-
     [StructLayout(LayoutKind.Explicit)]
     public struct ActionTarget
     {
@@ -79,9 +72,14 @@ namespace Njord
         [FieldOffset(4)]
         private MapPosition _positionTarget;
         [FieldOffset(4)]
-        private TagID _stringId;
+        private AssetID _assetTarget;
         [FieldOffset(4)]
         private PlayerID _playerTarget;
+
+        public TargetType Type
+        {
+            get { return _type; }
+        }
 
 
         public static implicit operator MapPosition(ActionTarget target)
@@ -99,30 +97,30 @@ namespace Njord
             return target;
         }
 
-        public static implicit operator TagID(ActionTarget target)
+        public static implicit operator AssetID(ActionTarget target)
         {
-            if (target._type != TargetType.StringID)
+            if (target._type != TargetType.Asset)
                 throw new Exception($"Tried to convert target of type {target._type} to stringId");
-            return target._stringId;
+            return target._assetTarget;
         }
-        public static implicit operator ActionTarget(TagID stringId)
+        public static implicit operator ActionTarget(AssetID asset)
         {
             ActionTarget target = default;
-            target._type = TargetType.StringID;
-            target._stringId = stringId;
+            target._type = TargetType.Asset;
+            target._assetTarget = asset;
             return target;
         }
 
         public static implicit operator PlayerID(ActionTarget target)
         {
-            if (target._type != TargetType.PlayerID)
+            if (target._type != TargetType.Player)
                 throw new Exception($"Tried to convert target of type {target._type} to playerId");
             return target._playerTarget;
         }
         public static implicit operator ActionTarget(PlayerID playerId)
         {
             ActionTarget target = default;
-            target._type = TargetType.PlayerID;
+            target._type = TargetType.Player;
             target._playerTarget = playerId;
             return target;
         }

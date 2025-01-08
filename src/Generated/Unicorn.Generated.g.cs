@@ -4,6 +4,22 @@ using System.Text.Json;
 
 namespace Njord
 {
+    public enum TargetType
+    {
+        None,
+        Position,
+        Asset,
+        Player,
+    }
+    public static class TargetTypeSerializerExtensions
+    {
+        public static void Serialize(ref this TargetType val, ISerializer serializer)
+        {
+            int x = (int)val;
+            serializer.Serialize(ref x);
+            val = (TargetType)x;
+        }
+    }
     public unsafe partial struct ActionComponent : IComponent
     {
         public void Serialize(ISerializer serializer)
@@ -67,6 +83,56 @@ namespace Njord
         }
     }
     public partial class CostComponentBlueprint : CostComponentBlueprintBase { }
+    public unsafe partial struct ActionPredicatesComponent : IComponent
+    {
+        public AssetID GenericPredicate;
+        public EntityId Head;
+        public void Serialize(ISerializer serializer)
+        {
+            GenericPredicate.Serialize(serializer);
+            Head.Serialize(serializer);
+        }
+    }
+    public partial class ActionPredicatesComponentBlueprintBase : IBlueprintSchema
+    {
+        protected ActionPredicatesComponent _actionPredicatesComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _actionPredicatesComponent.GenericPredicate = deps.Assets.GetId(json.GetProperty("generic_predicate").GetString());
+            _actionPredicatesComponent.Head = EntityId.None;
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _actionPredicatesComponent);
+        }
+    }
+    public partial class ActionPredicatesComponentBlueprint : ActionPredicatesComponentBlueprintBase { }
+    public unsafe partial struct ActionPredicateChildComponent : IComponent
+    {
+        public AssetID Predicate;
+        public EntityId Next;
+        public void Serialize(ISerializer serializer)
+        {
+            Predicate.Serialize(serializer);
+            Next.Serialize(serializer);
+        }
+    }
+    public partial class ActionPredicateChildComponentBlueprintBase : IBlueprintSchema
+    {
+        protected ActionPredicateChildComponent _actionPredicateChildComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _actionPredicateChildComponent.Predicate = deps.Assets.GetId(json.GetProperty("predicate").GetString());
+            _actionPredicateChildComponent.Next = EntityId.None;
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _actionPredicateChildComponent);
+        }
+    }
+    public partial class ActionPredicateChildComponentBlueprint : ActionPredicateChildComponentBlueprintBase { }
     public class AuctionSettingsAssetBase : IAsset
     {
         public AssetID AssetID { get; set; }
@@ -111,8 +177,10 @@ namespace Njord
     public partial class BidStateComponentBlueprint : BidStateComponentBlueprintBase { }
     public unsafe partial struct BuildingComponent : IComponent
     {
+        public AssetID PlacementPredicate;
         public void Serialize(ISerializer serializer)
         {
+            PlacementPredicate.Serialize(serializer);
         }
     }
     public partial class BuildingComponentBlueprintBase : IBlueprintSchema
@@ -121,6 +189,7 @@ namespace Njord
     
         public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
+            _buildingComponent.PlacementPredicate = deps.Assets.GetId(json.GetProperty("placement_predicate").GetString());
         }
         public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
         {
@@ -172,6 +241,25 @@ namespace Njord
         }
     }
     public partial class UpkeepComponentBlueprint : UpkeepComponentBlueprintBase { }
+    public unsafe partial struct DummyEntityFlagComponent : IComponent
+    {
+        public void Serialize(ISerializer serializer)
+        {
+        }
+    }
+    public partial class DummyEntityFlagComponentBlueprintBase : IBlueprintSchema
+    {
+        protected DummyEntityFlagComponent _dummyEntityFlagComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _dummyEntityFlagComponent);
+        }
+    }
+    public partial class DummyEntityFlagComponentBlueprint : DummyEntityFlagComponentBlueprintBase { }
     public class FactionAssetBase : IAsset
     {
         public AssetID AssetID { get; set; }
@@ -720,10 +808,13 @@ namespace Njord
             ComponentId<ActionComponent>.Initialize(index++);
             ComponentId<BuildBuildingActionComponent>.Initialize(index++);
             ComponentId<CostComponent>.Initialize(index++);
+            ComponentId<ActionPredicatesComponent>.Initialize(index++);
+            ComponentId<ActionPredicateChildComponent>.Initialize(index++);
             ComponentId<BidStateComponent>.Initialize(index++);
             ComponentId<BuildingComponent>.Initialize(index++);
             ComponentId<IncomeComponent>.Initialize(index++);
             ComponentId<UpkeepComponent>.Initialize(index++);
+            ComponentId<DummyEntityFlagComponent>.Initialize(index++);
             ComponentId<GameStateComponent>.Initialize(index++);
             ComponentId<MapPositionComponent>.Initialize(index++);
             ComponentId<FilterByPlayerComponent>.Initialize(index++);
@@ -746,11 +837,14 @@ namespace Njord
             BlueprintSchemaFactories.AddFactory("action", () => new ActionComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("build_building_action", () => new BuildBuildingActionComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("cost", () => new CostComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("action_predicates", () => new ActionPredicatesComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("action_predicate_child", () => new ActionPredicateChildComponentBlueprint());
             AssetFactories.AddFactory("auction_settings", () => new AuctionSettings());
             BlueprintSchemaFactories.AddFactory("bid_state", () => new BidStateComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("building", () => new BuildingComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("income", () => new IncomeComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("upkeep", () => new UpkeepComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("dummy_entity_flag", () => new DummyEntityFlagComponentBlueprint());
             AssetFactories.AddFactory("faction", () => new Faction());
             BlueprintSchemaFactories.AddFactory("game_state", () => new GameStateComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("map_position", () => new MapPositionComponentBlueprint());

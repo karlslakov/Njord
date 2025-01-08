@@ -1,0 +1,7 @@
+{
+	"asset_type": "predicate",
+	"type": "positional",
+	"one_of_tiles": ["tile_forest", "tile_sparse_forest", "tile_dense_forest"],
+	"ownership": "Owned",
+	"occupation": "Empty"
+}

@@ -1,3 +1,10 @@
+enum TargetType {
+	None;
+	Position;
+	Asset;
+	Player;
+}
+
 component ActionComponent {
 
 }
@@ -10,3 +17,13 @@ component CostComponent {
 	Entity ResourceEntity;
 }
 
+
+component ActionPredicatesComponent {
+	AssetID GenericPredicate;
+	Entity Head;
+}
+
+component ActionPredicateChildComponent {
+	AssetID Predicate;
+	Entity Next;
+}

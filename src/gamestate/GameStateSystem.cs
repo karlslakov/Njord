@@ -7,9 +7,9 @@ namespace Njord
     {
         private EntityId _gameStateEntity;
 
-        public override void Start(NjordGame game)
+        public override void SetupGame(NjordGame game)
         {
-            _gameStateEntity = game.Registry.CreateEntity();
+            game.Registry.CreateEntity();
             game.Registry.AddComponent(_gameStateEntity, new GameStateComponent
             {
                 State = GameState.PreGamePause,
@@ -18,6 +18,13 @@ namespace Njord
             });
         }
 
+        public override void Start(NjordGame game)
+        {
+            var view = game.Registry.View<GameStateComponent>();
+            view.NextC(out _gameStateEntity, out _);
+        }
+
+        // TODO: delete this? why necessary
         public override void OnDirty(NjordGame game)
         {
             var view = game.Registry.View<GameStateComponent>();

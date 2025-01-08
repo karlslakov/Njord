@@ -1,5 +1,5 @@
 component BuildingComponent { 
-	
+	AssetID PlacementPredicate;
 }
 
 component IncomeComponent {
@@ -8,4 +8,7 @@ component IncomeComponent {
 
 component UpkeepComponent { 
 	Entity ResourceEntity;
+}
+
+component DummyEntityFlagComponent {
 }

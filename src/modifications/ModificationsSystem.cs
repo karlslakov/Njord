@@ -55,7 +55,7 @@ namespace Njord
                     if (!_position.HasValue)
                         return false;
                     Predicate predicate = _game.Assets.GetAsset<Predicate>(_game.Registry.GetComponent<FilterByPredicateComponent>(entity).Predicate);
-                    if (!predicate.Passes(_game, _position.Value, _player.Value)) // using invalid player if player not specified .. is that ok?
+                    if (!predicate.Passes(_game, _player.Value, _position.ToActionTarget())) // using invalid player if player not specified .. is that ok?
                         return false;
                 }
 

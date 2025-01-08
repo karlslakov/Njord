@@ -5,19 +5,65 @@ namespace Njord
     public class BuildingsSystem : NjordSystem
     {
         private Dictionary<AssetID, EntityId> _dummyBuildings;
+        private Dictionary<MapPosition, EntityId> _buildingMap = new Dictionary<MapPosition, EntityId>();
 
-        public override void Start(NjordGame game)
+        public override void SetupGame(NjordGame game)
         {
-            _dummyBuildings = new Dictionary<AssetID, EntityId>();
-
             var blueprints = game.Assets.FindAssetsOfType<EntityBlueprint>();
             foreach (var blueprint in blueprints)
             {
                 if (blueprint.TryFindSchema<BuildingComponentBlueprint>(out _))
                 {
-                    _dummyBuildings.Add(blueprint.AssetID, blueprint.CreateEntity(game));
+                    EntityId entity = blueprint.CreateEntity(game);
+                    game.Registry.AddComponent<DummyEntityFlagComponent>(entity);
                 }
             }
+        }
+
+        public override void Start(NjordGame game)
+        {
+            _dummyBuildings = new Dictionary<AssetID, EntityId>();
+
+            var view = game.Registry.View<DummyEntityFlagComponent, BlueprintComponent>();
+            while (view.NextC(out EntityId entity, out _, out BlueprintComponent blueprintComponent))
+            {
+                _dummyBuildings.Add(blueprintComponent.BlueprintID, entity);
+            }
+            
+        }
+        public override void OnDirty(NjordGame game)
+        {
+            _buildingMap.Clear();
+
+            var view = game.Registry.View<BuildingComponent, MapPositionComponent>();
+            while (view.NextC(out EntityId entity, out var _, out var positionComponent))
+            {
+                _buildingMap.Add(positionComponent.Position, entity);
+            }
+        }
+
+        public static EntityId GetBuilding(NjordGame game, MapPosition pos)
+        {
+            BuildingsSystem buildingSystem = game.GetService<BuildingsSystem>();
+
+            if (buildingSystem._buildingMap.TryGetValue(pos, out var entity))
+            {
+                return entity;
+            }
+
+            return EntityId.None;
+        }
+
+        public static OccupationFlags GetOccupation(NjordGame game, PlayerID player, MapPosition pos)
+        {
+            EntityId buildingEntity = GetBuilding(game, pos);
+            if (buildingEntity == EntityId.None)
+                return OccupationFlags.Empty;
+            OwnedByPlayerComponent ownershipComponent = game.Registry.GetComponent<OwnedByPlayerComponent>(buildingEntity);
+            if (ownershipComponent.Owner == player)
+                return OccupationFlags.Allied;
+
+            return OccupationFlags.Enemy;
         }
 
         private static void AccumulateResourcesWithMods<TBase, TGlobalMods, TPerResourceMods>(NjordGame game, EntityId entity, MapPosition position, PlayerID player, ResourceDict accumulateTo)

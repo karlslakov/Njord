@@ -14,6 +14,7 @@ namespace Njord
         private Label _cost;
         private Label _income;
         private Label _upkeep;
+        private Button _build;
 
         StringBuilder sb = new StringBuilder();
 
@@ -24,6 +25,7 @@ namespace Njord
             _cost = GetNode<Label>("VBoxContainer/Cost");
             _income = GetNode<Label>("VBoxContainer/Income");
             _upkeep = GetNode<Label>("VBoxContainer/Upkeep");
+            _build = GetNode<Button>("VBoxContainer/Build");
         }
 
         public void SetSelectedBuilding(EntityId actionEntity, AssetID building)
@@ -67,6 +69,21 @@ namespace Njord
                     _upkeep.Text = sb.ToString();
                 }
             }
+
+            if (game.Registry.HasComponent<ActionPredicatesComponent>(actionEntity))
+            {
+                ActionPredicatesComponent actionPredicates = game.Registry.GetComponent<ActionPredicatesComponent>(actionEntity);
+                ActionPredicateChildComponent placementPredicate = game.Registry.GetComponent<ActionPredicateChildComponent>(actionPredicates.Head);
+
+                Predicate predicate = game.Assets.GetAsset<Predicate>(placementPredicate.Predicate);
+
+                _build.Disabled = !predicate.Passes(game, game.LocalPlayer, new Optional<ActionTarget>(SelectedTilePanelController.SelectedTile));
+            }
+            else
+            {
+                _build.Disabled = false;
+            }
+            
         }
 
         public void OnBuildPressed()

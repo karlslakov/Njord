@@ -13,19 +13,21 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -55.0
-offset_top = -8.5
-offset_bottom = 8.5
+offset_left = -80.0
+offset_top = -11.5
+offset_right = -19.0
+offset_bottom = 11.5
 grow_horizontal = 0
 grow_vertical = 2
 text = "42(+3.1)"
+vertical_alignment = 2
 
 [node name="ResourcePrice" type="Label" parent="."]
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 80.0
+offset_left = 100.0
 offset_top = -8.5
 offset_right = 46.0
 offset_bottom = 8.5
@@ -37,9 +39,63 @@ layout_mode = 1
 anchors_preset = -1
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 4.0
-offset_top = -8.5
-offset_right = 38.0
-offset_bottom = 8.5
+offset_left = 37.0
+offset_top = -11.5
+offset_right = 95.0
+offset_bottom = 11.5
 grow_vertical = 2
 text = "Lumber"
+vertical_alignment = 1
+
+[node name="Buy5" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -19.0
+offset_top = -11.0
+offset_bottom = 11.0
+theme_override_font_sizes/font_size = 9
+text = "+5"
+
+[node name="Buy1" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -38.0
+offset_top = -11.0
+offset_right = -19.0
+offset_bottom = 11.0
+theme_override_font_sizes/font_size = 9
+text = "+1
+"
+
+[node name="Sell5" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -11.0
+offset_right = 17.0
+offset_bottom = 11.0
+theme_override_font_sizes/font_size = 9
+text = "-5
+"
+
+[node name="Sell1" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 17.0
+offset_top = -11.0
+offset_right = 34.0
+offset_bottom = 11.0
+theme_override_font_sizes/font_size = 9
+text = "-1
+"

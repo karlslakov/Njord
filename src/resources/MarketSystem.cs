@@ -5,7 +5,7 @@ namespace Njord
 {
     public class MarketSystem : NjordSystem
     {
-        public override void Start(NjordGame game)
+        public override void SetupGame(NjordGame game)
         {
             var resources = game.Assets.FindAssetsOfType<NjordResource>().Where(x => x.IsTradable);
 
