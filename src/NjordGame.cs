@@ -87,8 +87,11 @@ namespace Njord
             Clean();
         }
 
-
-        public void RunCommand<T>(T command, PlayerID player) where T:  ICommand
+        public void RunCommand<T>(T command) where T : ICommand
+        {
+            RunCommand(command, LocalPlayer);
+        }
+        public void RunCommand<T>(T command, PlayerID player) where T : ICommand
         {
             command.Execute(this, player);
             Clean();

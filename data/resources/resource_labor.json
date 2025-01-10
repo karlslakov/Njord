@@ -3,5 +3,6 @@
 	"display_name": "Labor",
 	"is_tradable": true,
 	"tier": 0,
-	"display_order": -1
+	"display_order": -1,
+	"start_price": 24
 }

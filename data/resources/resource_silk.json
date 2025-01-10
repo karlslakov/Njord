@@ -3,5 +3,6 @@
 	"display_name": "Silk",
 	"is_tradable": true,
 	"tier": 4,
-	"display_order": 9
+	"display_order": 9,
+	"start_price": 24
 }

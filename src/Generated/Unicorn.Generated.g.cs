@@ -757,10 +757,14 @@ namespace Njord
     {
         public AssetID Resource;
         public Fix64 Price;
+        public Fix64 Volatility;
+        public int RoundDelta;
         public void Serialize(ISerializer serializer)
         {
             Resource.Serialize(serializer);
             serializer.Serialize(ref Price);
+            serializer.Serialize(ref Volatility);
+            serializer.Serialize(ref RoundDelta);
         }
     }
     public partial class ResourceMarketComponentBlueprintBase : IBlueprintSchema
@@ -771,6 +775,8 @@ namespace Njord
         {
             _resourceMarketComponent.Resource = deps.Assets.GetId(json.GetProperty("resource").GetString());
             _resourceMarketComponent.Price = (Fix64)json.GetProperty("price").GetDecimal();
+            _resourceMarketComponent.Volatility = (Fix64)json.GetProperty("volatility").GetDecimal();
+            _resourceMarketComponent.RoundDelta = json.GetProperty("round_delta").GetInt32();
         }
         public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
         {

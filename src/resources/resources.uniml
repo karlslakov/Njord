@@ -10,4 +10,6 @@ component ResourceStoreChildComponent {
 component ResourceMarketComponent {
 	AssetID Resource;
 	Fix64 Price;
+	Fix64 Volatility;
+	Int RoundDelta;
 }

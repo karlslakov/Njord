@@ -106,7 +106,19 @@ namespace Njord
                     return false;
                 }
             }
-            return true;
+            return true; // todo -- what if there are resources in the dict that arent' in the entity list?
+        }
+        public static unsafe bool HasResource(NjordGame game, EntityId resourceEntity, AssetID resource, Fix64 amount)
+        {
+            var iter = game.IterateEntityList<ResourceStoreChildComponent>(resourceEntity);
+            while (iter.Next(out _, out var component))
+            {
+                if (component->Resource == resource)
+                {
+                    return component->Amount >= amount;
+                }
+            }
+            return false;
         }
 
         public static unsafe void PopulateDict(NjordGame game, EntityId resourceEntity, ResourceDict dict)

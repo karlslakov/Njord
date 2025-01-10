@@ -1,0 +1,32 @@
+﻿using Unicorn;
+
+namespace Njord
+{
+    public struct SellResourcesCommand : ICommand
+    {
+        public AssetID Resource;
+        public int Amount;
+
+        public SellResourcesCommand(AssetID resource, int amount)
+        {
+            Resource = resource;
+            Amount = amount;
+        }
+
+        public unsafe void Execute(NjordGame game, PlayerID asPlayer)
+        {
+            EntityId playerEntity = PlayerSystem.GetPlayerEntity(game, asPlayer);
+            PlayerComponent playerComponent = game.Registry.GetComponent<PlayerComponent>(playerEntity);
+
+            if (!ResourceUtils.HasResource(game, playerComponent.ResourceEntity, Resource, (Fix64)Amount))
+                return;
+            
+            Fix64 earned = MarketSystem.Sell(game, Resource, Amount);
+
+            ResourceUtils.AddResource(game, playerComponent.ResourceEntity, ResourceConstants.Money, earned);
+            ResourceUtils.RemoveResource(game, playerComponent.ResourceEntity, Resource, (Fix64)Amount);
+
+            game.SetDirty();
+        }
+    }
+}

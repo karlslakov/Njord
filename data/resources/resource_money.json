@@ -1,7 +1,7 @@
 {
-    "asset_type": "njord_resource",
-    "display_name": "Money",
-    "is_tradable": false,
-    "tier": -1,
-    "display_order": -1
+	"asset_type": "njord_resource",
+	"display_name": "Money",
+	"is_tradable": false,
+	"tier": -1,
+	"display_order": -1
 }

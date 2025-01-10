@@ -49,22 +49,38 @@ namespace Njord
 
         public void OnBuy5()
         {
-
+            NjordGame.Pres.RunCommand(new BuyResourcesCommand
+            {
+                Amount = 5,
+                Resource = Resource
+            });
         }
 
         public void OnBuy1()
         {
-
+            NjordGame.Pres.RunCommand(new BuyResourcesCommand
+            {
+                Amount = 1,
+                Resource = Resource
+            });
         }
 
         public void OnSell1()
         {
-
+            NjordGame.Pres.RunCommand(new SellResourcesCommand
+            {
+                Amount = 1,
+                Resource = Resource
+            });
         }
 
         public void OnSell5()
         {
-
+            NjordGame.Pres.RunCommand(new SellResourcesCommand
+            {
+                Amount = 5,
+                Resource = Resource
+            });
         }
         
     }
