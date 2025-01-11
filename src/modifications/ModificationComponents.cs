@@ -22,4 +22,13 @@ namespace Njord
         EntityId IPerResourceModificationComponent.ResourceEntity => ResourceEntity;
     }
 
+    public partial struct UpkeepModfierComponent : IModificationComponent
+    {
+        Modifiers IModificationComponent.Mods => Mods;
+    }
+    public partial struct UpkeepModifierByResourceComponent : IPerResourceModificationComponent
+    {
+        EntityId IPerResourceModificationComponent.ResourceEntity => ResourceEntity;
+    }
+
 }

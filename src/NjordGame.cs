@@ -133,6 +133,20 @@ namespace Njord
             Clean();
         }
 
+        public void RoundEnd()
+        {
+            foreach (var system in _systems)
+                system.RoundEnd(this);
+            Clean();
+        }
+
+        public void RoundStart()
+        {
+            foreach (var system in _systems)
+                system.RoundStart(this);
+            Clean();
+        }
+
         public void Serialize(ISerializer serializer)
         {
             

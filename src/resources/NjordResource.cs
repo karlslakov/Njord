@@ -12,6 +12,7 @@ namespace Njord
 
         public int StartPrice;
         public Fix64 Volatility;
+        public bool ResetOnRoundEnd;
 
         public override void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
@@ -24,6 +25,8 @@ namespace Njord
                 StartPrice = startPriceJson.GetInt32();
             if (json.TryGetProperty("volatility", out var volatilityJson))
                 Volatility = (Fix64)volatilityJson.GetDecimal();
+            if (json.TryGetProperty("reset_on_round_end", out var resetJson))
+                ResetOnRoundEnd = resetJson.GetBoolean();
         }
     }
 }

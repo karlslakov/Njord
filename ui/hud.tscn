@@ -57,6 +57,16 @@ theme_override_font_sizes/font_size = 24
 text = "$4,149.00"
 vertical_alignment = 1
 
+[node name="Trades" type="Label" parent="Control/TopBar/MarginContainer/Control"]
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 1.0
+offset_left = 500.0
+theme_override_font_sizes/font_size = 20
+text = "Buys: 0/30
+Sells: 0/30"
+vertical_alignment = 1
+
 [node name="Debt" type="Label" parent="Control/TopBar/MarginContainer/Control"]
 layout_mode = 1
 anchors_preset = -1
@@ -67,6 +77,21 @@ theme_override_colors/font_color = Color(1, 0, 0, 1)
 theme_override_font_sizes/font_size = 24
 text = "$12,403.00"
 vertical_alignment = 1
+
+[node name="EndTurnButton" type="Button" parent="Control/TopBar/MarginContainer/Control"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -83.0
+offset_top = -15.5
+offset_right = -5.0
+offset_bottom = 15.5
+grow_horizontal = 0
+grow_vertical = 2
+text = "End Turn"
 
 [node name="GameStatePanel" parent="Control" instance=ExtResource("3_regdy")]
 layout_mode = 1
@@ -84,3 +109,24 @@ layout_mode = 1
 [node name="ResourcesPanel" parent="Control" instance=ExtResource("5_51lij")]
 layout_mode = 1
 anchors_preset = -1
+
+[node name="OpenClosePanel" type="Panel" parent="Control/ResourcesPanel"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="OpenCloseButton" type="Button" parent="Control/ResourcesPanel/OpenClosePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "<"
+flat = true
+
+[connection signal="pressed" from="Control/TopBar/MarginContainer/Control/EndTurnButton" to="Control/TopBar" method="OnEndTurnPressed"]
+[connection signal="pressed" from="Control/ResourcesPanel/OpenClosePanel/OpenCloseButton" to="Control/ResourcesPanel" method="OnOpenClosePressed"]

@@ -97,6 +97,9 @@ namespace Njord
                 {
                     gameStateComponent->State = GameState.ActiveRound;
                 }
+
+                game.RoundEnd();
+                game.RoundStart();
             }
 
             game.SetDirty();

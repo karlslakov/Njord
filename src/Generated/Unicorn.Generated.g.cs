@@ -581,6 +581,50 @@ namespace Njord
         }
     }
     public partial class ResourceModifierComponentBlueprint : ResourceModifierComponentBlueprintBase { }
+    public unsafe partial struct UpkeepModfierComponent : IComponent
+    {
+        public Modifiers Mods;
+        public void Serialize(ISerializer serializer)
+        {
+            Mods.Serialize(serializer);
+        }
+    }
+    public partial class UpkeepModfierComponentBlueprintBase : IBlueprintSchema
+    {
+        protected UpkeepModfierComponent _upkeepModfierComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _upkeepModfierComponent.Mods = Modifiers.FromJson(json.GetProperty("mods"), deps);
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _upkeepModfierComponent);
+        }
+    }
+    public partial class UpkeepModfierComponentBlueprint : UpkeepModfierComponentBlueprintBase { }
+    public unsafe partial struct UpkeepModifierByResourceComponent : IComponent
+    {
+        public EntityId ResourceEntity;
+        public void Serialize(ISerializer serializer)
+        {
+            ResourceEntity.Serialize(serializer);
+        }
+    }
+    public partial class UpkeepModifierByResourceComponentBlueprintBase : IBlueprintSchema
+    {
+        protected UpkeepModifierByResourceComponent _upkeepModifierByResourceComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _upkeepModifierByResourceComponent.ResourceEntity = EntityId.None;
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _upkeepModifierByResourceComponent);
+        }
+    }
+    public partial class UpkeepModifierByResourceComponentBlueprint : UpkeepModifierByResourceComponentBlueprintBase { }
     public partial struct PlayerID : IEquatable<PlayerID>, ISerializable
     {
         public static readonly PlayerID None = default;
@@ -784,6 +828,25 @@ namespace Njord
         }
     }
     public partial class ResourceMarketComponentBlueprint : ResourceMarketComponentBlueprintBase { }
+    public unsafe partial struct ResetOnRoundEndComponent : IComponent
+    {
+        public void Serialize(ISerializer serializer)
+        {
+        }
+    }
+    public partial class ResetOnRoundEndComponentBlueprintBase : IBlueprintSchema
+    {
+        protected ResetOnRoundEndComponent _resetOnRoundEndComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _resetOnRoundEndComponent);
+        }
+    }
+    public partial class ResetOnRoundEndComponentBlueprint : ResetOnRoundEndComponentBlueprintBase { }
     public unsafe partial struct TagsComponent : IComponent
     {
         public TagSetID Tags;
@@ -829,11 +892,14 @@ namespace Njord
             ComponentId<IncomeModifierComponent>.Initialize(index++);
             ComponentId<IncomeModifierByResourceComponent>.Initialize(index++);
             ComponentId<ResourceModifierComponent>.Initialize(index++);
+            ComponentId<UpkeepModfierComponent>.Initialize(index++);
+            ComponentId<UpkeepModifierByResourceComponent>.Initialize(index++);
             ComponentId<PlayerComponent>.Initialize(index++);
             ComponentId<OwnedByPlayerComponent>.Initialize(index++);
             ComponentId<OwnedPropertyComponent>.Initialize(index++);
             ComponentId<ResourceStoreChildComponent>.Initialize(index++);
             ComponentId<ResourceMarketComponent>.Initialize(index++);
+            ComponentId<ResetOnRoundEndComponent>.Initialize(index++);
             ComponentId<TagsComponent>.Initialize(index++);
             RegisterFactories();
         }
@@ -864,6 +930,8 @@ namespace Njord
             BlueprintSchemaFactories.AddFactory("income_modifier", () => new IncomeModifierComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("income_modifier_by_resource", () => new IncomeModifierByResourceComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("resource_modifier", () => new ResourceModifierComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("upkeep_modfier", () => new UpkeepModfierComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("upkeep_modifier_by_resource", () => new UpkeepModifierByResourceComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("player", () => new PlayerComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("owned_by_player", () => new OwnedByPlayerComponentBlueprint());
             AssetFactories.AddFactory("predicate", () => new Predicate());
@@ -871,6 +939,7 @@ namespace Njord
             AssetFactories.AddFactory("njord_resource", () => new NjordResource());
             BlueprintSchemaFactories.AddFactory("resource_store_child", () => new ResourceStoreChildComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("resource_market", () => new ResourceMarketComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("reset_on_round_end", () => new ResetOnRoundEndComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("tags", () => new TagsComponentBlueprint());
         }
     }

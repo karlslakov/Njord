@@ -28,3 +28,11 @@ component ResourceModifierComponent {
 	Modifiers Mods;
 	Entity Next;
 }
+
+component UpkeepModfierComponent { 
+	Modifiers Mods;
+}
+
+component UpkeepModifierByResourceComponent {
+	Entity ResourceEntity;
+}

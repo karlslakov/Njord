@@ -13,3 +13,5 @@ component ResourceMarketComponent {
 	Fix64 Volatility;
 	Int RoundDelta;
 }
+
+component ResetOnRoundEndComponent {}

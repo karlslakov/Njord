@@ -8,13 +8,14 @@ namespace Njord
         private Label _playerName;
         private Label _money;
         private Label _debt;
-
+        private Label _trades;
 
         public override void _Ready()
         {
             _playerName = (Label)FindChild("PlayerName");
             _money = (Label)FindChild("Money");
             _debt = (Label)FindChild("Debt");
+            _trades = (Label)FindChild("Trades");
 
             NjordGame game = NjordGame.Pres;
 
@@ -31,6 +32,16 @@ namespace Njord
             _playerName.Text = $"Player {playerComponent.ID.Id}";
             _money.Text = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Money).ToCurrencyString();
             _debt.Text = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Debt).ToCurrencyString();
+
+            Fix64 buys = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Buys);
+            Fix64 sells = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Sells);
+
+            _trades.Text = $"Buys: {(int)buys}\nSells: {(int)sells}";
+        }
+
+        public void OnEndTurnPressed()
+        {
+            NjordGame.Pres.RunCommand(new EndTurnCommand());
         }
     }
 }

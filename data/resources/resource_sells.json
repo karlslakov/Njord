@@ -1,0 +1,8 @@
+{
+	"asset_type": "njord_resource",
+	"display_name": "Sells",
+	"is_tradable": false,
+	"tier": -1,
+	"display_order": -1,
+	"reset_on_round_end": true
+}

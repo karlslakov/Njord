@@ -7,11 +7,13 @@ namespace Njord
     {
         private Control _itemsContainer;
         private PackedScene _resourceItem;
+        private Button _openCloseButton;
 
         private Dictionary<AssetID, ResourceItemController> _resources = new Dictionary<AssetID, ResourceItemController>();
 
         public override void _Ready()
         {
+            _openCloseButton = (Button)FindChild("OpenCloseButton");
             _itemsContainer = (Control)FindChild("ItemsContainer");
             _resourceItem = GD.Load<PackedScene>("res://ui/resource_item.tscn");
 
@@ -44,6 +46,20 @@ namespace Njord
             Visible = active;
 
             if (!Visible) return;
+        }
+
+        public void OnOpenClosePressed()
+        {
+            if (Position.X == 0)
+            {
+                Position = new Vector2(-Size.X, Position.Y);
+                _openCloseButton.Text = ">";
+            }
+            else
+            {
+                Position = new Vector2(0, Position.Y);
+                _openCloseButton.Text = "<";
+            }
         }
     }
 }

@@ -1,5 +1,4 @@
-﻿using Godot;
-using Unicorn;
+﻿using Unicorn;
 
 namespace Njord
 {
@@ -35,6 +34,11 @@ namespace Njord
             {
                 _entitiesByResource.Add(component.Resource, entity);
             }
+        }
+
+        public override unsafe void RoundEnd(NjordGame game)
+        {
+           
         }
 
         public static Fix64 GetPrice(NjordGame game, AssetID resource, int amount)

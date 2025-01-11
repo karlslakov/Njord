@@ -18,12 +18,16 @@ namespace Njord
             EntityId playerEntity = PlayerSystem.GetPlayerEntity(game, asPlayer);
             PlayerComponent playerComponent = game.Registry.GetComponent<PlayerComponent>(playerEntity);
 
+            if (!ResourceUtils.HasResource(game, playerComponent.ResourceEntity, ResourceConstants.Sells, (Fix64)Amount))
+                return;
+
             if (!ResourceUtils.HasResource(game, playerComponent.ResourceEntity, Resource, (Fix64)Amount))
                 return;
             
             Fix64 earned = MarketSystem.Sell(game, Resource, Amount);
 
             ResourceUtils.AddResource(game, playerComponent.ResourceEntity, ResourceConstants.Money, earned);
+            ResourceUtils.RemoveResource(game, playerComponent.ResourceEntity, ResourceConstants.Sells, (Fix64)Amount);
             ResourceUtils.RemoveResource(game, playerComponent.ResourceEntity, Resource, (Fix64)Amount);
 
             game.SetDirty();

@@ -36,6 +36,10 @@ namespace Njord
                         Resource = resource.AssetID,
                         Next = tail
                     });
+                    if (resource.ResetOnRoundEnd)
+                    {
+                        game.Registry.AddComponent<ResetOnRoundEndComponent>(curr);
+                    }
                     tail = curr;
                 }
 
