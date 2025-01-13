@@ -6,8 +6,12 @@ namespace Njord
 {
     public partial class ClientGameRunner : Node
     {
+        public static ClientGameRunner Instance { get; private set; }
+        
         static readonly Fix64 WaitTimeMulti = (Fix64)0.1;
         private static bool _staticInitializersCalled = false;
+
+        
 
         private static readonly NjordSettings _settings = new NjordSettings
         {
@@ -48,6 +52,8 @@ namespace Njord
                 _staticInitializersCalled = true;
             }
             // ---------------------------
+
+            Instance = this;
 
             // 2. Load data
             LoadtimeDependencies loadDeps = new LoadtimeDependencies();
@@ -109,6 +115,24 @@ namespace Njord
             game.RegisterSystem(new PlayerSystem());
             game.RegisterSystem(new MarketSystem());
             game.RegisterSystem(new PropertySystem());
+        }
+
+        public void ResetPres()
+        {
+            MemoryStream stream = new MemoryStream();
+            BinaryWriter writer = new BinaryWriter(stream);
+            WriteSerializer writeSerializer = new WriteSerializer(writer);
+
+            NjordGame.Verified.Serialize(writeSerializer);
+
+            stream.Position = 0;
+
+            BinaryReader reader = new BinaryReader(stream);
+            ReadSerializer readSerializer = new ReadSerializer(reader);
+
+            NjordGame.Pres.Serialize(readSerializer);
+            NjordGame.Pres.SetDirty();
+            NjordGame.Pres.Clean();
         }
 
         public override void _PhysicsProcess(double delta)

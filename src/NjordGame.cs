@@ -97,7 +97,7 @@ namespace Njord
             Clean();
         }
 
-        private void Clean()
+        public void Clean()
         {
             if (!_dirty) return;
 
@@ -149,7 +149,8 @@ namespace Njord
 
         public void Serialize(ISerializer serializer)
         {
-            
+            // Only serialize Registry
+            Registry.Serialize(serializer);
         }
 
         public T GetService<T>()
