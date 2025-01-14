@@ -93,7 +93,7 @@ namespace Njord
                 Action = _actionEntity,
                 Targets = new ActionTargets(SelectedTilePanelController.SelectedTile)
             };
-            NjordGame.Pres.RunCommand(command, NjordGame.Pres.LocalPlayer);
+            ClientGameRunner.Instance.RunCommand(command);
         }
     }
 }

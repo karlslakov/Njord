@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://src/ui/SelectedTilePanelController.cs" id="1_yx5i3"]
 [ext_resource type="Script" path="res://src/ui/FactionSelectController.cs" id="2_ed3ha"]
 [ext_resource type="Script" path="res://src/ui/ChooseActionPanelController.cs" id="3_0jbu8"]
-[ext_resource type="Script" path="res://src/ui/CachedDynamicContentContainer.cs" id="4_47f8m"]
+[ext_resource type="Script" path="res://src/ui/controls/DynamicContentContainerString.cs" id="4_o4wm8"]
 [ext_resource type="Script" path="res://src/ui/BuildingInfoPanelController.cs" id="5_wq36w"]
 
 [node name="SelectedTilePanel" type="Panel"]
@@ -128,7 +128,7 @@ offset_right = 378.0
 offset_bottom = 343.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("4_47f8m")
+script = ExtResource("4_o4wm8")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/Container/ChooseActionsPanel/BuildingsPanel"]
 layout_mode = 1

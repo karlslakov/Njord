@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://ch2uplos5ssi6"]
+[gd_scene load_steps=9 format=3 uid="uid://ch2uplos5ssi6"]
 
 [ext_resource type="Theme" uid="uid://b7c1ersad6fnt" path="res://ui/defalt_theme.tres" id="1_uklay"]
 [ext_resource type="Script" path="res://src/ui/TopBarController.cs" id="2_m5qck"]
@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" uid="uid://ci5avjqvacb5p" path="res://ui/game_state_panel.tscn" id="3_regdy"]
 [ext_resource type="PackedScene" uid="uid://ui48ynbvrwot" path="res://ui/selected_tile_panel.tscn" id="4_c1n4t"]
 [ext_resource type="PackedScene" uid="uid://urnql6no6pu7" path="res://ui/resources_panel.tscn" id="5_51lij"]
+[ext_resource type="Script" path="res://src/ui/BottomBarController.cs" id="7_6c5u0"]
+[ext_resource type="PackedScene" uid="uid://be3sk6qrk8aiv" path="res://ui/screen_panel.tscn" id="8_d6s7d"]
 
 [node name="HUD" type="CanvasLayer"]
 
@@ -109,6 +111,7 @@ layout_mode = 1
 [node name="ResourcesPanel" parent="Control" instance=ExtResource("5_51lij")]
 layout_mode = 1
 anchors_preset = -1
+offset_bottom = -50.0
 
 [node name="OpenClosePanel" type="Panel" parent="Control/ResourcesPanel"]
 layout_mode = 1
@@ -128,5 +131,62 @@ grow_vertical = 2
 text = "<"
 flat = true
 
+[node name="BottomBar" type="Panel" parent="Control"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -50.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("7_6c5u0")
+metadata/ScreenPanelPath = NodePath("../ScreenPanel")
+
+[node name="MarginContainer" type="MarginContainer" parent="Control/BottomBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/BottomBar/MarginContainer"]
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="Control/BottomBar/MarginContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PlayersButton" type="Button" parent="Control/BottomBar/MarginContainer/HBoxContainer"]
+layout_mode = 2
+text = "Players"
+
+[node name="OtherActionsButton" type="Button" parent="Control/BottomBar/MarginContainer/HBoxContainer"]
+layout_mode = 2
+text = "Other Actions"
+
+[node name="TurnSummaryButton" type="Button" parent="Control/BottomBar/MarginContainer/HBoxContainer"]
+layout_mode = 2
+text = "Turn Summary"
+
+[node name="RoundHistoryButton" type="Button" parent="Control/BottomBar/MarginContainer/HBoxContainer"]
+layout_mode = 2
+text = "Round History"
+
+[node name="Spacer3" type="Control" parent="Control/BottomBar/MarginContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ScreenPanel" parent="Control" instance=ExtResource("8_d6s7d")]
+visible = false
+layout_mode = 1
+
 [connection signal="pressed" from="Control/TopBar/MarginContainer/Control/EndTurnButton" to="Control/TopBar" method="OnEndTurnPressed"]
 [connection signal="pressed" from="Control/ResourcesPanel/OpenClosePanel/OpenCloseButton" to="Control/ResourcesPanel" method="OnOpenClosePressed"]
+[connection signal="pressed" from="Control/BottomBar/MarginContainer/HBoxContainer/PlayersButton" to="Control/BottomBar" method="OnPlayersPressed"]
+[connection signal="pressed" from="Control/BottomBar/MarginContainer/HBoxContainer/TurnSummaryButton" to="Control/BottomBar" method="OnTurnSummaryPressed"]

@@ -1,0 +1,75 @@
+[gd_scene load_steps=3 format=3 uid="uid://be3sk6qrk8aiv"]
+
+[ext_resource type="Script" path="res://src/ui/ScreenPanelController.cs" id="1_8r828"]
+[ext_resource type="Script" path="res://src/ui/TurnSummaryScreenController.cs" id="2_qf00d"]
+
+[node name="ScreenPanel" type="Panel"]
+anchors_preset = -1
+anchor_left = 0.1
+anchor_top = 0.1
+anchor_right = 0.9
+anchor_bottom = 0.9
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_8r828")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 25
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 25
+theme_override_constants/margin_bottom = 25
+
+[node name="TurnSummaryScreen" type="Control" parent="Margin"]
+layout_mode = 2
+script = ExtResource("2_qf00d")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Margin/TurnSummaryScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
+
+[node name="CommandsBox" type="Panel" parent="Margin/TurnSummaryScreen/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Margin/TurnSummaryScreen/HBoxContainer/CommandsBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="Margin/TurnSummaryScreen/HBoxContainer/CommandsBox/ScrollContainer"]
+layout_mode = 2
+
+[node name="VBoxContainer2" type="Panel" parent="Margin/TurnSummaryScreen/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PlayersScreen" type="Control" parent="Margin"]
+layout_mode = 2
+
+[node name="TurnHistoryScreen" type="Control" parent="Margin"]
+layout_mode = 2
+
+[node name="OtherActionsScreen" type="Control" parent="Margin"]
+layout_mode = 2
+
+[node name="ExitButton" type="Button" parent="."]
+layout_mode = 1
+offset_right = 18.0
+offset_bottom = 31.0
+text = "X"
+
+[connection signal="pressed" from="ExitButton" to="." method="OnExitPressed"]

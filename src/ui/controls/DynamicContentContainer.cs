@@ -2,12 +2,12 @@
 
 namespace Njord
 {
-    public partial class CachedDynamicContentContainer : Control
+    public partial class DynamicContentContainer<TKey> : Control
     {
         public struct UpdateState : IDisposable
         {
-            private CachedDynamicContentContainer _owner;
-            public UpdateState(CachedDynamicContentContainer owner)
+            private DynamicContentContainer<TKey> _owner;
+            public UpdateState(DynamicContentContainer<TKey> owner)
             {
                 _owner = owner;
             }
@@ -18,12 +18,29 @@ namespace Njord
             }
         }
 
+        public struct AddFunc
+        {
+            private TKey _key;
+            private Action<TKey, Element> _add;
 
-        private Dictionary<string, Control> _content;
-        private HashSet<string> _unused;
+            public AddFunc(TKey key, Action<TKey, Element> add)
+            {
+                _key = key;
+                _add = add;
+            }
+
+            public void Add(Element element)
+            {
+                _add(_key, element);
+            }
+        }
+
+
+        private Dictionary<TKey, Element> _content;
+        private HashSet<TKey> _unused;
 
         private Control _contentContainer;
-        private Action<Control> _add;
+        private Action<TKey, Element> _add;
         private bool _isUpdating = false;
 
         public override void _Ready()
@@ -32,15 +49,15 @@ namespace Njord
             if (_contentContainer == null)
                 GD.PrintErr("Cannot find content control for container " + Name);
 
-            _content = new Dictionary<string, Control>();
-            _unused = new HashSet<string>();
+            _content = new Dictionary<TKey, Element>();
+            _unused = new HashSet<TKey>();
             _add = Add;
         }
 
-        private void Add(Control content)
+        private void Add(TKey key, Element content)
         {
-            _content.Add(content.Name, content);
-            _contentContainer.AddChild(content);
+            _content.Add(key, content);
+            _contentContainer.AddChild(content.Control);
         }
 
         public UpdateState BeginUpdate()
@@ -60,28 +77,28 @@ namespace Njord
         {
             foreach (var x in _unused)
             {
-                _content[x].Visible = false;
+                _content[x].Control.Visible = false;
             }
 
             _isUpdating = false;
             _unused.Clear();
         }
 
-        public bool ShouldCreate(string key, out Action<Control> add)
+        public bool Key(TKey key, out Element element, out AddFunc add)
         {
             Debug.Assert(_isUpdating, "ShouldCreate called during not in update!");
 
             if (_unused.Contains(key))
                 _unused.Remove(key);
 
-            if (_content.TryGetValue(key, out Control control))
+            if (_content.TryGetValue(key, out element))
             {
-                control.Visible = true;
-                add = null;
+                element.Control.Visible = true;
+                add = default;
                 return false;
             }
 
-            add = _add;
+            add = new AddFunc(key, _add);
             return true;
         }
     }

@@ -13,7 +13,7 @@ namespace Njord
             foreach (var name in Enum.GetNames<T>())
             {
                 T enumVal = Enum.Parse<T>(name);
-                Control panel = GetNode<Control>(name);
+                Control panel = (Control)FindChild(name);
                 panel.Visible = false;
                 _panels.Add(enumVal, panel);
             }

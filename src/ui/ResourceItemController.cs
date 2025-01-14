@@ -7,15 +7,28 @@ namespace Njord
     {
         public AssetID Resource;
 
-        private Label _resourceName;
-        private Label _resourcePrice;
-        private Label _resourceStash;
+        private Element _name;
+        private Element _price;
+        private Element _stash;
 
         public override void _Ready()
         {
-            _resourceName = (Label)FindChild("ResourceName");
-            _resourcePrice = (Label)FindChild("ResourcePrice");
-            _resourceStash = (Label)FindChild("ResourceStash");
+            var resourceName = (Label)FindChild("ResourceName");
+            var resourcePrice = (Label)FindChild("ResourcePrice");
+            var resourceStash = (Label)FindChild("ResourceStash");
+
+            _stash = Element.Create<Fix64>(resourceStash, (stash) =>
+            {
+                resourceStash.Text = stash.ToOneDecimalPlaceString();
+            });
+            _price = Element.Create<Fix64>(resourcePrice, (price) =>
+            {
+                resourcePrice.Text = price.ToCurrencyString();
+            });
+            _name = Element.Create<string>(resourceName, (name) =>
+            {
+                resourceName.Text = name;
+            });
 
             OnGameDirty(NjordGame.Pres);
             NjordGame.Pres.Dirty += OnGameDirty;
@@ -25,7 +38,8 @@ namespace Njord
         {
             if (!Visible) return;
 
-            _resourceName.Text = game.Assets.GetAsset<NjordResource>(Resource).DisplayName;
+            _name.Update(game.Assets.GetAsset<NjordResource>(Resource).DisplayName);
+
             EntityId localPlayer = PlayerSystem.GetLocalPlayerEntity(game);
 
             var stashView = game.Registry.View<ResourceStoreChildComponent>();
@@ -33,7 +47,7 @@ namespace Njord
             {
                 if (component.Owner == localPlayer && component.Resource == Resource)
                 {
-                    _resourceStash.Text = component.Amount.ToOneDecimalPlaceString();
+                    _stash.Update(component.Amount);
                 }
             }
 
@@ -42,14 +56,14 @@ namespace Njord
             {
                 if (component.Resource == Resource)
                 {
-                    _resourcePrice.Text = component.Price.ToCurrencyString();
+                    _price.Update(component.Price);
                 }
             }
         }
 
         public void OnBuy5()
         {
-            NjordGame.Pres.RunCommand(new BuyResourcesCommand
+            ClientGameRunner.Instance.RunCommand(new BuyResourcesCommand
             {
                 Amount = 5,
                 Resource = Resource
@@ -58,7 +72,7 @@ namespace Njord
 
         public void OnBuy1()
         {
-            NjordGame.Pres.RunCommand(new BuyResourcesCommand
+            ClientGameRunner.Instance.RunCommand(new BuyResourcesCommand
             {
                 Amount = 1,
                 Resource = Resource
@@ -67,7 +81,7 @@ namespace Njord
 
         public void OnSell1()
         {
-            NjordGame.Pres.RunCommand(new SellResourcesCommand
+            ClientGameRunner.Instance.RunCommand(new SellResourcesCommand
             {
                 Amount = 1,
                 Resource = Resource
@@ -76,7 +90,7 @@ namespace Njord
 
         public void OnSell5()
         {
-            NjordGame.Pres.RunCommand(new SellResourcesCommand
+            ClientGameRunner.Instance.RunCommand(new SellResourcesCommand
             {
                 Amount = 5,
                 Resource = Resource

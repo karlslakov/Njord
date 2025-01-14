@@ -7,7 +7,7 @@
 		"income": {
 			"resource_buys": 30,
 			"resource_sells": 30,
-			"resource_iron": 50
+			"resource_iron": 1
 		}
 	}
 }

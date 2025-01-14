@@ -7,15 +7,15 @@ namespace Njord
         public void OnPlayAlonePressed()
         {
             GameStartSettings.IsSinglePlayer = true;
-            GameStartSettings.PlayerName = ((TextEdit)FindChild("PlayerName")).Text;
+            GameStartSettings.PlayerName = ((LineEdit)FindChild("PlayerName")).Text;
             GetTree().ChangeSceneToFile("res://main.tscn");
         }
 
         public void OnConnectToServerPressed()
         {
             GameStartSettings.IsSinglePlayer = false;
-            GameStartSettings.ServerIP = ((TextEdit)FindChild("IPAddress")).Text;
-            GameStartSettings.PlayerName = ((TextEdit)FindChild("PlayerName")).Text;
+            GameStartSettings.ServerIP = ((LineEdit)FindChild("IPAddress")).Text;
+            GameStartSettings.PlayerName = ((LineEdit)FindChild("PlayerName")).Text;
             GetTree().ChangeSceneToFile("res://main.tscn");
         }
 

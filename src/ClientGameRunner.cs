@@ -11,7 +11,8 @@ namespace Njord
         static readonly Fix64 WaitTimeMulti = (Fix64)0.1;
         private static bool _staticInitializersCalled = false;
 
-        
+        public List<ICommand> RoundsCommands { get; } = new List<ICommand>();
+
 
         private static readonly NjordSettings _settings = new NjordSettings
         {
@@ -99,7 +100,13 @@ namespace Njord
             pres.SetupGame();
             pres.Start();
         }
-        
+
+        public void RunCommand<T>(T command) where T : ICommand
+        {
+            NjordGame.Pres.RunCommand(command, NjordGame.Pres.LocalPlayer);
+            RoundsCommands.Add(command);
+        }
+
 
         private void RegisterDependencies(NjordGame game)
         {

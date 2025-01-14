@@ -193,18 +193,21 @@ namespace Njord
             _netWriter.Reset();
             _serializer.Write(_netWriter, ref wrapper);
 
-            _net.GetPeerById(peer).Send(_netWriter, DeliveryMethod.Unreliable);
+            _net.GetPeerById(peer).Send(_netWriter, DeliveryMethod.ReliableOrdered);
 
         }
 
         public override void _Process(double delta)
         {
+            if (_net == null)
+                return;
             _net.PollEvents();
         }
 
         protected override void Dispose(bool disposing)
         {
-            _net.Stop();
+            if (_net != null)
+                _net.Stop();
             base.Dispose(disposing);
         }
     }

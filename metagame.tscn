@@ -66,11 +66,10 @@ layout_mode = 2
 layout_mode = 2
 text = "IP Address"
 
-[node name="IPAddress" type="TextEdit" parent="Main/ClientMargin/Panel/VBoxContainer/IPBox"]
+[node name="IPAddress" type="LineEdit" parent="Main/ClientMargin/Panel/VBoxContainer/IPBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "127.0.0.1"
-scroll_fit_content_height = true
 
 [node name="PlayerNameBox" type="HBoxContainer" parent="Main/ClientMargin/Panel/VBoxContainer"]
 layout_mode = 2
@@ -79,11 +78,10 @@ layout_mode = 2
 layout_mode = 2
 text = "Player Name"
 
-[node name="PlayerName" type="TextEdit" parent="Main/ClientMargin/Panel/VBoxContainer/PlayerNameBox"]
+[node name="PlayerName" type="LineEdit" parent="Main/ClientMargin/Panel/VBoxContainer/PlayerNameBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Fred"
-scroll_fit_content_height = true
 
 [node name="ConnectToServerButton" type="Button" parent="Main/ClientMargin/Panel/VBoxContainer"]
 layout_mode = 2

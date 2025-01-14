@@ -69,7 +69,7 @@ namespace Njord
 		{
 			SetActive(PanelState.BuildingsPanel);
 
-			var buildingsContainer = GetPanel<CachedDynamicContentContainer>(PanelState.BuildingsPanel);
+			var buildingsContainer = GetPanel<DynamicContentContainerString>(PanelState.BuildingsPanel);
 
 			var game = NjordGame.Pres;
 
@@ -79,14 +79,14 @@ namespace Njord
 				while (view.NextC(out var actionEntity, out var _, out var buildActionComponent))
 				{
 					string name = game.Assets.GetAssetName(buildActionComponent.Building);
-					if (buildingsContainer.ShouldCreate(name, out var add))
+					if (buildingsContainer.Key(name, out var element, out var addFunc))
 					{
                         Button button = new Button();
                         button.Name = name;
 						button.SizeFlagsHorizontal = SizeFlags.Fill;
                         button.Text = name;
 						button.Pressed += () => OnBuildClicked(actionEntity, buildActionComponent.Building);
-						add(button);
+						addFunc.Add(Element.Create(button));
                     }
 				}
 			}

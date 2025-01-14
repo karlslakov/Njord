@@ -41,7 +41,7 @@ namespace Njord
 
         public void OnEndTurnPressed()
         {
-            NjordGame.Pres.RunCommand(new EndTurnCommand());
+            ClientGameRunner.Instance.RunCommand(new EndTurnCommand());
         }
     }
 }

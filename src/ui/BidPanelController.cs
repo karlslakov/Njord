@@ -58,7 +58,7 @@ namespace Njord
 
 		private void _onBidButtonPressed()
 		{
-			NjordGame.Pres.RunCommand(new PlaceBidCommand(), NjordGame.Pres.LocalPlayer);
+			ClientGameRunner.Instance.RunCommand(new PlaceBidCommand());
 		}
 	}
 }

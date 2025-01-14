@@ -26,8 +26,6 @@ script = ExtResource("5_5teog")
 
 [node name="HUD" parent="." instance=ExtResource("5_hrjxr")]
 
-[node name="Node" type="Node" parent="."]
-
 [node name="Camera2D" type="Camera2D" parent="."]
 
 [node name="NjordClient" type="Node" parent="."]
