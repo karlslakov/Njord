@@ -1,8 +1,6 @@
-﻿using Unicorn;
-
-namespace Njord
+﻿namespace Njord
 {
-    public struct EndTurnCommand : ICommand
+    public class EndTurnCommand : ICommand
     {
         public unsafe void Execute(NjordGame game, PlayerID asPlayer)
         {
@@ -10,6 +8,17 @@ namespace Njord
             game.RoundStart();
 
             game.SetDirty();
+        }
+
+        public void Free()
+        {
+            
+        }
+
+        public bool Validate(NjordGame game, PlayerID asPlayer)
+        {
+            GameState gameState = GameStateSystem.GetGameState(game);
+            return gameState == GameState.ActiveRound;
         }
     }
 }

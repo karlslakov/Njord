@@ -52,6 +52,7 @@ grow_vertical = 2
 
 [node name="Content" type="VBoxContainer" parent="Margin/TurnSummaryScreen/HBoxContainer/CommandsBox/ScrollContainer"]
 layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="VBoxContainer2" type="Panel" parent="Margin/TurnSummaryScreen/HBoxContainer"]
 layout_mode = 2

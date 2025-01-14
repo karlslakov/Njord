@@ -11,7 +11,7 @@ namespace Njord
         static readonly Fix64 WaitTimeMulti = (Fix64)0.1;
         private static bool _staticInitializersCalled = false;
 
-        public List<ICommand> RoundsCommands { get; } = new List<ICommand>();
+        public List<ICommand> RoundCommands { get; } = new List<ICommand>();
 
 
         private static readonly NjordSettings _settings = new NjordSettings
@@ -103,8 +103,24 @@ namespace Njord
 
         public void RunCommand<T>(T command) where T : ICommand
         {
-            NjordGame.Pres.RunCommand(command, NjordGame.Pres.LocalPlayer);
-            RoundsCommands.Add(command);
+            if (command.Validate(NjordGame.Pres, NjordGame.Pres.LocalPlayer))
+            {
+                if (GameStateSystem.GetGameState(NjordGame.Pres) == GameState.ActiveRound)
+                {
+                    RoundCommands.Add(command);
+                }
+                NjordGame.Pres.RunCommand(command, NjordGame.Pres.LocalPlayer);
+            }
+        }
+
+        public void Undo(int index)
+        {
+            ResetPres();
+            for (int i = 0; i < index; i++)
+            {
+                NjordGame.Pres.RunCommand(RoundCommands[i], NjordGame.Pres.LocalPlayer);
+            }
+            RoundCommands.RemoveRange(index, RoundCommands.Count - index);
         }
 
 

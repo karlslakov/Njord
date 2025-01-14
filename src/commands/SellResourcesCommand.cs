@@ -2,28 +2,15 @@
 
 namespace Njord
 {
-    public struct SellResourcesCommand : ICommand
+    public class SellResourcesCommand : ICommand
     {
         public AssetID Resource;
         public int Amount;
 
-        public SellResourcesCommand(AssetID resource, int amount)
-        {
-            Resource = resource;
-            Amount = amount;
-        }
-
         public unsafe void Execute(NjordGame game, PlayerID asPlayer)
         {
             EntityId playerEntity = PlayerSystem.GetPlayerEntity(game, asPlayer);
-            PlayerComponent playerComponent = game.Registry.GetComponent<PlayerComponent>(playerEntity);
-
-            if (!ResourceUtils.HasResource(game, playerComponent.ResourceEntity, ResourceConstants.Sells, (Fix64)Amount))
-                return;
-
-            if (!ResourceUtils.HasResource(game, playerComponent.ResourceEntity, Resource, (Fix64)Amount))
-                return;
-            
+            PlayerComponent playerComponent = game.Registry.GetComponent<PlayerComponent>(playerEntity);            
             Fix64 earned = MarketSystem.Sell(game, Resource, Amount);
 
             ResourceUtils.AddResource(game, playerComponent.ResourceEntity, ResourceConstants.Money, earned);
@@ -31,6 +18,25 @@ namespace Njord
             ResourceUtils.RemoveResource(game, playerComponent.ResourceEntity, Resource, (Fix64)Amount);
 
             game.SetDirty();
+        }
+
+        public void Free()
+        {
+            
+        }
+
+        public bool Validate(NjordGame game, PlayerID asPlayer)
+        {
+            EntityId playerEntity = PlayerSystem.GetPlayerEntity(game, asPlayer);
+            PlayerComponent playerComponent = game.Registry.GetComponent<PlayerComponent>(playerEntity);
+
+            if (!ResourceUtils.HasResource(game, playerComponent.ResourceEntity, ResourceConstants.Sells, (Fix64)Amount))
+                return false;
+
+            if (!ResourceUtils.HasResource(game, playerComponent.ResourceEntity, Resource, (Fix64)Amount))
+                return false;
+
+            return true;
         }
     }
 }

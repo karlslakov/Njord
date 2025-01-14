@@ -2,29 +2,17 @@
 
 namespace Njord
 {
-    public struct BuyResourcesCommand : ICommand
+    public class BuyResourcesCommand : ICommand
     {
         public AssetID Resource;
         public int Amount;
 
-        public BuyResourcesCommand(AssetID resource, int amount)
-        {
-            Resource = resource;
-            Amount = amount;
-        }
-
-        public unsafe void Execute(NjordGame game, PlayerID asPlayer)
+        public void Execute(NjordGame game, PlayerID asPlayer)
         {
             EntityId playerEntity = PlayerSystem.GetPlayerEntity(game, asPlayer);
             PlayerComponent playerComponent = game.Registry.GetComponent<PlayerComponent>(playerEntity);
 
-            if (!ResourceUtils.HasResource(game, playerComponent.ResourceEntity, ResourceConstants.Buys, (Fix64)Amount))
-                return;
-
             Fix64 price = MarketSystem.GetPrice(game, Resource, Amount);
-
-            if (!ResourceUtils.HasResource(game, playerComponent.ResourceEntity, ResourceConstants.Money, price))
-                return;
 
             MarketSystem.Buy(game, Resource, Amount);
 
@@ -34,5 +22,26 @@ namespace Njord
 
             game.SetDirty();
         }
+
+        public bool Validate(NjordGame game, PlayerID asPlayer)
+        {
+            EntityId playerEntity = PlayerSystem.GetPlayerEntity(game, asPlayer);
+            PlayerComponent playerComponent = game.Registry.GetComponent<PlayerComponent>(playerEntity);
+
+            if (!ResourceUtils.HasResource(game, playerComponent.ResourceEntity, ResourceConstants.Buys, (Fix64)Amount))
+                return false;
+
+            Fix64 price = MarketSystem.GetPrice(game, Resource, Amount);
+
+            if (!ResourceUtils.HasResource(game, playerComponent.ResourceEntity, ResourceConstants.Money, price))
+                return false;
+
+            return true;
+        }
+
+        public void Free()
+        {
+            
+        }        
     }
 }

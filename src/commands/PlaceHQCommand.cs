@@ -2,39 +2,17 @@
 
 namespace Njord
 {
-    public struct PlaceHQCommand : ICommand
+    public class PlaceHQCommand : ICommand
     {
         public AssetID Faction;
         public MapPosition Position;
 
-        public PlaceHQCommand(AssetID faction, MapPosition position)
-        {
-            Faction = faction;
-            Position = position;
-        }
-
         public unsafe void Execute(NjordGame game, PlayerID asPlayer)
         {
-            var view = game.Registry.View<PlayerComponent>();
-
-            PlayerComponent* player = null;
-            while (view.Next(out _, out player))
-            {
-                if (player->ID != asPlayer)
-                    continue;
-
-                break;
-            }
+            EntityId playerEntity = PlayerSystem.GetPlayerEntity(game, asPlayer);
+            PlayerComponent* player = game.Registry.GetComponentPtr<PlayerComponent>(playerEntity);
 
             Faction faction = game.Assets.GetAsset<Faction>(Faction);
-            Predicate predicate = game.Assets.GetAsset<Predicate>(faction.StartLocationPredicate);
-
-            if (!predicate.Passes(game, asPlayer, (ActionTarget)Position))
-            {
-                Godot.GD.Print("FAILED PRED");
-                return;
-            }
-
 
             player->HQPosition = Position;
             player->Faction = Faction;
@@ -66,7 +44,7 @@ namespace Njord
             ResourceUtils.AddResource(game, player->ResourceEntity, ResourceConstants.Debt, bidStateComponent->CurrentBid);
 
             int numHQs = 0;
-            view = game.Registry.View<PlayerComponent>();
+            var view = game.Registry.View<PlayerComponent>();
             PlayerID unchosenPlayer = PlayerID.None;
             while (view.Next(out _, out player))
             {
@@ -103,6 +81,24 @@ namespace Njord
             }
 
             game.SetDirty();
+        }
+
+        public void Free()
+        {
+            
+        }
+
+        public bool Validate(NjordGame game, PlayerID asPlayer)
+        {
+            Faction faction = game.Assets.GetAsset<Faction>(Faction);
+            Predicate predicate = game.Assets.GetAsset<Predicate>(faction.StartLocationPredicate);
+
+            if (!predicate.Passes(game, asPlayer, (ActionTarget)Position))
+            {
+                return false;
+            }
+
+            return true;
         }
     }
 }

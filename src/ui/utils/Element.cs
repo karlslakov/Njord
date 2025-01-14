@@ -4,14 +4,8 @@ namespace Njord
 {
     public class Element
     {
-        private interface IGenericAction { }
-        private class GenericAction<T1> : IGenericAction
-        {
-            public Action<T1> Action { get; set; }
-        }
-
         private Guid _guid;
-        private IGenericAction _onUpdate;
+        private object _onUpdate;
         public Control Control;
 
         private Element()
@@ -24,7 +18,11 @@ namespace Njord
         }
         public static Element Create<T1>(Control control, Action<T1> update)
         {
-            return new Element { Control = control, _onUpdate = new GenericAction<T1> { Action = update } };
+            return new Element { Control = control, _onUpdate = update };
+        }
+        public static Element Create<T1, T2> (Control control, Action<T1, T2> update)
+        {
+            return new Element { Control = control, _onUpdate = update };
         }
 
         private DBKey GetKey(int index)
@@ -32,13 +30,23 @@ namespace Njord
             return new DBKey(_guid, index);
         }
 
-        public void Update<T1>(T1 value) where T1 : IEquatable<T1>
+        public void Update<T1>(T1 value)
         {
             var res = UICacheDB.Update(GetKey(0), value);
-            if (res == UICacheDB.UpdateResult.Updated || res == UICacheDB.UpdateResult.Created)
+            if (res != UICacheDB.UpdateResult.Ignored)
             {
-                if (_onUpdate is GenericAction<T1> update)
-                    update.Action(value);
+                if (_onUpdate is Action<T1> update)
+                    update(value);
+            }
+        }
+        public void Update<T1, T2>(T1 value1, T2 value2)
+        {
+            var res1 = UICacheDB.Update(GetKey(0), value1);
+            var res2 = UICacheDB.Update(GetKey(1), value2);
+            if (res1 != UICacheDB.UpdateResult.Ignored || res2 != UICacheDB.UpdateResult.Ignored)
+            {
+                if (_onUpdate is Action<T1, T2> update)
+                    update(value1, value2);
             }
         }
     }

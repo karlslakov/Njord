@@ -66,7 +66,7 @@ namespace Njord
             return db as DB<TData>;
         }
 
-        public static UpdateResult Update<TData>(DBKey key, TData curr) where TData : IEquatable<TData>
+        public static UpdateResult Update<TData>(DBKey key, TData curr)
         {
             var db = GetDB<TData>();
             
@@ -76,8 +76,16 @@ namespace Njord
                 return UpdateResult.Created;
             }
 
-            if (old.Equals(curr))
+            if (old is IEquatable<TData> equatable)
+            {
+                if (equatable.Equals(curr))
+                    return UpdateResult.Ignored;
+            }
+            else if (old.Equals(curr))
+            {
                 return UpdateResult.Ignored;
+            }
+
             db[key] = curr;
             return UpdateResult.Updated;
         }

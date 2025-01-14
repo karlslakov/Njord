@@ -54,7 +54,7 @@ namespace Njord
 			while (view.NextC(out _, out var bidStateComponent))
 				auctionWinner = bidStateComponent.CurrentLeader;
 
-            ClientGameRunner.Instance.RunCommand(new PlaceHQCommand(faction, SelectedTilePanelController.SelectedTile));
+            ClientGameRunner.Instance.RunCommand(new PlaceHQCommand { Faction = faction, Position = SelectedTilePanelController.SelectedTile });
 			_selectedTilePanelController.Close();
         }
 	}

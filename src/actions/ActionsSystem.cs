@@ -28,10 +28,9 @@ namespace Njord
             }
         }
 
-        public static unsafe void ValidateAction(NjordGame game, EntityId actionEntity, PlayerID asPlayer, in ActionTargets targets)
+        public static unsafe bool ValidateAction(NjordGame game, EntityId actionEntity, PlayerID asPlayer, in ActionTargets targets)
         {
-
-
+            return true;
         }
         public static unsafe void ExecuteAction(NjordGame game, EntityId actionEntity, PlayerID asPlayer, in ActionTargets targets)
         {

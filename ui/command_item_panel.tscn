@@ -1,0 +1,31 @@
+[gd_scene load_steps=2 format=3 uid="uid://drxtktaracsmp"]
+
+[ext_resource type="Script" path="res://src/ui/CommandItemController.cs" id="1_ru31a"]
+
+[node name="CommandItemPanel" type="Panel"]
+custom_minimum_size = Vector2(100, 50)
+offset_right = 100.0
+offset_bottom = 50.0
+script = ExtResource("1_ru31a")
+
+[node name="UndoButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -50.0
+grow_horizontal = 0
+grow_vertical = 2
+text = "Undo"
+
+[node name="DescriptionLabel" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 118.0
+grow_vertical = 2
+text = "Command Text"
+vertical_alignment = 1
+
+[connection signal="pressed" from="UndoButton" to="." method="OnUndoPressed"]
