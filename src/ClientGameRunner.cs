@@ -68,21 +68,28 @@ namespace Njord
             ResourceConstants.Init(loadDeps);
 
             // 4. Map gen
-            Random random = new Random();
-            MapGenSettings mapGenSettings = loadDeps.Assets.GetSingleton<MapGenSettings>();
-            GeneratingMap generatingMap = new GeneratingMap(mapGenSettings, random, loadDeps);
-
-            foreach (AssetID featureGeneratorID in mapGenSettings.OrderedFeatureGenerators)
+            WorldMap map = null;
+            if (GameStartSettings.MapData.Tiles == null)
             {
-                FeatureGenerator generator = loadDeps.Assets.GetAsset<FeatureGenerator>(featureGeneratorID);
-                generator.Apply(generatingMap);
+                Random random = new Random();
+                MapGenSettings mapGenSettings = loadDeps.Assets.GetSingleton<MapGenSettings>();
+                GeneratingMap generatingMap = new GeneratingMap(mapGenSettings, random, loadDeps);
+
+                foreach (AssetID featureGeneratorID in mapGenSettings.OrderedFeatureGenerators)
+                {
+                    FeatureGenerator generator = loadDeps.Assets.GetAsset<FeatureGenerator>(featureGeneratorID);
+                    generator.Apply(generatingMap);
+                }
+                map = generatingMap.Data;
+            }
+            else
+            {
+                map = new WorldMap(GameStartSettings.MapData.Tiles, GameStartSettings.MapData.Width, GameStartSettings.MapData.Height, GameStartSettings.MapData.Rivers, loadDeps);
             }
 
-            WorldMap worldMap = generatingMap.Data;
-
             // 5. Create verified and pres NjordGames
-            NjordGame verified = new NjordGame(_settings, loadDeps, worldMap);
-            NjordGame pres = new NjordGame(_settings, loadDeps, worldMap);
+            NjordGame verified = new NjordGame(_settings, loadDeps, map);
+            NjordGame pres = new NjordGame(_settings, loadDeps, map);
 
             RegisterDependencies(verified);
             RegisterSystems(verified);

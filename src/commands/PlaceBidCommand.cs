@@ -25,7 +25,10 @@ namespace Njord
 
         public void Free()
         {
-            throw new NotImplementedException();
+        }
+
+        public void Serialize(ISerializer serializer)
+        {
         }
 
         public bool Validate(NjordGame game, PlayerID asPlayer)

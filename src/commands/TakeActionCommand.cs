@@ -2,7 +2,7 @@
 
 namespace Njord
 {
-    public class TakeActionCommand : ICommand
+    public class TakeActionCommand : ICommand, IEasyInit<TakeActionCommand, (EntityId, ActionTargets)>
     {
         public EntityId Action;
         public ActionTargets Targets;
@@ -15,6 +15,18 @@ namespace Njord
         public void Free()
         {
             
+        }
+
+        public TakeActionCommand Init((EntityId, ActionTargets) val)
+        {
+            (Action, Targets) = val;
+            return this;
+        }
+
+        public void Serialize(ISerializer serializer)
+        {
+            Action.Serialize(serializer);
+            Targets.Serialize(serializer);
         }
 
         public bool Validate(NjordGame game, PlayerID asPlayer)

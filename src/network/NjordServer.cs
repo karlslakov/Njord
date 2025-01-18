@@ -1,21 +1,76 @@
 ﻿using Godot;
 using LiteNetLib;
+using System.Reflection;
+using System.Runtime;
+using Unicorn;
 
 namespace Njord
 {
     public partial class NjordServer : NetBase
     {
+        private static bool _staticInitializersCalled = false;
+
+        private class LoadtimeDependencies : ILoadtimeDependencyHolder
+        {
+            public TagRegistry TagRegistry { get; set; }
+
+            public AssetDatabase Assets { get; set; }
+        }
+
+        private WorldMap _map;
+
         public override void _Ready()
         {
             base._Ready();
             _net.Start(Port);
             _listener.ConnectionRequestEvent += ConnectionRequested;
             _listener.PeerConnectedEvent += PeerConnected;
+
+
+            // 1. Run unicorn intializers
+            if (!_staticInitializersCalled)
+            {
+                Type[] initializers = AppDomain.CurrentDomain.GetAssemblies()
+                .SelectMany(x => x.GetTypes())
+                .Where(x => x.Name == "UnicornInitializer").ToArray();
+
+                foreach (Type type in initializers)
+                {
+                    MethodInfo? init = type.GetMethod("Init", BindingFlags.Static | BindingFlags.Public);
+                    init?.Invoke(null, null);
+                }
+                _staticInitializersCalled = true;
+            }
+            // ---------------------------
+
+            // 2. Load data
+            LoadtimeDependencies loadDeps = new LoadtimeDependencies();
+            loadDeps.Assets = new AssetDatabase();
+            loadDeps.TagRegistry = new TagRegistry();
+
+            DataParser.LoadAll("data/", loadDeps);
+
+            // 3. Map tag constants and resource constants init
+            MapTagConstants.Init(loadDeps);
+            ResourceConstants.Init(loadDeps);
+
+            // 4. Map gen
+            Random random = new Random();
+            MapGenSettings mapGenSettings = loadDeps.Assets.GetSingleton<MapGenSettings>();
+            GeneratingMap generatingMap = new GeneratingMap(mapGenSettings, random, loadDeps);
+
+            foreach (AssetID featureGeneratorID in mapGenSettings.OrderedFeatureGenerators)
+            {
+                FeatureGenerator generator = loadDeps.Assets.GetAsset<FeatureGenerator>(featureGeneratorID);
+                generator.Apply(generatingMap);
+            }
+
+            _map = generatingMap.Data;
         }
 
         private void PeerConnected(NetPeer peer)
         {
-            SendMessage(new TestMessage { Text = "Hi" }, peer.Id);
+            SendMessage(new WorldMapStateMessage { Data = _map.GetData()}, peer.Id);
         }
 
         private void ConnectionRequested(ConnectionRequest request)

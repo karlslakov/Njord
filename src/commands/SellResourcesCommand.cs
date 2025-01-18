@@ -2,7 +2,7 @@
 
 namespace Njord
 {
-    public class SellResourcesCommand : ICommand
+    public class SellResourcesCommand : ICommand, IEasyInit<SellResourcesCommand, (AssetID, int)>
     {
         public AssetID Resource;
         public int Amount;
@@ -23,6 +23,18 @@ namespace Njord
         public void Free()
         {
             
+        }
+
+        public SellResourcesCommand Init((AssetID, int) val)
+        {
+            (Resource, Amount) = val;
+            return this;
+        }
+
+        public void Serialize(ISerializer serializer)
+        {
+            Resource.Serialize(serializer);
+            serializer.Serialize(ref Amount);
         }
 
         public bool Validate(NjordGame game, PlayerID asPlayer)

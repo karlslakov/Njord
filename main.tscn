@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://dybi0n73mfh3d"]
+[gd_scene load_steps=7 format=3 uid="uid://dybi0n73mfh3d"]
 
 [ext_resource type="Script" path="res://src/ClientGameRunner.cs" id="1_perk2"]
 [ext_resource type="TileSet" uid="uid://cd6sdjksf4ht3" path="res://art/tiles/tileset.tres" id="2_nmojw"]
@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://src/pres/BuildingPresentation.cs" id="4_wtwjq"]
 [ext_resource type="Script" path="res://src/pres/PropertyPresentation.cs" id="5_5teog"]
 [ext_resource type="PackedScene" uid="uid://ch2uplos5ssi6" path="res://ui/hud.tscn" id="5_hrjxr"]
-[ext_resource type="Script" path="res://src/network/NjordClient.cs" id="7_4sbwe"]
 
 [node name="Main" type="Node"]
 
@@ -27,6 +26,3 @@ script = ExtResource("5_5teog")
 [node name="HUD" parent="." instance=ExtResource("5_hrjxr")]
 
 [node name="Camera2D" type="Camera2D" parent="."]
-
-[node name="NjordClient" type="Node" parent="."]
-script = ExtResource("7_4sbwe")

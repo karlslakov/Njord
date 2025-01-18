@@ -150,7 +150,7 @@ namespace Njord
             }
 
             _messageListeners = new Dictionary<Type, List<IMessageListener>>();
-            _serializer = new SerializeHelper(1024);
+            _serializer = new SerializeHelper(1024 * 32);
 
             _listener = new EventBasedNetListener();
             _net = new NetManager(_listener);

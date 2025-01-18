@@ -2,7 +2,7 @@
 
 namespace Njord
 {
-    public class PlaceHQCommand : ICommand
+    public class PlaceHQCommand : ICommand, IEasyInit<PlaceHQCommand, (AssetID, MapPosition)>
     {
         public AssetID Faction;
         public MapPosition Position;
@@ -86,6 +86,18 @@ namespace Njord
         public void Free()
         {
             
+        }
+
+        public PlaceHQCommand Init((AssetID, MapPosition) val)
+        {
+            (Faction, Position) = val;
+            return this;
+        }
+
+        public void Serialize(ISerializer serializer)
+        {
+            Faction.Serialize(serializer);
+            Position.Serialize(serializer);
         }
 
         public bool Validate(NjordGame game, PlayerID asPlayer)

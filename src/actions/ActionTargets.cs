@@ -4,7 +4,7 @@ using Unicorn;
 
 namespace Njord
 {
-    public struct ActionTargets
+    public struct ActionTargets : ISerializable
     {
         private int _count;
         private ActionTarget _0;
@@ -62,10 +62,21 @@ namespace Njord
             _2 = target3;
             _count = 3;
         }
+
+        public void Serialize(ISerializer serializer)
+        {
+            serializer.Serialize(ref _count);
+            if (_count > 0)
+                _0.Serialize(serializer);
+            if (_count > 1)
+                _1.Serialize(serializer);
+            if (_count > 2)
+                _2.Serialize(serializer);
+        }
     }
 
     [StructLayout(LayoutKind.Explicit)]
-    public struct ActionTarget
+    public struct ActionTarget : ISerializable
     {
         [FieldOffset(0)]
         private TargetType _type;
@@ -81,6 +92,30 @@ namespace Njord
             get { return _type; }
         }
 
+        public void Serialize(ISerializer serializer)
+        {
+            if (serializer.SerializationMode == SerializationMode.Write)
+            {
+                int asInt = (int)_type;
+                serializer.Serialize(ref asInt);
+            }
+            else
+            {
+                int asInt = 0;
+                serializer.Serialize(ref asInt);
+                _type = (TargetType)asInt;
+            }
+
+            switch (_type)
+            {
+                case TargetType.Asset:
+                    _assetTarget.Serialize(serializer); break;
+                case TargetType.Player:
+                    _playerTarget.Serialize(serializer); break;
+                case TargetType.Position:
+                    _positionTarget.Serialize(serializer); break;
+            }
+        }
 
         public static implicit operator MapPosition(ActionTarget target)
         {

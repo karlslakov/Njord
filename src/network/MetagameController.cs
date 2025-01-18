@@ -16,7 +16,8 @@ namespace Njord
             GameStartSettings.IsSinglePlayer = false;
             GameStartSettings.ServerIP = ((LineEdit)FindChild("IPAddress")).Text;
             GameStartSettings.PlayerName = ((LineEdit)FindChild("PlayerName")).Text;
-            GetTree().ChangeSceneToFile("res://main.tscn");
+            GetTree().Root.AddChild(new NjordClient());
+            QueueFree();
         }
 
         public void OnStartServerPressed()

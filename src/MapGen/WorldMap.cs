@@ -1,4 +1,5 @@
-﻿using Unicorn;
+﻿using Godot;
+using Unicorn;
 
 namespace Njord
 {
@@ -45,6 +46,100 @@ namespace Njord
         public bool HasTag(int x, int y, TagID tag)
         {
             return _tagRegistry.Contains(GetTile(x, y).Tags, tag);
+        }
+
+        public MapDataSerializable GetData()
+        {
+            return new MapDataSerializable { Height = Height, Width = Width, Rivers = Rivers, Tiles = Tiles };
+        }
+
+        public struct MapDataSerializable : ISerializable
+        {
+            public int Width;
+            public int Height;
+            public Tile[,] Tiles;
+            public List<River> Rivers;
+
+            public void Serialize(ISerializer serializer)
+            {
+                if (serializer.SerializationMode == SerializationMode.Read)
+                {
+                    this = CreateFromSerializer(serializer);
+                }
+                else
+                {
+                    Serialize(serializer, ref this);
+                }
+            }
+
+            private static MapDataSerializable CreateFromSerializer(ISerializer serializer)
+            {
+                int width = 0;
+                serializer.Serialize(ref width);
+                int height = 0;
+                serializer.Serialize(ref height);
+
+                Tile[,] tiles = new Tile[width, height];
+
+                for (int i = 0; i < width; i++)
+                {
+                    for (int j = 0; j < height; j++)
+                    {
+                        tiles[i, j].Serialize(serializer);
+                    }
+                }
+
+                int riversCount = 0;
+                serializer.Serialize(ref riversCount);
+
+                List<River> rivers = new List<River>();
+                for (int i = 0; i < riversCount; i++)
+                {
+                    River river = new River();
+                    int riverLength = 0;
+                    serializer.Serialize(ref riverLength);
+                    for (int j = 0; j < riverLength; j++)
+                    {
+                        MapPosition pos = default;
+                        pos.Serialize(serializer);
+                        river.Add(pos);
+                    }
+                }
+
+                return new MapDataSerializable
+                {
+                    Tiles = tiles,
+                    Width = width,
+                    Height = height,
+                    Rivers = rivers
+                };
+            }
+            private static void Serialize(ISerializer serializer, ref MapDataSerializable data)
+            {
+                serializer.Serialize(ref data.Width);
+                serializer.Serialize(ref data.Height);
+
+                for (int i = 0; i < data.Width; i++)
+                {
+                    for (int j = 0; j < data.Height; j++)
+                    {
+                        data.Tiles[i, j].Serialize(serializer);
+                    }
+                }
+
+                int riversCount = data.Rivers.Count;
+                serializer.Serialize(ref riversCount);
+
+                for (int i = 0; i < riversCount; i++)
+                {
+                    int riverLength = data.Rivers[i].Count;
+                    serializer.Serialize(ref riverLength);
+                    for (int j = 0; j < riverLength; j++)
+                    {
+                        data.Rivers[i][j].Serialize(serializer);
+                    }
+                }
+            }
         }
     }
 }

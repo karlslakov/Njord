@@ -1,4 +1,6 @@
-﻿namespace Njord
+﻿using Unicorn;
+
+namespace Njord
 {
     public class EndTurnCommand : ICommand
     {
@@ -13,6 +15,10 @@
         public void Free()
         {
             
+        }
+
+        public void Serialize(ISerializer serializer)
+        {
         }
 
         public bool Validate(NjordGame game, PlayerID asPlayer)
