@@ -1,4 +1,5 @@
-﻿using Unicorn;
+﻿using Godot;
+using Unicorn;
 
 namespace Njord
 {
@@ -7,17 +8,90 @@ namespace Njord
 
     }
 
-    public class TestMessage : IMessage
+    public class Buffer : IFreeable
     {
-        public string Text;
+        public byte[] Data { get; }
+
+        public Buffer(int size)
+        {
+            Data = new byte[size];
+        }
+
         public void Free()
         {
-            Text = string.Empty;
+            
+        }
+    }
+
+    public static class BufferPool
+    {
+        private static SortedList<int, Buffer> _pool = new SortedList<int, Buffer>();
+        public struct PoolLifetime : IDisposable
+        {
+            Buffer _instance;
+            public PoolLifetime(Buffer instance)
+            {
+                _instance = instance;
+            }
+
+            public void Dispose()
+            {
+                Free(_instance);
+            }
+        }
+
+        public static Buffer Get(int size)
+        {
+            for (int i = 0; i < _pool.Count; i++)
+            {
+                if (_pool.Keys[i] > size)
+                {
+                    Buffer ret = new Buffer(size);
+                    _pool.RemoveAt(i);
+                    return ret;
+                }
+            }
+            return new Buffer(size);
+        }
+
+        public static void Free(Buffer buffer)
+        {
+            _pool.Add(buffer.Data.Length, buffer);
+        }
+
+        public static PoolLifetime Use(int size, out Buffer buffer)
+        {
+            buffer = Get(size);
+            return new PoolLifetime(buffer);
+        }
+    }
+
+    public abstract class RawMessage : IMessage
+    {
+        public Buffer Buffer;
+
+        public void Free()
+        {
+            // Don't free Buffer -- could be saved and used elsewhere
         }
 
         public void Serialize(ISerializer serializer)
         {
-            serializer.Serialize(ref Text);
+            if (serializer.SerializationMode == SerializationMode.Write)
+            {
+                int len = Buffer.Data.Length;
+                serializer.Serialize(ref len);
+                for (int i = 0; i < len; i++)
+                    serializer.Serialize(ref Buffer.Data[i]);
+            }
+            else
+            {
+                int len = 0;
+                serializer.Serialize(ref len);
+                Buffer = BufferPool.Get(len);
+                for (int i = 0; i < len; ++i)
+                    serializer.Serialize(ref Buffer.Data[i]);
+            }
         }
     }
 
@@ -74,18 +148,40 @@ namespace Njord
         }
     }
 
-    public class WorldMapStateMessage : IMessage
+    public class GameSetupMessage : RawMessage
     {
-        public WorldMap.MapDataSerializable Data;
-
-        public void Free()
+        // Can only be called when EntityRegistry is ready to be created
+        public static void Deserialize(ISerializer serializer, out NjordSettings settings, out WorldMap.MapDataSerializable mapData, out EntityRegistry registry)
         {
-            Data = default;
+            settings = default;
+            settings.Serialize(serializer);
+
+            mapData = default;
+            mapData.Serialize(serializer);
+
+            bool hasRegistry = false;
+            serializer.Serialize(ref hasRegistry);
+
+            if (hasRegistry)
+            {
+                registry = new EntityRegistry(settings.MaxEntities);
+                registry.Serialize(serializer);
+            }
+            else
+                registry = null;
         }
 
-        public void Serialize(ISerializer serializer)
+        public static void Serialize(ISerializer serializer, NjordSettings settings, WorldMap.MapDataSerializable mapData, EntityRegistry registry)
         {
-            Data.Serialize(serializer);
+            settings.Serialize(serializer);
+            mapData.Serialize(serializer);
+
+            bool hasRegistry = registry != null;
+            serializer.Serialize(ref hasRegistry);
+            if (hasRegistry)
+            {
+                registry.Serialize(serializer);
+            }
         }
     }
 }

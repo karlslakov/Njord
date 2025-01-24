@@ -15,57 +15,45 @@ namespace Njord
         public class SerializeHelper
         {
             private byte[] _buffer;
-            private MemoryStream _stream;
-            private BinaryReader _reader;
-            private BinaryWriter _writer;
             private WriteSerializer _writeSerializer;
             private ReadSerializer _readSerializer;
 
             public SerializeHelper(int capacity)
             {
-                Init(capacity);
+                _writeSerializer = new WriteSerializer();
+                _readSerializer = new ReadSerializer();
+                _writeSerializer.Initialize(capacity, true);
+                _buffer = new byte[capacity];
             }
 
-            private void Init(int capacity)
+            private void Resize(int size)
             {
-                _buffer = new byte[capacity];
-                _stream = new MemoryStream(_buffer);
-                _reader = new BinaryReader(_stream);
-                _writer = new BinaryWriter(_stream);
-                _writeSerializer = new WriteSerializer(_writer);
-                _readSerializer = new ReadSerializer(_reader);
+                if (size > _buffer.Length)
+                {
+                    Array.Resize(ref _buffer, size);
+                }
             }
 
             private void Destruct()
             {
                 _buffer = null;
-                _stream.Dispose();
-                _stream = null;
-                _reader.Dispose();
-                _reader = null;
-                _writer.Dispose();
-                _writer = null;
                 _readSerializer = null;
                 _writeSerializer = null;
             }
 
             public void Read<T>(NetPacketReader reader, ref T obj) where T : ISerializable
             {
-                if (reader.UserDataSize > _buffer.Length)
-                {
-                    Destruct();
-                    Init(_buffer.Length);
-                }
+                Resize(reader.UserDataSize);
 
                 reader.GetBytes(_buffer, reader.UserDataSize);
-                _stream.Position = 0;
+                _readSerializer.Read(_buffer);
                 obj.Serialize(_readSerializer);
             }
             public void Write<T>(NetDataWriter writer, ref T obj) where T : ISerializable
             {
-                _stream.Position = 0;
+                _writeSerializer.Reset();
                 obj.Serialize(_writeSerializer);
-                writer.Put(_buffer, 0, (ushort)_stream.Position);
+                writer.Put(_writeSerializer.GetData(), 0, (ushort)_writeSerializer.Position);
             }
         }
         private interface IMessageFactory
@@ -161,6 +149,7 @@ namespace Njord
         private void NetEventRecieved(NetPeer peer, NetPacketReader reader, byte channel, DeliveryMethod deliveryMethod)
         {
             MessageWrapper wrapper = new MessageWrapper(_messageFactories);
+            
             _serializer.Read(reader, ref wrapper);
 
             if (_messageListeners.TryGetValue(wrapper.Message.GetType(), out var listeners))
@@ -168,6 +157,7 @@ namespace Njord
                 foreach (var listener in listeners)
                     listener.OnMessage(wrapper.Message);
             }
+            
             reader.Recycle();
         }
 
@@ -194,7 +184,7 @@ namespace Njord
             _serializer.Write(_netWriter, ref wrapper);
 
             _net.GetPeerById(peer).Send(_netWriter, DeliveryMethod.ReliableOrdered);
-
+            message.Free();
         }
 
         public override void _Process(double delta)

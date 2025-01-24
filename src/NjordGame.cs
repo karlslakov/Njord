@@ -3,18 +3,6 @@ using Unicorn;
 
 namespace Njord
 {
-    public struct NjordSettings
-    {
-        public int MaxEntities;
-        public Fix64 DeltaTime;
-        public Fix64 PreGamePauseDuration;
-        public Fix64 BiddingTimeMax;
-        public Fix64 BiddingTimeMin;
-        public Fix64 BiddingTimeDeltaPerBid;
-        public Fix64 FactionSelectTime;
-        public Fix64 RoundTime;
-        public int NumPlayers;
-    }
     public class NjordGame : ISerializable, IRuntimeDependencyHolder
     {
         public static NjordGame Verified { get; set; }

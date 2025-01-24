@@ -70,7 +70,13 @@ namespace Njord
 
         private void PeerConnected(NetPeer peer)
         {
-            SendMessage(new WorldMapStateMessage { Data = _map.GetData()}, peer.Id);
+            WriteSerializer writer = new WriteSerializer();
+            writer.Initialize(1024 * 32, true);
+            GameSetupMessage.Serialize(writer, ClientGameRunner.DefaultSettings, _map.GetData(), null);
+            Buffer buffer = BufferPool.Get(writer.Position);
+            System.Buffer.BlockCopy(writer.GetData(), 0, buffer.Data, 0, writer.Position);
+            SendMessage(new GameSetupMessage { Buffer = buffer }, peer.Id);
+            BufferPool.Free(buffer);
         }
 
         private void ConnectionRequested(ConnectionRequest request)

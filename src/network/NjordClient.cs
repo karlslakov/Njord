@@ -10,15 +10,15 @@ namespace Njord
                 return;
             base._Ready();
 
-            AddListener<WorldMapStateMessage>(OnWorldMapMessage);
+            AddListener<GameSetupMessage>(OnGameSetupMessage);
 
             _net.Start();
             _net.Connect(GameStartSettings.ServerIP, Port, "test");
         }
 
-        private void OnWorldMapMessage(WorldMapStateMessage message)
+        private void OnGameSetupMessage(GameSetupMessage message)
         {
-            GameStartSettings.MapData = message.Data;
+            GameStartSettings.GameSetupData = message.Buffer;
             PackedScene scene = GD.Load<PackedScene>("res://main.tscn");
             GetTree().Root.AddChild(scene.Instantiate());
         }

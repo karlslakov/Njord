@@ -5,6 +5,6 @@
         public static bool IsSinglePlayer = true;
         public static string PlayerName;
         public static string ServerIP;
-        public static WorldMap.MapDataSerializable MapData;
+        public static Buffer GameSetupData;
     }
 }

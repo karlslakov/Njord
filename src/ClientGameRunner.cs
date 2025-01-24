@@ -14,11 +14,10 @@ namespace Njord
         public List<ICommand> RoundCommands { get; } = new List<ICommand>();
 
 
-        private static readonly NjordSettings _settings = new NjordSettings
+        public static readonly NjordSettings DefaultSettings = new NjordSettings
         {
             MaxEntities = 2000,
             DeltaTime = (Fix64)(1f / (float)Engine.PhysicsTicksPerSecond),
-
             PreGamePauseDuration = (Fix64)30 * WaitTimeMulti,
             BiddingTimeMax = (Fix64)10 * WaitTimeMulti,
             BiddingTimeMin = (Fix64)2,
@@ -69,7 +68,8 @@ namespace Njord
 
             // 4. Map gen
             WorldMap map = null;
-            if (GameStartSettings.MapData.Tiles == null)
+            NjordSettings settings = DefaultSettings;
+            if (GameStartSettings.GameSetupData == null)
             {
                 Random random = new Random();
                 MapGenSettings mapGenSettings = loadDeps.Assets.GetSingleton<MapGenSettings>();
@@ -84,12 +84,15 @@ namespace Njord
             }
             else
             {
-                map = new WorldMap(GameStartSettings.MapData.Tiles, GameStartSettings.MapData.Width, GameStartSettings.MapData.Height, GameStartSettings.MapData.Rivers, loadDeps);
+                ReadSerializer reader = new ReadSerializer();
+                reader.Read(GameStartSettings.GameSetupData.Data);
+                GameSetupMessage.Deserialize(reader, out settings, out var mapData, out var registry); // TODO: use registry
+                map = new WorldMap(mapData.Tiles, mapData.Width, mapData.Height, mapData.Rivers, loadDeps);
             }
 
             // 5. Create verified and pres NjordGames
-            NjordGame verified = new NjordGame(_settings, loadDeps, map);
-            NjordGame pres = new NjordGame(_settings, loadDeps, map);
+            NjordGame verified = new NjordGame(settings, loadDeps, map);
+            NjordGame pres = new NjordGame(settings, loadDeps, map);
 
             RegisterDependencies(verified);
             RegisterSystems(verified);
@@ -149,16 +152,13 @@ namespace Njord
 
         public void ResetPres()
         {
-            MemoryStream stream = new MemoryStream();
-            BinaryWriter writer = new BinaryWriter(stream);
-            WriteSerializer writeSerializer = new WriteSerializer(writer);
-
+            WriteSerializer writeSerializer = new WriteSerializer();
+            writeSerializer.Initialize(1000, true);
             NjordGame.Verified.Serialize(writeSerializer);
 
-            stream.Position = 0;
 
-            BinaryReader reader = new BinaryReader(stream);
-            ReadSerializer readSerializer = new ReadSerializer(reader);
+            ReadSerializer readSerializer = new ReadSerializer();
+            readSerializer.Read(writeSerializer.GetData());
 
             NjordGame.Pres.Serialize(readSerializer);
             NjordGame.Pres.SetDirty();
