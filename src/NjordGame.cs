@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+﻿using System.Formats.Asn1;
+using System.Reflection;
 using Unicorn;
 
 namespace Njord
@@ -22,13 +23,13 @@ namespace Njord
         public NjordSettings Settings { get; }
         public AssetDatabase Assets { get { return _assetDatabase; } }
         public TagRegistry TagRegistry { get {  return _tagRegistry; } }
-        public PlayerID LocalPlayer { get { return new PlayerID(1); } }
+        public PlayerID LocalPlayer { get; }
         public WorldMap Map { get { return _worldMap; } }
 
 
         public event Action<NjordGame> Dirty;
 
-        public NjordGame(NjordSettings settings, ILoadtimeDependencyHolder loadDeps, WorldMap map)
+        public NjordGame(NjordSettings settings, ILoadtimeDependencyHolder loadDeps, WorldMap map, int localPlayer)
         {
             Settings = settings;
 
@@ -39,6 +40,8 @@ namespace Njord
             _tagRegistry = loadDeps.TagRegistry;
             _assetDatabase = loadDeps.Assets;
             _worldMap = map;
+
+            LocalPlayer = new PlayerID((uint)localPlayer);
 
            _systems = new List<NjordSystem>();
         }

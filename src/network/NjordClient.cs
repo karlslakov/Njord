@@ -4,6 +4,8 @@ namespace Njord
 {
     public partial class NjordClient : NetBase
     {
+        public static NjordClient Instance { get; private set; }
+
         public override void _Ready()
         {
             if (GameStartSettings.IsSinglePlayer)
@@ -14,6 +16,8 @@ namespace Njord
 
             _net.Start();
             _net.Connect(GameStartSettings.ServerIP, Port, "test");
+
+            Instance = this;
         }
 
         private void OnGameSetupMessage(GameSetupMessage message)

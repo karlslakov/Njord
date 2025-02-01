@@ -22,7 +22,9 @@ namespace Njord
 
         public void OnStartServerPressed()
         {
-            GetTree().Root.AddChild(new NjordServer());
+            NjordSettings settings = ClientGameRunner.DefaultSettings;
+            settings.NumPlayers = (int)((Godot.Range)FindChild("NumPlayers")).Value;
+            GetTree().Root.AddChild(new NjordServer(settings));
             QueueFree();
         }
     }

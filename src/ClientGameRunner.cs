@@ -12,7 +12,7 @@ namespace Njord
         private static bool _staticInitializersCalled = false;
 
         public List<ICommand> RoundCommands { get; } = new List<ICommand>();
-
+        private bool _isStarted = false;
 
         public static readonly NjordSettings DefaultSettings = new NjordSettings
         {
@@ -69,6 +69,7 @@ namespace Njord
             // 4. Map gen
             WorldMap map = null;
             NjordSettings settings = DefaultSettings;
+            int localPlayer = 1;
             if (GameStartSettings.GameSetupData == null)
             {
                 Random random = new Random();
@@ -87,12 +88,13 @@ namespace Njord
                 ReadSerializer reader = new ReadSerializer();
                 reader.Read(GameStartSettings.GameSetupData.Data);
                 GameSetupMessage.Deserialize(reader, out settings, out var mapData, out var registry); // TODO: use registry
+                reader.Serialize(ref localPlayer);
                 map = new WorldMap(mapData.Tiles, mapData.Width, mapData.Height, mapData.Rivers, loadDeps);
             }
 
             // 5. Create verified and pres NjordGames
-            NjordGame verified = new NjordGame(settings, loadDeps, map);
-            NjordGame pres = new NjordGame(settings, loadDeps, map);
+            NjordGame verified = new NjordGame(settings, loadDeps, map, localPlayer);
+            NjordGame pres = new NjordGame(settings, loadDeps, map, localPlayer);
 
             RegisterDependencies(verified);
             RegisterSystems(verified);
@@ -109,6 +111,19 @@ namespace Njord
             pres.Initialize();
             pres.SetupGame();
             pres.Start();
+
+            if (GameStartSettings.IsSinglePlayer)
+            {
+                _isStarted = true;
+            }
+            else
+            {
+                NjordClient.Instance.AddListener<GameStartMessage>(x =>
+                {
+                    _isStarted = true;
+                });
+                NjordClient.Instance.SendMessage(new ReadyToStartMessage());
+            }
         }
 
         public void RunCommand<T>(T command) where T : ICommand
@@ -167,6 +182,8 @@ namespace Njord
 
         public override void _PhysicsProcess(double delta)
         {
+            if (!_isStarted)
+                return;
             NjordGame.Verified.Tick();
             NjordGame.Pres.Tick();
         }

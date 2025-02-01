@@ -8,6 +8,12 @@ namespace Njord
 {
     public partial class NjordServer : NetBase
     {
+        private NjordSettings _settings;
+        public NjordServer(NjordSettings settings)
+        {
+            _settings = settings;
+        }
+
         private static bool _staticInitializersCalled = false;
 
         private class LoadtimeDependencies : ILoadtimeDependencyHolder
@@ -19,12 +25,17 @@ namespace Njord
 
         private WorldMap _map;
 
+        private int _readiedCount = 0;
+        private int _playerId = 1;
+
         public override void _Ready()
         {
             base._Ready();
             _net.Start(Port);
             _listener.ConnectionRequestEvent += ConnectionRequested;
             _listener.PeerConnectedEvent += PeerConnected;
+
+            AddListener<ReadyToStartMessage>(OnReady);
 
 
             // 1. Run unicorn intializers
@@ -68,11 +79,21 @@ namespace Njord
             _map = generatingMap.Data;
         }
 
+        private void Broadcast<T>(T message) where T : IMessage
+        {
+            foreach (var peer in _net.ConnectedPeerList)
+            {
+                SendMessage(message, peer.Id);
+            }
+        }
+
         private void PeerConnected(NetPeer peer)
         {
             WriteSerializer writer = new WriteSerializer();
             writer.Initialize(1024 * 32, true);
-            GameSetupMessage.Serialize(writer, ClientGameRunner.DefaultSettings, _map.GetData(), null);
+            GameSetupMessage.Serialize(writer, _settings, _map.GetData(), null);
+            writer.Serialize(ref _playerId);
+            _playerId++;
             Buffer buffer = BufferPool.Get(writer.Position);
             System.Buffer.BlockCopy(writer.GetData(), 0, buffer.Data, 0, writer.Position);
             SendMessage(new GameSetupMessage { Buffer = buffer }, peer.Id);
@@ -82,6 +103,15 @@ namespace Njord
         private void ConnectionRequested(ConnectionRequest request)
         {
             request.AcceptIfKey("test");
+        }
+
+        private void OnReady(ReadyToStartMessage message)
+        {
+            _readiedCount++;
+            if (_readiedCount >= _settings.NumPlayers)
+            {
+                Broadcast(new GameStartMessage());
+            }
         }
     }
 }

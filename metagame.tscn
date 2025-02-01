@@ -34,6 +34,20 @@ anchor_top = 0.1
 anchor_right = 0.9
 anchor_bottom = 0.9
 
+[node name="NumPlayersBox" type="HBoxContainer" parent="Main/ServerMargin/Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="NumPlayersLabel" type="Label" parent="Main/ServerMargin/Panel/VBoxContainer/NumPlayersBox"]
+layout_mode = 2
+text = "Num Players"
+
+[node name="NumPlayers" type="SpinBox" parent="Main/ServerMargin/Panel/VBoxContainer/NumPlayersBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 1.0
+max_value = 4.0
+value = 2.0
+
 [node name="StartServerButton" type="Button" parent="Main/ServerMargin/Panel/VBoxContainer"]
 layout_mode = 2
 text = "Start Server"

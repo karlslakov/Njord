@@ -95,6 +95,18 @@ namespace Njord
         }
     }
 
+    public class ReadyToStartMessage : IMessage
+    {
+        public void Free() { }
+        public void Serialize(ISerializer serializer) { }
+    }
+
+    public class GameStartMessage : IMessage
+    {
+        public void Free() { }
+        public void Serialize(ISerializer serializer) { }
+    }
+
     public class CommandMessage : IMessage
     {
         public ICommand Command;
