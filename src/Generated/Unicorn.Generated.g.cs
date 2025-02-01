@@ -371,8 +371,8 @@ namespace Njord
     {
         public MapPosition Position;
         public AssetID TileType;
-        public TagSetID Tags;
-        public TagSetID AddedTags;
+        public TagSet Tags;
+        public TagSet AddedTags;
         public void Serialize(ISerializer serializer)
         {
             Position.Serialize(serializer);
@@ -385,8 +385,8 @@ namespace Njord
             Tile value;
             value.Position = MapPosition.FromJson(json.GetProperty("position"), deps);
             value.TileType = deps.Assets.GetId(json.GetProperty("tile_type").GetString());
-            value.Tags = deps.TagRegistry.LoadId(json.GetProperty("tags"));
-            value.AddedTags = deps.TagRegistry.LoadId(json.GetProperty("added_tags"));
+            value.Tags = json.GetProperty("tags").GetTagSet(deps);
+            value.AddedTags = json.GetProperty("added_tags").GetTagSet(deps);
             return value;
 }
     }
@@ -486,8 +486,8 @@ namespace Njord
     public partial class FilterByPredicateComponentBlueprint : FilterByPredicateComponentBlueprintBase { }
     public unsafe partial struct FilterByTagsComponent : IComponent
     {
-        public TagSetID Include;
-        public TagSetID Exclude;
+        public TagSet Include;
+        public TagSet Exclude;
         public void Serialize(ISerializer serializer)
         {
             Include.Serialize(serializer);
@@ -500,8 +500,8 @@ namespace Njord
     
         public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            _filterByTagsComponent.Include = deps.TagRegistry.LoadId(json.GetProperty("include"));
-            _filterByTagsComponent.Exclude = deps.TagRegistry.LoadId(json.GetProperty("exclude"));
+            _filterByTagsComponent.Include = json.GetProperty("include").GetTagSet(deps);
+            _filterByTagsComponent.Exclude = json.GetProperty("exclude").GetTagSet(deps);
         }
         public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
         {
@@ -849,7 +849,7 @@ namespace Njord
     public partial class ResetOnRoundEndComponentBlueprint : ResetOnRoundEndComponentBlueprintBase { }
     public unsafe partial struct TagsComponent : IComponent
     {
-        public TagSetID Tags;
+        public TagSet Tags;
         public void Serialize(ISerializer serializer)
         {
             Tags.Serialize(serializer);
@@ -861,7 +861,7 @@ namespace Njord
     
         public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            _tagsComponent.Tags = deps.TagRegistry.LoadId(json.GetProperty("tags"));
+            _tagsComponent.Tags = json.GetProperty("tags").GetTagSet(deps);
         }
         public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
         {

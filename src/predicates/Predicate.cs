@@ -111,8 +111,8 @@ namespace Njord
     {
         private HashSet<AssetID> _excludeTiles;
         private HashSet<AssetID> _oneOfTiles;
-        private TagSetID _requireTags;
-        private TagSetID _excludeTags;
+        private TagSet _requireTags;
+        private TagSet _excludeTags;
         private OwnershipFlags _ownershipFlags = OwnershipFlags.Any;
         private OccupationFlags _occupationFlags = OccupationFlags.Any;
 
@@ -142,9 +142,9 @@ namespace Njord
                 return false;
             if (_oneOfTiles != null && !_oneOfTiles.Contains(tile.TileType))
                 return false;
-            if (_requireTags.HasValue() && !game.TagRegistry.IsSubset(_requireTags, tile.Tags))
+            if (!_requireTags.Empty() && !_requireTags.SubsetOf(tile.Tags))
                 return false;
-            if (_excludeTags.HasValue() && game.TagRegistry.Intersects(_excludeTags, tile.Tags))
+            if (!_excludeTags.Empty() && _excludeTags.Intersects(tile.Tags))
                 return false;
             if (_ownershipFlags != OwnershipFlags.Any && !_ownershipFlags.Accepts(player, PropertySystem.GetOwner(game, target.Value)))
                 return false;

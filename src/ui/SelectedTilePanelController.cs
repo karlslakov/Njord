@@ -1,4 +1,5 @@
 ﻿using Godot;
+using System.Text;
 using Unicorn;
 
 namespace Njord
@@ -19,6 +20,8 @@ namespace Njord
         private Label _title;
         private Label _tileInfoName;
         private Label _tileInfoSubtext;
+
+        private StringBuilder sb = new StringBuilder();
 
         public override void _Ready()
         {
@@ -52,7 +55,8 @@ namespace Njord
 
             _tileInfoName.Text = game.Assets.GetAssetName(tile.TileType);
 
-            string tags = string.Join(",", game.TagRegistry.GetIds(tile.Tags).Select(x => game.TagRegistry.GetTag(x)));
+       
+            string tags = string.Join(",", tile.Tags.Select(x => game.TagRegistry.GetTag(x)));
 
             PlayerID owner = PropertySystem.GetOwner(game, position);
             string playerName = "Unowned";

@@ -5,12 +5,14 @@ namespace Njord
 {
     public partial class GameStatePanelController : Control
     {
-        private Label _helperText;
+        private Element _helperText;
         private Control _roundTimer;
 
         public override void _Ready()
         {
-            _helperText = (Label)FindChild("HelperText");
+            Label helperText = (Label)FindChild("HelperText");
+            _helperText = Element.Create<GameState>(helperText, state => helperText.Text = UpdateHelperText(state));
+
             _roundTimer = (Control)FindChild("RoundTimer");
 
             NjordGame.Pres.Dirty += OnGameDirty;
@@ -31,14 +33,29 @@ namespace Njord
             Visible = active;
 
             if (!Visible) return;
+            _helperText.Update(gameState);
+        }
 
-            _helperText.Text = gameState switch
+        private string UpdateHelperText(GameState gameState)
+        {
+            switch (gameState)
             {
-                GameState.PreGamePause => "Waiting for game to begin...",
-                GameState.OpenBidding => "Bid on who gets first choice of start location and faction!",
-                GameState.FactionSelect => "Choose your start location!",
-                _ => ""
-            };
+                case GameState.PreGamePause:
+                    return "Waiting for game to begin...";
+                case GameState.OpenBidding:
+                    return "Bid on who gets first choice of start location and faction!";
+                case GameState.FactionSelect:
+                    var game = NjordGame.Pres;
+                    var view = game.Registry.View<BidStateComponent>();
+
+                    view.NextC(out _, out BidStateComponent bidStateComponent);
+                    if (bidStateComponent.CurrentLeader == game.LocalPlayer)
+                        return "Choose your faction!";
+                    else
+                        return $"{ClientGameRunner.GetPlayerName(bidStateComponent.CurrentLeader)} is choosing their faction";
+                default:
+                    return string.Empty;
+            }
         }
 
         public override void _Process(double delta)

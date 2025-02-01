@@ -12,8 +12,8 @@ component FilterByPredicateComponent {
 }
 
 component FilterByTagsComponent {
-	TagSetID Include;
-	TagSetID Exclude;
+	TagSet Include;
+	TagSet Exclude;
 }
 
 component IncomeModifierComponent {

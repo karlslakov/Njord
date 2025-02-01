@@ -12,8 +12,8 @@ asset TileType;
 struct Tile {
 	MapPosition Position;
 	AssetID TileType;
-	TagSetID Tags;
-	TagSetID AddedTags;
+	TagSet Tags;
+	TagSet AddedTags;
 }
 
 asset [ isSingleton: true; ] MapGenSettings;

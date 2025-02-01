@@ -45,7 +45,7 @@ namespace Njord
         public bool HasTag(MapPosition pos, TagID tag) => HasTag(pos.Q, pos.R, tag);
         public bool HasTag(int x, int y, TagID tag)
         {
-            return _tagRegistry.Contains(GetTile(x, y).Tags, tag);
+            return GetTile(x, y).Tags.Contains(tag);
         }
 
         public MapDataSerializable GetData()

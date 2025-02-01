@@ -29,7 +29,7 @@ namespace Njord
             EntityId playerId = PlayerSystem.GetLocalPlayerEntity(game);
             PlayerComponent playerComponent = game.Registry.GetComponent<PlayerComponent>(playerId);
 
-            _playerName.Text = $"Player {playerComponent.ID.Id}";
+            _playerName.Text = ClientGameRunner.GetPlayerName(game.LocalPlayer);
             _money.Text = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Money).ToCurrencyString();
             _debt.Text = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Debt).ToCurrencyString();
 

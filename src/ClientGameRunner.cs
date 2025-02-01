@@ -138,6 +138,11 @@ namespace Njord
             }
         }
 
+        public static string GetPlayerName(PlayerID player)
+        {
+            return $"Player {player.Id}";
+        }
+
         public void Undo(int index)
         {
             ResetPres();

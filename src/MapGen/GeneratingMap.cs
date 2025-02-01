@@ -26,7 +26,7 @@ namespace Njord
             Rivers = new List<River>();
 
             Tile[,] tiles = new Tile[settings.Width, settings.Height];
-            TagSetID defaultTileTags = TagRegistry.GetId(AssetDatabase.GetAsset<TileType>(settings.DefaultTile).Tags);
+            TagSet defaultTileTags = AssetDatabase.GetAsset<TileType>(settings.DefaultTile).Tags;
 
             for (int x = 0; x < settings.Width; x++)
             {
@@ -78,7 +78,7 @@ namespace Njord
         {
             Tile tile = Data.Tiles[x, y];
             tile.TileType = tileType;
-            tile.Tags = TagRegistry.Union(TagRegistry.GetId(AssetDatabase.GetAsset<TileType>(tileType).Tags), tile.AddedTags);
+            tile.Tags = AssetDatabase.GetAsset<TileType>(tileType).Tags.UnionWith(tile.AddedTags);
             Data.Tiles[x, y] = tile;
         }
 
@@ -86,8 +86,8 @@ namespace Njord
         public void AddTag(int x, int y, TagID tag)
         {
             Tile tile = Data.Tiles[x, y];
-            tile.AddedTags = TagRegistry.Union(tile.AddedTags, tag);
-            tile.Tags = TagRegistry.Union(tile.Tags, tag);
+            tile.AddedTags.Add(tag);
+            tile.Tags.Add(tag);
             Data.Tiles[x, y] = tile;
         }
     }
