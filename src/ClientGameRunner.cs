@@ -133,8 +133,14 @@ namespace Njord
                 if (GameStateSystem.GetGameState(NjordGame.Pres) == GameState.ActiveRound)
                 {
                     RoundCommands.Add(command);
+                    NjordGame.Pres.RunCommand(command, NjordGame.Pres.LocalPlayer);
+                    return;
                 }
                 NjordGame.Pres.RunCommand(command, NjordGame.Pres.LocalPlayer);
+
+                if (GameStartSettings.IsSinglePlayer)
+                    return;
+                NjordClient.Instance.SendMessage(new CommandMessage { Command = command });
             }
         }
 
@@ -178,7 +184,7 @@ namespace Njord
 
 
             ReadSerializer readSerializer = new ReadSerializer();
-            readSerializer.Read(writeSerializer.GetData());
+            readSerializer.Read(writeSerializer.GetData()); 
 
             NjordGame.Pres.Serialize(readSerializer);
             NjordGame.Pres.SetDirty();

@@ -2,7 +2,10 @@
 using Godot.NativeInterop;
 using LiteNetLib;
 using LiteNetLib.Utils;
+using System.ComponentModel;
 using System.Net.Sockets;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using Unicorn;
 
 namespace Njord
@@ -12,133 +15,102 @@ namespace Njord
         public const int Port = 54387;
 
         #region Helper Classes
-        public class SerializeHelper
+        private interface IMessageHandler
         {
-            private byte[] _buffer;
-            private WriteSerializer _writeSerializer;
-            private ReadSerializer _readSerializer;
-
-            public SerializeHelper(int capacity)
+            void OnMessage(ISerializer serializer);
+            void AddListener(object listener);
+        }
+        private class MessageHandler<T> : IMessageHandler where T : IMessage
+        {
+            private List<MessageListener<T>> _listeners = new List<MessageListener<T>>();
+            public void OnMessage(ISerializer serializer)
             {
-                _writeSerializer = new WriteSerializer();
-                _readSerializer = new ReadSerializer();
-                _writeSerializer.Initialize(capacity, true);
-                _buffer = new byte[capacity];
+                if (_listeners.Count == 0)
+                    return;
+                T message = default;
+                message.Serialize(serializer);
+                foreach (var listener in _listeners)
+                {
+                    listener(message);
+                }
+            }
+            public void AddListener(MessageListener<T> listener)
+            {
+                _listeners.Add(listener);
             }
 
-            private void Resize(int size)
+            public void AddListener(object listener)
             {
-                if (size > _buffer.Length)
+                AddListener(listener as MessageListener<T>);
+            }
+        }
+        private class RawMessageHandler<T> : IMessageHandler where T : IRawMessage
+        {
+            private List<MessageListener<T>> _listeners = new List<MessageListener<T>>();
+            public void OnMessage(ISerializer serializer)
+            {
+                if (_listeners.Count == 0)
+                    return;
+                T message = default;
+                IRawMessage.Serialize(ref message, serializer);
+                foreach (var listener in _listeners)
                 {
-                    Array.Resize(ref _buffer, size);
+                    listener(message);
                 }
             }
 
-            private void Destruct()
+            public void AddListener(MessageListener<T> listener)
             {
-                _buffer = null;
-                _readSerializer = null;
-                _writeSerializer = null;
+                _listeners.Add(listener);
             }
-
-            public void Read<T>(NetPacketReader reader, ref T obj) where T : ISerializable
+            public void AddListener(object listener)
             {
-                Resize(reader.UserDataSize);
-
-                reader.GetBytes(_buffer, reader.UserDataSize);
-                _readSerializer.Read(_buffer);
-                obj.Serialize(_readSerializer);
-            }
-            public void Write<T>(NetDataWriter writer, ref T obj) where T : ISerializable
-            {
-                _writeSerializer.Reset();
-                obj.Serialize(_writeSerializer);
-                writer.Put(_writeSerializer.GetData(), 0, (ushort)_writeSerializer.Position);
-            }
-        }
-        private interface IMessageFactory
-        {
-            IMessage GetMessage();
-        }
-        private class MessageFactory<T> : IMessageFactory where T : IMessage, new()
-        {
-            public IMessage GetMessage()
-            {
-                return Pool<T>.Get();
-            }
-        }
-        private struct MessageWrapper : ISerializable
-        {
-            public Dictionary<string, IMessageFactory> Factories;
-            public IMessage Message;
-
-            public MessageWrapper(Dictionary<string, IMessageFactory> factories)
-            {
-                Factories = factories;
-                Message = null;
-            }
-
-            public void Serialize(ISerializer serializer)
-            {
-                if (serializer.SerializationMode == SerializationMode.Write)
-                {
-                    string name = Message.GetType().Name;
-                    serializer.Serialize(ref name);
-                }
-                else
-                {
-                    string name = null;
-                    serializer.Serialize(ref name);
-                    if (!Factories.TryGetValue(name, out var factory))
-                        throw new Exception("Missing message factory for " + name);
-                    Message = factory.GetMessage();
-                }
-                Message.Serialize(serializer);
-            }
-        }
-
-        private interface IMessageListener
-        {
-            void OnMessage(IMessage message);
-        }
-        private class MessageListenerContainer<T> : IMessageListener where T : IMessage
-        {
-            public MessageListener<T> Listener;
-            public void OnMessage(IMessage message)
-            {
-                Listener((T)message);
+                AddListener(listener as MessageListener<T>);
             }
         }
         #endregion
 
-        public delegate void MessageListener<T>(T message) where T : IMessage;
+        public delegate void MessageListener<T>(T message) where T : IMessageBase;
         
-        protected SerializeHelper _serializer;
         protected NetManager _net;
         protected EventBasedNetListener _listener;
         private NetDataWriter _netWriter;
 
-        private Dictionary<string, IMessageFactory> _messageFactories;
-        private Dictionary<Type, List<IMessageListener>> _messageListeners;
+        private IMessageHandler[] _messageHandlers;
+        private Dictionary<Type, int> _messageTypeIds;
+
+        private byte[] _buffer;
+        private WriteSerializer _writeSerializer;
+        private ReadSerializer _readSerializer;
 
         public override void _Ready()
         {
             Type[] messageTypes = AppDomain.CurrentDomain.GetAssemblies()
                 .SelectMany(x => x.GetTypes())
-                .Where(x => typeof(IMessage).IsAssignableFrom(x))
+                .Where(x => typeof(IMessageBase).IsAssignableFrom(x))
                 .Where(x => !x.IsInterface && !x.IsAbstract)
                 .ToArray();
-            _messageFactories = new Dictionary<string, IMessageFactory>();
+            _messageHandlers = new IMessageHandler[messageTypes.Length];
+            _messageTypeIds = new Dictionary<Type, int>();
 
-            Type messageFactoryGeneric = typeof(MessageFactory<>);
+            Type messageHandlerGeneric = typeof(MessageHandler<>);
+            Type rawMessageHandlerGeneric = typeof(RawMessageHandler<>);
+
+            int id = 0;
             foreach (Type type in messageTypes)
             {
-                Type specificType = messageFactoryGeneric.MakeGenericType(type);
-                _messageFactories.Add(type.Name, (IMessageFactory)Activator.CreateInstance(specificType));
+                _messageTypeIds.Add(type, id);
+                if (typeof(IMessage).IsAssignableFrom(type))
+                    _messageHandlers[id] = (IMessageHandler)Activator.CreateInstance(messageHandlerGeneric.MakeGenericType(type));
+                else
+                    _messageHandlers[id] = (IMessageHandler)Activator.CreateInstance(rawMessageHandlerGeneric.MakeGenericType(type));
+                id++;
             }
 
-            _messageListeners = new Dictionary<Type, List<IMessageListener>>();
-            _serializer = new SerializeHelper(1024 * 32);
+            _buffer = new byte[1024];
+            _writeSerializer = new WriteSerializer();
+            _writeSerializer.Initialize(1024, true);
+            _readSerializer = new ReadSerializer();
 
             _listener = new EventBasedNetListener();
             _net = new NetManager(_listener);
@@ -148,27 +120,34 @@ namespace Njord
 
         private void NetEventRecieved(NetPeer peer, NetPacketReader reader, byte channel, DeliveryMethod deliveryMethod)
         {
-            MessageWrapper wrapper = new MessageWrapper(_messageFactories);
-            
-            _serializer.Read(reader, ref wrapper);
+            int messageId = reader.GetInt();
 
-            if (_messageListeners.TryGetValue(wrapper.Message.GetType(), out var listeners))
-            {
-                foreach (var listener in listeners)
-                    listener.OnMessage(wrapper.Message);
-            }
+            ResizeBuffer(reader.AvailableBytes);
+            reader.GetBytes(_buffer, reader.AvailableBytes);
+
+            _readSerializer.Read(_buffer);
+
+            _messageHandlers[messageId].OnMessage(_readSerializer);            
             
             reader.Recycle();
         }
 
-        public void AddListener<T>(MessageListener<T> listener) where T : IMessage
+        private void ResizeBuffer(int size)
         {
-            if (!_messageListeners.TryGetValue(typeof(T), out var listeners))
+            if (size > _buffer.Length)
             {
-                listeners = new List<IMessageListener>();
-                _messageListeners.Add(typeof(T), listeners);
+                Array.Resize(ref _buffer, size);
             }
-            listeners.Add(new MessageListenerContainer<T> { Listener = listener });
+        }
+
+        public void AddListener<T>(MessageListener<T> listener) where T : IMessageBase
+        {
+            if (!_messageTypeIds.TryGetValue(typeof(T), out int id))
+            {
+                throw new Exception("Missing id for message type " + typeof(T).Name);
+            }
+
+            _messageHandlers[id].AddListener(listener);
         }
 
         public void SendMessage<T>(T message) where T : IMessage
@@ -178,13 +157,30 @@ namespace Njord
 
         public void SendMessage<T>(T message, int peer) where T : IMessage
         {
-            MessageWrapper wrapper = new MessageWrapper(_messageFactories);
-            wrapper.Message = message;
             _netWriter.Reset();
-            _serializer.Write(_netWriter, ref wrapper);
+            _netWriter.Put(_messageTypeIds[(typeof(T))]);
+
+            _writeSerializer.Reset();
+            message.Serialize(_writeSerializer);
+            _netWriter.Put(_writeSerializer.GetData(), 0, (ushort)_writeSerializer.Position);
+           
+            _net.GetPeerById(peer).Send(_netWriter, DeliveryMethod.ReliableOrdered);
+        }
+        public void SendRawMessage<T>(T message) where T : IRawMessage
+        {
+            SendRawMessage(message, _net.FirstPeer.Id);
+        }
+
+        public void SendRawMessage<T>(T message, int peer) where T : IRawMessage
+        {
+            _netWriter.Reset();
+            _netWriter.Put(_messageTypeIds[(typeof(T))]);
+
+            _writeSerializer.Reset();
+            IRawMessage.Serialize(ref message, _writeSerializer);
+            _netWriter.Put(_writeSerializer.GetData(), 0, (ushort)_writeSerializer.Position);
 
             _net.GetPeerById(peer).Send(_netWriter, DeliveryMethod.ReliableOrdered);
-            message.Free();
         }
 
         public override void _Process(double delta)

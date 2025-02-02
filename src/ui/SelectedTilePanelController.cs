@@ -62,8 +62,7 @@ namespace Njord
             string playerName = "Unowned";
             if (owner.HasValue())
             {
-                EntityId playerEntity = PlayerSystem.GetPlayerEntity(game, owner);
-                playerName = $"Player {game.Registry.GetComponent<PlayerComponent>(playerEntity).ID.Id}";
+                playerName = ClientGameRunner.GetPlayerName(owner);
             }
             _tileInfoSubtext.Text = $"{tile.Position}\n{playerName}\n{tags}";
             
@@ -83,7 +82,7 @@ namespace Njord
                     break;
 
                 default:
-                    _title.Text = "Bad gamestate";
+                    _title.Text = "";
                     break;
             }
         }

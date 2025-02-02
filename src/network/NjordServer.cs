@@ -26,7 +26,10 @@ namespace Njord
         private WorldMap _map;
 
         private int _readiedCount = 0;
-        private int _playerId = 1;
+        private PlayerID _playerID = new PlayerID(1);
+
+        private Dictionary<PlayerID, int> _playerToPeer = new Dictionary<PlayerID, int>();
+        private Dictionary<int, PlayerID> _peerToPlayer = new Dictionary<int, PlayerID>();
 
         public override void _Ready()
         {
@@ -36,7 +39,7 @@ namespace Njord
             _listener.PeerConnectedEvent += PeerConnected;
 
             AddListener<ReadyToStartMessage>(OnReady);
-
+            AddListener<CommandMessage>(OnCommand);
 
             // 1. Run unicorn intializers
             if (!_staticInitializersCalled)
@@ -83,7 +86,7 @@ namespace Njord
         {
             foreach (var peer in _net.ConnectedPeerList)
             {
-                SendMessage(message, peer.Id);
+                SendMessage(message, peer.Id); // TODO: cleanup the freeing logic, this is shit
             }
         }
 
@@ -92,11 +95,15 @@ namespace Njord
             WriteSerializer writer = new WriteSerializer();
             writer.Initialize(1024 * 32, true);
             GameSetupMessage.Serialize(writer, _settings, _map.GetData(), null);
-            writer.Serialize(ref _playerId);
-            _playerId++;
+            _playerID.Serialize(writer);
+
+            _playerToPeer.Add(_playerID, peer.Id);
+            _peerToPlayer.Add(peer.Id, _playerID);
+
+            _playerID = _playerID.Next();
             Buffer buffer = BufferPool.Get(writer.Position);
             System.Buffer.BlockCopy(writer.GetData(), 0, buffer.Data, 0, writer.Position);
-            SendMessage(new GameSetupMessage { Buffer = buffer }, peer.Id);
+            SendRawMessage(new GameSetupMessage { Data = buffer, Len = writer.Position }, peer.Id);
             BufferPool.Free(buffer);
         }
 
@@ -111,6 +118,16 @@ namespace Njord
             if (_readiedCount >= _settings.NumPlayers)
             {
                 Broadcast(new GameStartMessage());
+            }
+        }
+
+        private void OnCommand(CommandMessage message)
+        {
+            foreach (var kvp in _playerToPeer)
+            {
+                if (kvp.Key == message.Player)
+                    continue;
+                SendMessage(message, kvp.Value);
             }
         }
     }

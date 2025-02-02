@@ -3,9 +3,36 @@ using Unicorn;
 
 namespace Njord
 {
-    public interface IMessage : IFreeable, ISerializable
+    public interface IMessageBase { }
+    public interface IMessage : IMessageBase, ISerializable
     {
 
+    }
+ 
+    public interface IRawMessage : IMessageBase
+    {
+        public Buffer Data { get; set; }
+        public int Len { get; set; }
+
+        public static void Serialize<T>(ref T msg, ISerializer serializer) where T : IRawMessage
+        {
+            if (serializer.SerializationMode == SerializationMode.Write)
+            {
+                int len = msg.Data.Data.Length;
+                serializer.Serialize(ref len);
+                for (int i = 0; i < len; i++)
+                    serializer.Serialize(ref msg.Data.Data[i]);
+            }
+            else
+            {
+                int len = 0;
+                serializer.Serialize(ref len);
+                msg.Len = len;
+                msg.Data = BufferPool.Get(len);
+                for (int i = 0; i < len; ++i)
+                    serializer.Serialize(ref msg.Data.Data[i]);
+            }
+        }
     }
 
     public class Buffer : IFreeable
@@ -25,7 +52,17 @@ namespace Njord
 
     public static class BufferPool
     {
-        private static SortedList<int, Buffer> _pool = new SortedList<int, Buffer>();
+        private class Comparer : IComparer<int>
+        {
+            public int Compare(int x, int y)
+            {
+                if (x >= y)
+                    return 1;
+                return -1;
+            }
+        }
+        private static SortedList<int, Buffer> _pool = new SortedList<int, Buffer>(new Comparer());
+
         public struct PoolLifetime : IDisposable
         {
             Buffer _instance;
@@ -66,77 +103,36 @@ namespace Njord
         }
     }
 
-    public abstract class RawMessage : IMessage
+    public struct ReadyToStartMessage : IMessage
     {
-        public Buffer Buffer;
-
-        public void Free()
-        {
-            // Don't free Buffer -- could be saved and used elsewhere
-        }
-
-        public void Serialize(ISerializer serializer)
-        {
-            if (serializer.SerializationMode == SerializationMode.Write)
-            {
-                int len = Buffer.Data.Length;
-                serializer.Serialize(ref len);
-                for (int i = 0; i < len; i++)
-                    serializer.Serialize(ref Buffer.Data[i]);
-            }
-            else
-            {
-                int len = 0;
-                serializer.Serialize(ref len);
-                Buffer = BufferPool.Get(len);
-                for (int i = 0; i < len; ++i)
-                    serializer.Serialize(ref Buffer.Data[i]);
-            }
-        }
-    }
-
-    public class ReadyToStartMessage : IMessage
-    {
-        public void Free() { }
         public void Serialize(ISerializer serializer) { }
     }
 
-    public class GameStartMessage : IMessage
+    public struct GameStartMessage : IMessage
     {
-        public void Free() { }
         public void Serialize(ISerializer serializer) { }
     }
 
-    public class CommandMessage : IMessage
+    public struct CommandMessage : IMessage
     {
         public ICommand Command;
-
-        public void Free()
-        {
-            Command = null; // Should free it or let that be freed seperately? no
-        }
+        public PlayerID Player;
 
         public void Serialize(ISerializer serializer)
         {
             Command.Serialize(serializer);
+            Player.Serialize(serializer);
         }
     }
 
-    public class CommandListMessage : IMessage
+    public struct CommandListMessage : IRawMessage
     {
-        public List<ICommand> Commands;
-        public CommandListMessage()
-        {
-            Commands = new List<ICommand>();
-        }
-
-        public void Free()
-        {
-            Commands.Clear(); // should free them? no
-        }
+        public Buffer Data { get; set; }
+        public int Len { get; set; }
 
         public void Serialize(ISerializer serializer)
         {
+            /*
             int count = Commands.Count;
             serializer.Serialize(ref count);
 
@@ -156,12 +152,15 @@ namespace Njord
                     ICommand cmd = CommandPools.Deserialize(serializer);
                     Commands.Add(cmd);
                 }
-            }
+            }*/
         }
     }
 
-    public class GameSetupMessage : RawMessage
+    public struct GameSetupMessage : IRawMessage
     {
+        public Buffer Data { get; set; }
+        public int Len { get; set; }
+
         // Can only be called when EntityRegistry is ready to be created
         public static void Deserialize(ISerializer serializer, out NjordSettings settings, out WorldMap.MapDataSerializable mapData, out EntityRegistry registry)
         {
