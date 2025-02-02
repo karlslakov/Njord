@@ -2,7 +2,7 @@
 
 namespace Njord
 {
-    public class PlaceBidCommand : ICommand
+    public struct PlaceBidCommand : ICommand
     {
         public unsafe void Execute(NjordGame game, PlayerID asPlayer)
         {
@@ -21,10 +21,6 @@ namespace Njord
 
             bidStateComponent->InitialTime = bidStateComponent->RemainingTime = Fix64.Max(bidStateComponent->InitialTime - game.Settings.BiddingTimeDeltaPerBid, game.Settings.BiddingTimeMin);
             game.SetDirty();
-        }
-
-        public void Free()
-        {
         }
 
         public void Serialize(ISerializer serializer)

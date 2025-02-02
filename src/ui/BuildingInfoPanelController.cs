@@ -88,7 +88,7 @@ namespace Njord
 
         public void OnBuildPressed()
         {
-            TakeActionCommand command = CommandPool<TakeActionCommand>.Get((_actionEntity, new ActionTargets(SelectedTilePanelController.SelectedTile)));
+            TakeActionCommand command = new TakeActionCommand { Action = _actionEntity, Targets = new ActionTargets(SelectedTilePanelController.SelectedTile) };
             ClientGameRunner.Instance.RunCommand(command);
         }
     }

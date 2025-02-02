@@ -1,7 +1,5 @@
-﻿using Godot;
-using LiteNetLib;
+﻿using LiteNetLib;
 using System.Reflection;
-using System.Runtime;
 using Unicorn;
 
 namespace Njord
@@ -31,12 +29,22 @@ namespace Njord
         private Dictionary<PlayerID, int> _playerToPeer = new Dictionary<PlayerID, int>();
         private Dictionary<int, PlayerID> _peerToPlayer = new Dictionary<int, PlayerID>();
 
+        private NjordGame _game;
+        private WriteSerializer _writerSerializer;
+        private ReadSerializer _readerSerializer;
+
+        private bool _started = false;
+
         public override void _Ready()
         {
             base._Ready();
             _net.Start(Port);
             _listener.ConnectionRequestEvent += ConnectionRequested;
             _listener.PeerConnectedEvent += PeerConnected;
+
+            _writerSerializer = new WriteSerializer();
+            _writerSerializer.Initialize(1024 * 32, true);
+            _readerSerializer = new ReadSerializer();
 
             AddListener<ReadyToStartMessage>(OnReady);
             AddListener<CommandMessage>(OnCommand);
@@ -80,31 +88,28 @@ namespace Njord
             }
 
             _map = generatingMap.Data;
-        }
 
-        private void Broadcast<T>(T message) where T : IMessage
-        {
-            foreach (var peer in _net.ConnectedPeerList)
-            {
-                SendMessage(message, peer.Id); 
-            }
+            _game = new NjordGame(_settings, loadDeps, _map, -1);
+            ClientGameRunner.RegisterSystems(_game);
+
+            _game.Initialize();
+            _game.SetupGame();
+            _game.Start();
         }
 
         private void PeerConnected(NetPeer peer)
         {
-            WriteSerializer writer = new WriteSerializer();
-            writer.Initialize(1024 * 32, true);
-            GameSetupMessage.Serialize(writer, _settings, _map.GetData(), null);
-            _playerID.Serialize(writer);
+            _writerSerializer.Reset();
+            GameSetupMessage.Serialize(_writerSerializer, _settings, _map.GetData(), null);
+            _playerID.Serialize(_writerSerializer);
 
             _playerToPeer.Add(_playerID, peer.Id);
             _peerToPlayer.Add(peer.Id, _playerID);
 
             _playerID = _playerID.Next();
-            Buffer buffer = BufferPool.Get(writer.Position);
-            System.Buffer.BlockCopy(writer.GetData(), 0, buffer.Data, 0, writer.Position);
-            SendRawMessage(new GameSetupMessage { Data = buffer, Len = writer.Position }, peer.Id);
-            BufferPool.Free(buffer);
+            Buffer buffer = BufferPool.Get(_writerSerializer.Position);
+            System.Buffer.BlockCopy(_writerSerializer.GetData(), 0, buffer.Data, 0, _writerSerializer.Position);
+            SendRawMessage(new GameSetupMessage { Data = buffer, Len = _writerSerializer.Position }, peer.Id);
         }
 
         private void ConnectionRequested(ConnectionRequest request)
@@ -118,12 +123,27 @@ namespace Njord
             if (_readiedCount >= _settings.NumPlayers)
             {
                 Broadcast(new GameStartMessage());
+                _started = true;
             }
         }
 
-        private void OnCommand(CommandMessage message)
+        private void OnCommand(CommandMessage message) 
         {
-            Broadcast(message);
+            if (message.Command.Validate(_game, message.Player))
+            {
+                message.Command.Execute(_game, message.Player);
+                CommandMessage copy = new CommandMessage { Command = message.Command.ReWrap(), Player = message.Player };
+                Broadcast(copy);
+            }
         }
+
+        public override void _PhysicsProcess(double delta)
+        {
+            if (_started)
+            {
+                _game.Tick();
+            }
+        }
+
     }
 }

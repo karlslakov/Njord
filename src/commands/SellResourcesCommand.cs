@@ -2,7 +2,7 @@
 
 namespace Njord
 {
-    public class SellResourcesCommand : ICommand, IEasyInit<SellResourcesCommand, (AssetID, int)>
+    public struct SellResourcesCommand : ICommand
     {
         public AssetID Resource;
         public int Amount;
@@ -18,17 +18,6 @@ namespace Njord
             ResourceUtils.RemoveResource(game, playerComponent.ResourceEntity, Resource, (Fix64)Amount);
 
             game.SetDirty();
-        }
-
-        public void Free()
-        {
-            
-        }
-
-        public SellResourcesCommand Init((AssetID, int) val)
-        {
-            (Resource, Amount) = val;
-            return this;
         }
 
         public void Serialize(ISerializer serializer)

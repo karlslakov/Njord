@@ -23,7 +23,8 @@ namespace Njord
 
         private void OnGameSetupMessage(GameSetupMessage message)
         {
-            GameStartSettings.GameSetupData = message.Data;
+            GameStartSettings.GameSetupData = BufferPool.Get(message.Len);
+            System.Buffer.BlockCopy(message.Data.Data, 0, GameStartSettings.GameSetupData.Data, 0, message.Len);
             PackedScene scene = GD.Load<PackedScene>("res://main.tscn");
             GetTree().Root.AddChild(scene.Instantiate());
         }

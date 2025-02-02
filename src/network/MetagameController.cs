@@ -24,6 +24,7 @@ namespace Njord
         {
             NjordSettings settings = ClientGameRunner.DefaultSettings;
             settings.NumPlayers = (int)((Godot.Range)FindChild("NumPlayers")).Value;
+            settings.BiddingTimeMax = settings.BiddingTimeMax / ClientGameRunner.WaitTimeMulti;
             GetTree().Root.AddChild(new NjordServer(settings));
             QueueFree();
         }

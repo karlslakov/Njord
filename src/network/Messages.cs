@@ -1,9 +1,8 @@
-﻿using Godot;
-using Unicorn;
+﻿using Unicorn;
 
 namespace Njord
 {
-    public interface IMessageBase { }
+    public interface IMessageBase : IFreeable { }
     public interface IMessage : IMessageBase, ISerializable
     {
 
@@ -35,18 +34,13 @@ namespace Njord
         }
     }
 
-    public class Buffer : IFreeable
+    public class Buffer
     {
         public byte[] Data { get; }
 
         public Buffer(int size)
         {
             Data = new byte[size];
-        }
-
-        public void Free()
-        {
-            
         }
     }
 
@@ -106,22 +100,29 @@ namespace Njord
     public struct ReadyToStartMessage : IMessage
     {
         public void Serialize(ISerializer serializer) { }
+        public void Free() { }
     }
 
     public struct GameStartMessage : IMessage
     {
         public void Serialize(ISerializer serializer) { }
+        public void Free() { }
     }
 
     public struct CommandMessage : IMessage
     {
-        public ICommand Command;
+        public ICommandWrapper Command;
         public PlayerID Player;
 
         public void Serialize(ISerializer serializer)
         {
-            Command.Serialize(serializer);
+            CommandFactories.Serialize(ref Command, serializer);
             Player.Serialize(serializer);
+        }
+
+        public void Free()
+        {
+            Command.FreeToPool();
         }
     }
 
@@ -129,37 +130,30 @@ namespace Njord
     {
         public Buffer Data { get; set; }
         public int Len { get; set; }
+        public void Free()
+        {
+            BufferPool.Free(Data);
+        }
+    }
 
-        /*
-    public void Serialize(ISerializer serializer)
+    public struct ServerUpdateGamestateMessage : IRawMessage
     {
-        int count = Commands.Count;
-        serializer.Serialize(ref count);
-
-        if (serializer.SerializationMode == SerializationMode.Write)
+        public Buffer Data { get; set; }
+        public int Len { get; set; }
+        public void Free()
         {
-            foreach (var cmd in Commands)
-            {
-                string name = cmd.GetType().Name;
-                serializer.Serialize(ref name);
-                cmd.Serialize(serializer);
-            }
+            BufferPool.Free(Data);
         }
-        else
-        {
-            for (int i = 0; i < count; i++)
-            {
-                ICommand cmd = CommandPools.Deserialize(serializer);
-                Commands.Add(cmd);
-            }
-        }
-    }*/
     }
 
     public struct GameSetupMessage : IRawMessage
     {
         public Buffer Data { get; set; }
         public int Len { get; set; }
+        public void Free()
+        {
+            BufferPool.Free(Data);
+        }
 
         // Can only be called when EntityRegistry is ready to be created
         public static void Deserialize(ISerializer serializer, out NjordSettings settings, out WorldMap.MapDataSerializable mapData, out EntityRegistry registry)

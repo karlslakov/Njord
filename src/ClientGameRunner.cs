@@ -8,7 +8,7 @@ namespace Njord
     {
         public static ClientGameRunner Instance { get; private set; }
         
-        static readonly Fix64 WaitTimeMulti = (Fix64)0.1;
+        public static readonly Fix64 WaitTimeMulti = (Fix64)0.1;
         private static bool _staticInitializersCalled = false;
 
         public List<ICommand> RoundCommands { get; } = new List<ICommand>();
@@ -140,13 +140,14 @@ namespace Njord
 
                 if (GameStartSettings.IsSinglePlayer)
                     return;
-                NjordClient.Instance.SendMessage(new CommandMessage { Command = command, Player = NjordGame.Pres.LocalPlayer });
+                NjordClient.Instance.SendMessage(new CommandMessage { Command = ICommandWrapper.Wrap(command), Player = NjordGame.Pres.LocalPlayer });
             }
         }
         public void RecievedServerCommand<T>(T command, PlayerID player) where T : ICommand
         {
             if (!command.Validate(NjordGame.Verified, player))
                 throw new Exception("oh fuck");
+
 
             NjordGame.Verified.RunCommand(command, player);
             ResetPres();
@@ -173,7 +174,7 @@ namespace Njord
             
         }
 
-        private void RegisterSystems(NjordGame game)
+        public static void RegisterSystems(NjordGame game)
         {
             game.RegisterSystem(new BuildingsSystem());
             game.RegisterSystem(new ActionsSystem());

@@ -1,11 +1,6 @@
 ﻿using Godot;
-using Godot.NativeInterop;
 using LiteNetLib;
 using LiteNetLib.Utils;
-using System.ComponentModel;
-using System.Net.Sockets;
-using System.Reflection;
-using System.Runtime.CompilerServices;
 using Unicorn;
 
 namespace Njord
@@ -33,6 +28,7 @@ namespace Njord
                 {
                     listener(message);
                 }
+                message.Free();
             }
             public void AddListener(MessageListener<T> listener)
             {
@@ -57,6 +53,7 @@ namespace Njord
                 {
                     listener(message);
                 }
+                message.Free();
             }
 
             public void AddListener(MessageListener<T> listener)
@@ -150,12 +147,7 @@ namespace Njord
             _messageHandlers[id].AddListener(listener);
         }
 
-        public void SendMessage<T>(T message) where T : IMessage
-        {
-            SendMessage(message, _net.FirstPeer.Id);
-        }
-
-        public void SendMessage<T>(T message, int peer) where T : IMessage
+        private void PrepareWriter<T>(T message) where T : IMessage
         {
             _netWriter.Reset();
             _netWriter.Put(_messageTypeIds[(typeof(T))]);
@@ -163,15 +155,9 @@ namespace Njord
             _writeSerializer.Reset();
             message.Serialize(_writeSerializer);
             _netWriter.Put(_writeSerializer.GetData(), 0, (ushort)_writeSerializer.Position);
-           
-            _net.GetPeerById(peer).Send(_netWriter, DeliveryMethod.ReliableOrdered);
-        }
-        public void SendRawMessage<T>(T message) where T : IRawMessage
-        {
-            SendRawMessage(message, _net.FirstPeer.Id);
         }
 
-        public void SendRawMessage<T>(T message, int peer) where T : IRawMessage
+        private void PrepareWriterRaw<T>(T message) where T : IRawMessage
         {
             _netWriter.Reset();
             _netWriter.Put(_messageTypeIds[(typeof(T))]);
@@ -179,8 +165,49 @@ namespace Njord
             _writeSerializer.Reset();
             IRawMessage.Serialize(ref message, _writeSerializer);
             _netWriter.Put(_writeSerializer.GetData(), 0, (ushort)_writeSerializer.Position);
+        }
 
+        public void SendMessage<T>(T message) where T : IMessage
+        {
+            SendMessage(message, _net.FirstPeer.Id);
+        }
+
+        public void SendMessage<T>(T message, int peer) where T : IMessage
+        {
+            PrepareWriter(message);
             _net.GetPeerById(peer).Send(_netWriter, DeliveryMethod.ReliableOrdered);
+            message.Free();
+        }
+
+        public void SendRawMessage<T>(T message) where T : IRawMessage
+        {
+            SendRawMessage(message, _net.FirstPeer.Id);
+        }
+
+        public void SendRawMessage<T>(T message, int peer) where T : IRawMessage
+        {
+            PrepareWriterRaw(message);
+            _net.GetPeerById(peer).Send(_netWriter, DeliveryMethod.ReliableOrdered);
+            message.Free();
+        }
+
+        public void Broadcast<T>(T message) where T :IMessage
+        {
+            PrepareWriter(message);
+            foreach (var peer in _net.ConnectedPeerList)
+            {
+                peer.Send(_netWriter, DeliveryMethod.ReliableOrdered);
+            }
+            message.Free();
+        }
+        public void BroadcastRaw<T>(T message) where T : IRawMessage
+        {
+            PrepareWriterRaw(message);
+            foreach (var peer in _net.ConnectedPeerList)
+            {
+                peer.Send(_netWriter, DeliveryMethod.ReliableOrdered);
+            }
+            message.Free();
         }
 
         public override void _Process(double delta)
