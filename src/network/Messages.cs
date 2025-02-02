@@ -130,30 +130,30 @@ namespace Njord
         public Buffer Data { get; set; }
         public int Len { get; set; }
 
-        public void Serialize(ISerializer serializer)
-        {
-            /*
-            int count = Commands.Count;
-            serializer.Serialize(ref count);
+        /*
+    public void Serialize(ISerializer serializer)
+    {
+        int count = Commands.Count;
+        serializer.Serialize(ref count);
 
-            if (serializer.SerializationMode == SerializationMode.Write)
+        if (serializer.SerializationMode == SerializationMode.Write)
+        {
+            foreach (var cmd in Commands)
             {
-                foreach (var cmd in Commands)
-                {
-                    string name = cmd.GetType().Name;
-                    serializer.Serialize(ref name);
-                    cmd.Serialize(serializer);
-                }
+                string name = cmd.GetType().Name;
+                serializer.Serialize(ref name);
+                cmd.Serialize(serializer);
             }
-            else
-            {
-                for (int i = 0; i < count; i++)
-                {
-                    ICommand cmd = CommandPools.Deserialize(serializer);
-                    Commands.Add(cmd);
-                }
-            }*/
         }
+        else
+        {
+            for (int i = 0; i < count; i++)
+            {
+                ICommand cmd = CommandPools.Deserialize(serializer);
+                Commands.Add(cmd);
+            }
+        }
+    }*/
     }
 
     public struct GameSetupMessage : IRawMessage

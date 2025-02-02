@@ -86,7 +86,7 @@ namespace Njord
         {
             foreach (var peer in _net.ConnectedPeerList)
             {
-                SendMessage(message, peer.Id); // TODO: cleanup the freeing logic, this is shit
+                SendMessage(message, peer.Id); 
             }
         }
 
@@ -123,12 +123,7 @@ namespace Njord
 
         private void OnCommand(CommandMessage message)
         {
-            foreach (var kvp in _playerToPeer)
-            {
-                if (kvp.Key == message.Player)
-                    continue;
-                SendMessage(message, kvp.Value);
-            }
+            Broadcast(message);
         }
     }
 }

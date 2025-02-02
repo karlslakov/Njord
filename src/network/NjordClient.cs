@@ -13,6 +13,7 @@ namespace Njord
             base._Ready();
 
             AddListener<GameSetupMessage>(OnGameSetupMessage);
+            AddListener<CommandMessage>(OnCommand);
 
             _net.Start();
             _net.Connect(GameStartSettings.ServerIP, Port, "test");
@@ -25,6 +26,11 @@ namespace Njord
             GameStartSettings.GameSetupData = message.Data;
             PackedScene scene = GD.Load<PackedScene>("res://main.tscn");
             GetTree().Root.AddChild(scene.Instantiate());
+        }
+
+        private void OnCommand(CommandMessage message)
+        {
+            ClientGameRunner.Instance.RecievedServerCommand(message.Command, message.Player);
         }
     }
 }

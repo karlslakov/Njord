@@ -140,8 +140,16 @@ namespace Njord
 
                 if (GameStartSettings.IsSinglePlayer)
                     return;
-                NjordClient.Instance.SendMessage(new CommandMessage { Command = command });
+                NjordClient.Instance.SendMessage(new CommandMessage { Command = command, Player = NjordGame.Pres.LocalPlayer });
             }
+        }
+        public void RecievedServerCommand<T>(T command, PlayerID player) where T : ICommand
+        {
+            if (!command.Validate(NjordGame.Verified, player))
+                throw new Exception("oh fuck");
+
+            NjordGame.Verified.RunCommand(command, player);
+            ResetPres();
         }
 
         public static string GetPlayerName(PlayerID player)
