@@ -14,8 +14,8 @@ namespace Njord
 
 
             VisibilityChanged += OnVisibilityChanged;
-            NjordGame.Pres.Dirty += OnGameDirty;
-            OnGameDirty(NjordGame.Pres);
+            ClientGameRunner.Instance.RoundCommandsUpdated += RoundCommandsUpdated;
+            RoundCommandsUpdated();
         }
 
         private void OnVisibilityChanged()
@@ -23,7 +23,7 @@ namespace Njord
             
         }
 
-        private void OnGameDirty(NjordGame game)
+        private void RoundCommandsUpdated()
         {
             using (BeginUpdate())
             {
@@ -44,7 +44,7 @@ namespace Njord
         {
             CommandItemController commandItem = _commandItem.Instantiate<CommandItemController>();
 
-            return Element.Create(commandItem, (ICommand command, int index) =>
+            return Element.Create(commandItem, (ICommandWrapper command, int index) =>
             {
                 commandItem.Update(command, index);
             });

@@ -10,6 +10,8 @@ namespace Njord
 
         Type CommandType { get; }
 
+        string Describe(NjordGame game);
+
         public static ICommandWrapper Wrap<T>(T command) where T : ICommand
         {
             var wrapper = Pool<CommandWrapper<T>>.Get();
@@ -52,10 +54,22 @@ namespace Njord
         {
             return Value.Validate(game, asPlayer);
         }
+
+        public string Describe(NjordGame game)
+        {
+            return CommandDescriber.Describe(game, Value);
+        }
     }
-    public class CommandList
+    public class CommandList : ISerializable
     {
         private List<ICommandWrapper> _internalList;
+
+        public ICommandWrapper this[int index]
+        {
+            get { return _internalList[index]; }
+        }
+
+        public int Count => _internalList.Count;
 
         public CommandList()
         {
@@ -68,6 +82,10 @@ namespace Njord
             wrapper.Value = item;
             _internalList.Add(wrapper);
         }
+        public void Add(ICommandWrapper item)
+        {
+            _internalList.Add(item.ReWrap());
+        }
 
         public void Clear()
         {
@@ -76,6 +94,37 @@ namespace Njord
                 x.FreeToPool();
             }
             _internalList.Clear();
+        }
+
+        public void DeleteAfter(int index)
+        {
+            _internalList.RemoveRange(index, _internalList.Count - index);
+        }
+
+        public void Serialize(ISerializer serializer)
+        {
+            if (serializer.SerializationMode == SerializationMode.Write)
+            {
+                int len = _internalList.Count;
+                serializer.Serialize(ref len);
+                for (int i = 0; i < len; i++)
+                {
+                    var x = _internalList[i];
+                    CommandFactories.Serialize(ref x, serializer);
+                }
+            }
+            else
+            {
+                int len = 0;
+                serializer.Serialize(ref len);
+                _internalList.Clear();
+                for (int i = 0; i < len; i++)
+                {
+                    ICommandWrapper wrapper = default;
+                    CommandFactories.Serialize(ref wrapper, serializer);
+                    _internalList.Add(wrapper);
+                }
+            }
         }
     }
 }

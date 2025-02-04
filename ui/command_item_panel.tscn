@@ -1,14 +1,65 @@
-[gd_scene load_steps=2 format=3 uid="uid://drxtktaracsmp"]
+[gd_scene load_steps=3 format=3 uid="uid://drxtktaracsmp"]
 
 [ext_resource type="Script" path="res://src/ui/CommandItemController.cs" id="1_ru31a"]
 
-[node name="CommandItemPanel" type="Panel"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wm22i"]
+bg_color = Color(0.431373, 0.305882, 0.227451, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+expand_margin_left = 2.0
+expand_margin_top = 2.0
+expand_margin_right = 2.0
+expand_margin_bottom = 2.0
+
+[node name="CommandItem" type="MarginContainer"]
 custom_minimum_size = Vector2(100, 50)
 offset_right = 100.0
 offset_bottom = 50.0
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
 script = ExtResource("1_ru31a")
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
 
-[node name="UndoButton" type="Button" parent="."]
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wm22i")
+
+[node name="MarginContainer" type="MarginContainer" parent="Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="Control" type="Control" parent="Panel/MarginContainer"]
+layout_mode = 2
+
+[node name="DescriptionLabel" type="Label" parent="Panel/MarginContainer/Control"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 118.0
+grow_vertical = 2
+text = "Command Text"
+vertical_alignment = 1
+
+[node name="UndoButton" type="Button" parent="Panel/MarginContainer/Control"]
 layout_mode = 1
 anchors_preset = 11
 anchor_left = 1.0
@@ -19,13 +70,4 @@ grow_horizontal = 0
 grow_vertical = 2
 text = "Undo"
 
-[node name="DescriptionLabel" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = 9
-anchor_bottom = 1.0
-offset_right = 118.0
-grow_vertical = 2
-text = "Command Text"
-vertical_alignment = 1
-
-[connection signal="pressed" from="UndoButton" to="." method="OnUndoPressed"]
+[connection signal="pressed" from="Panel/MarginContainer/Control/UndoButton" to="." method="OnUndoPressed"]

@@ -11,8 +11,10 @@ namespace Njord
         public static readonly Fix64 WaitTimeMulti = (Fix64)0.1;
         private static bool _staticInitializersCalled = false;
 
-        public List<ICommand> RoundCommands { get; } = new List<ICommand>();
+        public CommandList RoundCommands { get; } = new CommandList();
         private bool _isStarted = false;
+
+        public event Action RoundCommandsUpdated;
 
         public static readonly NjordSettings DefaultSettings = new NjordSettings
         {
@@ -134,13 +136,15 @@ namespace Njord
                 {
                     RoundCommands.Add(command);
                     NjordGame.Pres.RunCommand(command, NjordGame.Pres.LocalPlayer);
+                    RoundCommandsUpdated?.Invoke();
                     return;
                 }
                 NjordGame.Pres.RunCommand(command, NjordGame.Pres.LocalPlayer);
 
                 if (GameStartSettings.IsSinglePlayer)
-                    return;
-                NjordClient.Instance.SendMessage(new CommandMessage { Command = ICommandWrapper.Wrap(command), Player = NjordGame.Pres.LocalPlayer });
+                    NjordGame.Verified.RunCommand(command, NjordGame.Verified.LocalPlayer);
+                else
+                    NjordClient.Instance.SendMessage(new CommandMessage { Command = ICommandWrapper.Wrap(command), Player = NjordGame.Pres.LocalPlayer });
             }
         }
         public void RecievedServerCommand<T>(T command, PlayerID player) where T : ICommand
@@ -151,6 +155,7 @@ namespace Njord
 
             NjordGame.Verified.RunCommand(command, player);
             ResetPres();
+            RoundCommandsUpdated?.Invoke();
         }
 
         public static string GetPlayerName(PlayerID player)
@@ -160,12 +165,13 @@ namespace Njord
 
         public void Undo(int index)
         {
+            RoundCommands.DeleteAfter(index);
             ResetPres();
             for (int i = 0; i < index; i++)
             {
                 NjordGame.Pres.RunCommand(RoundCommands[i], NjordGame.Pres.LocalPlayer);
             }
-            RoundCommands.RemoveRange(index, RoundCommands.Count - index);
+            RoundCommandsUpdated?.Invoke();
         }
 
 

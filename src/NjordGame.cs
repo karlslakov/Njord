@@ -25,6 +25,7 @@ namespace Njord
         public TagRegistry TagRegistry { get {  return _tagRegistry; } }
         public PlayerID LocalPlayer { get; }
         public WorldMap Map { get { return _worldMap; } }
+        public CommandList CommandHistory { get; }
 
 
         public event Action<NjordGame> Dirty;
@@ -35,6 +36,7 @@ namespace Njord
 
             DeltaTime = settings.DeltaTime;
 
+            CommandHistory = new CommandList();
             _registry = new EntityRegistry(settings.MaxEntities);
             _services = new ServiceContainer();
             _tagRegistry = loadDeps.TagRegistry;
@@ -80,6 +82,14 @@ namespace Njord
 
         public void RunCommand<T>(T command, PlayerID player) where T : ICommand
         {
+            CommandHistory.Add(command);
+            command.Execute(this, player);
+            Clean();
+        }
+
+        public void RunCommand(ICommandWrapper command, PlayerID player)
+        {
+            CommandHistory.Add(command);
             command.Execute(this, player);
             Clean();
         }
@@ -136,8 +146,9 @@ namespace Njord
 
         public void Serialize(ISerializer serializer)
         {
-            // Only serialize Registry
+            // GameState is Registry + CommandHistory -- don't serialize assets, etc.
             Registry.Serialize(serializer);
+            CommandHistory.Serialize(serializer);
         }
 
         public T GetService<T>()
