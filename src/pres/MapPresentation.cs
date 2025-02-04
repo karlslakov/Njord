@@ -130,7 +130,6 @@ namespace Njord
             ZoomCamera(scroll, _zoomSpeedMouse);
         }
 
-
         void PanCamera(Vector2 newPanPosition)
         {
             // Determine how much to move the camera
