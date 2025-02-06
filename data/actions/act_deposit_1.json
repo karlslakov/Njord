@@ -1,0 +1,9 @@
+{
+	"asset_type": "entity_blueprint",
+	"components": {
+		"place_deposit_action": {
+			"radius": 1,
+			"cost_per_tile": 200
+		}
+	}
+}

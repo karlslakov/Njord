@@ -5,10 +5,12 @@ namespace Njord
 {
     public partial class ChooseActionPanelController : MultiPanel<ChooseActionPanelController.PanelState>
 	{
+		static readonly string _buildBuildingButton = "Build Building";
+
         public enum PanelState
         {
             BuildingsPanel,
-			OwnedPropertyPanel,
+			MainPanel,
 			BuildingInfoPanel
         }
 
@@ -28,9 +30,56 @@ namespace Njord
             OnGameDirty(NjordGame.Pres);
         }
 
+		private void PopulateMain(NjordGame game, MapPosition pos)
+		{
+			var mainPanel = GetPanel<DynamicContentContainerString>(PanelState.MainPanel);
+            PlayerID tileOwner = PropertySystem.GetOwner(game, pos);
+
+            using (mainPanel.BeginUpdate())
+			{
+				if (tileOwner == game.LocalPlayer)
+				{
+					if (mainPanel.Key(_buildBuildingButton, out var element, out var addFunc))
+					{
+                        Button button = new Button();
+						button.Name = _buildBuildingButton;
+                        button.SizeFlagsHorizontal = SizeFlags.Fill;
+                        button.Text = _buildBuildingButton;
+						button.Pressed += BuildPressed;
+                        addFunc.Add(Element.Create(button));
+                    }
+				}
+
+				if (!tileOwner.HasValue())
+				{
+					var view = game.Registry.View<ActionComponent, PlaceDepositActionComponent>();
+					while (view.NextC(out var actionEntity, out var _, out var placeDepositActionComponent))
+					{
+						string x = "buy " + placeDepositActionComponent.Radius;
+
+						if (mainPanel.Key(x, out var element, out var addFunc))
+						{
+							Button button = new Button();
+							button.Name = x;
+							button.SizeFlagsHorizontal = SizeFlags.Fill;
+							button.Text = x;
+							button.Pressed += () => OnPlaceDepositClicked(actionEntity);
+							addFunc.Add(Element.Create(button));
+						}
+					}
+				}
+            }
+		}
+
+		private void OnPlaceDepositClicked(EntityId actionEntity)
+		{
+            TakeActionCommand command = new TakeActionCommand { Action = actionEntity, Targets = new ActionTargets(SelectedTilePanelController.SelectedTile) };
+            ClientGameRunner.Instance.RunCommand(command);
+        }
+
         public override void SetActive(PanelState value)
         {
-			_backButton.Visible = value != PanelState.OwnedPropertyPanel;
+			_backButton.Visible = value != PanelState.MainPanel;
             base.SetActive(value);
         }
 
@@ -39,16 +88,8 @@ namespace Njord
 			if (!Visible)
 				return;
 
-			NjordGame game = NjordGame.Pres;
-			PlayerID tileOwner = PropertySystem.GetOwner(game, pos);
-            if (tileOwner == game.LocalPlayer)
-            {
-				SetActive(PanelState.OwnedPropertyPanel);
-            }
-			else
-			{
-				SetActive(PanelState.OwnedPropertyPanel);
-			}
+            SetActive(PanelState.MainPanel);
+			PopulateMain(NjordGame.Pres, pos);
         }
 
         public void OnGameDirty(NjordGame game)
@@ -101,7 +142,7 @@ namespace Njord
 
 		public void BackPressed()
 		{
-			SetActive(PanelState.OwnedPropertyPanel);
+			SetActive(PanelState.MainPanel);
 		}
 	}
 }

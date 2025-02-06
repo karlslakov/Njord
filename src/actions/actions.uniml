@@ -13,6 +13,11 @@ component BuildBuildingActionComponent {
 	AssetID Building;
 }
 
+component PlaceDepositActionComponent {
+	Int Radius;
+	Fix64 CostPerTile;
+}
+
 component CostComponent {
 	Entity ResourceEntity;
 }

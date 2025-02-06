@@ -1,10 +1,10 @@
 [gd_scene load_steps=6 format=3 uid="uid://ui48ynbvrwot"]
 
-[ext_resource type="Script" path="res://src/ui/SelectedTilePanelController.cs" id="1_yx5i3"]
-[ext_resource type="Script" path="res://src/ui/FactionSelectController.cs" id="2_ed3ha"]
-[ext_resource type="Script" path="res://src/ui/ChooseActionPanelController.cs" id="3_0jbu8"]
+[ext_resource type="Script" path="res://src/ui/selectedtilepanel/SelectedTilePanelController.cs" id="1_y7b74"]
+[ext_resource type="Script" path="res://src/ui/selectedtilepanel/FactionSelectController.cs" id="2_3ncii"]
+[ext_resource type="Script" path="res://src/ui/selectedtilepanel/ChooseActionPanelController.cs" id="3_xptiq"]
 [ext_resource type="Script" path="res://src/ui/controls/DynamicContentContainerString.cs" id="4_o4wm8"]
-[ext_resource type="Script" path="res://src/ui/BuildingInfoPanelController.cs" id="5_wq36w"]
+[ext_resource type="Script" path="res://src/ui/selectedtilepanel/BuildingInfoPanelController.cs" id="5_2pkp7"]
 
 [node name="SelectedTilePanel" type="Panel"]
 anchors_preset = -1
@@ -15,7 +15,7 @@ anchor_bottom = 0.9
 offset_left = -100.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_yx5i3")
+script = ExtResource("1_y7b74")
 metadata/_edit_vertical_guides_ = [276.0]
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
@@ -54,7 +54,7 @@ offset_top = 165.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
-script = ExtResource("2_ed3ha")
+script = ExtResource("2_3ncii")
 
 [node name="FactionsContainer" type="TabContainer" parent="MarginContainer/Container/FactionSelect"]
 layout_mode = 1
@@ -103,26 +103,26 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = 165.0
 grow_horizontal = 2
-script = ExtResource("3_0jbu8")
+script = ExtResource("3_xptiq")
 
-[node name="OwnedPropertyPanel" type="VBoxContainer" parent="MarginContainer/Container/ChooseActionsPanel"]
-visible = false
+[node name="MainPanel" type="Panel" parent="MarginContainer/Container/ChooseActionsPanel"]
 layout_mode = 2
 offset_right = 378.0
 offset_bottom = 343.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("4_o4wm8")
 
-[node name="Build Button" type="Button" parent="MarginContainer/Container/ChooseActionsPanel/OwnedPropertyPanel"]
-layout_mode = 2
-text = "Build Building"
-
-[node name="Sell Button" type="Button" parent="MarginContainer/Container/ChooseActionsPanel/OwnedPropertyPanel"]
-layout_mode = 2
-text = "Blerp
-"
+[node name="Content" type="VBoxContainer" parent="MarginContainer/Container/ChooseActionsPanel/MainPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="BuildingsPanel" type="Panel" parent="MarginContainer/Container/ChooseActionsPanel"]
+visible = false
 layout_mode = 2
 offset_right = 378.0
 offset_bottom = 343.0
@@ -144,12 +144,13 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="BuildingInfoPanel" type="Panel" parent="MarginContainer/Container/ChooseActionsPanel"]
+visible = false
 layout_mode = 0
 offset_right = 378.0
 offset_bottom = 343.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("5_wq36w")
+script = ExtResource("5_2pkp7")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel"]
 layout_mode = 1
@@ -203,7 +204,6 @@ offset_right = 25.0
 grow_horizontal = 0
 text = "X"
 
-[connection signal="pressed" from="MarginContainer/Container/ChooseActionsPanel/OwnedPropertyPanel/Build Button" to="MarginContainer/Container/ChooseActionsPanel" method="BuildPressed"]
 [connection signal="pressed" from="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer/Build" to="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel" method="OnBuildPressed"]
 [connection signal="pressed" from="MarginContainer/Container/ChooseActionsPanel/Back Button" to="MarginContainer/Container/ChooseActionsPanel" method="BackPressed"]
 [connection signal="pressed" from="Button" to="." method="_exitClicked"]

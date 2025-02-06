@@ -92,6 +92,10 @@ namespace Njord
             get { return _type; }
         }
 
+        public MapPosition Position => (MapPosition)this;
+        public AssetID Asset => (AssetID)this;
+        public PlayerID Player => (PlayerID)this;
+
         public void Serialize(ISerializer serializer)
         {
             if (serializer.SerializationMode == SerializationMode.Write)

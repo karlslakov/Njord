@@ -61,6 +61,31 @@ namespace Njord
         }
     }
     public partial class BuildBuildingActionComponentBlueprint : BuildBuildingActionComponentBlueprintBase { }
+    public unsafe partial struct PlaceDepositActionComponent : IComponent
+    {
+        public int Radius;
+        public Fix64 CostPerTile;
+        public void Serialize(ISerializer serializer)
+        {
+            serializer.Serialize(ref Radius);
+            serializer.Serialize(ref CostPerTile);
+        }
+    }
+    public partial class PlaceDepositActionComponentBlueprintBase : IBlueprintSchema
+    {
+        protected PlaceDepositActionComponent _placeDepositActionComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _placeDepositActionComponent.Radius = json.GetProperty("radius").GetInt32();
+            _placeDepositActionComponent.CostPerTile = (Fix64)json.GetProperty("cost_per_tile").GetDecimal();
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _placeDepositActionComponent);
+        }
+    }
+    public partial class PlaceDepositActionComponentBlueprint : PlaceDepositActionComponentBlueprintBase { }
     public unsafe partial struct CostComponent : IComponent
     {
         public EntityId ResourceEntity;
@@ -755,6 +780,28 @@ namespace Njord
         }
     }
     public partial class OwnedPropertyComponentBlueprint : OwnedPropertyComponentBlueprintBase { }
+    public unsafe partial struct DepositComponent : IComponent
+    {
+        public Fix64 RefundValue;
+        public void Serialize(ISerializer serializer)
+        {
+            serializer.Serialize(ref RefundValue);
+        }
+    }
+    public partial class DepositComponentBlueprintBase : IBlueprintSchema
+    {
+        protected DepositComponent _depositComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _depositComponent.RefundValue = (Fix64)json.GetProperty("refund_value").GetDecimal();
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _depositComponent);
+        }
+    }
+    public partial class DepositComponentBlueprint : DepositComponentBlueprintBase { }
     public class NjordResourceAssetBase : IAsset
     {
         public AssetID AssetID { get; set; }
@@ -876,6 +923,7 @@ namespace Njord
             int index = ComponentId.NumComponents;
             ComponentId<ActionComponent>.Initialize(index++);
             ComponentId<BuildBuildingActionComponent>.Initialize(index++);
+            ComponentId<PlaceDepositActionComponent>.Initialize(index++);
             ComponentId<CostComponent>.Initialize(index++);
             ComponentId<ActionPredicatesComponent>.Initialize(index++);
             ComponentId<ActionPredicateChildComponent>.Initialize(index++);
@@ -897,6 +945,7 @@ namespace Njord
             ComponentId<PlayerComponent>.Initialize(index++);
             ComponentId<OwnedByPlayerComponent>.Initialize(index++);
             ComponentId<OwnedPropertyComponent>.Initialize(index++);
+            ComponentId<DepositComponent>.Initialize(index++);
             ComponentId<ResourceStoreChildComponent>.Initialize(index++);
             ComponentId<ResourceMarketComponent>.Initialize(index++);
             ComponentId<ResetOnRoundEndComponent>.Initialize(index++);
@@ -908,6 +957,7 @@ namespace Njord
         {
             BlueprintSchemaFactories.AddFactory("action", () => new ActionComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("build_building_action", () => new BuildBuildingActionComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("place_deposit_action", () => new PlaceDepositActionComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("cost", () => new CostComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("action_predicates", () => new ActionPredicatesComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("action_predicate_child", () => new ActionPredicateChildComponentBlueprint());
@@ -936,6 +986,7 @@ namespace Njord
             BlueprintSchemaFactories.AddFactory("owned_by_player", () => new OwnedByPlayerComponentBlueprint());
             AssetFactories.AddFactory("predicate", () => new Predicate());
             BlueprintSchemaFactories.AddFactory("owned_property", () => new OwnedPropertyComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("deposit", () => new DepositComponentBlueprint());
             AssetFactories.AddFactory("njord_resource", () => new NjordResource());
             BlueprintSchemaFactories.AddFactory("resource_store_child", () => new ResourceStoreChildComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("resource_market", () => new ResourceMarketComponentBlueprint());

@@ -5,7 +5,7 @@ namespace Njord
 {
     public partial class PropertyPresentation : Node
     {
-        private Dictionary<EntityId, Sprite2D> _propertyCircles = new Dictionary<EntityId, Sprite2D>();
+        private Dictionary<EntityId, Node2D> _propertyCircles = new Dictionary<EntityId, Node2D>();
         private List<EntityId> _destroyedPropertyScratchpad = new List<EntityId>();
 
         private MapPresentation _mapPresentation;
@@ -34,19 +34,26 @@ namespace Njord
 
                 MapPositionComponent positionComponent = game.Registry.GetComponent<MapPositionComponent>(entity);
                 OwnedByPlayerComponent ownershipComponent = game.Registry.GetComponent<OwnedByPlayerComponent>(entity);
+                Color color = PlayerColors.GetColor(ownershipComponent.Owner);
+
+                if (game.Registry.HasComponent<DepositComponent>(entity))
+                {
+                    color = color.Lightened(0.2f);
+                    color.A *= 0.8f;
+                }
 
                 Sprite2D propertySprite = new Sprite2D();
-                propertySprite.Modulate = PlayerColors.GetColor(ownershipComponent.Owner);
+                propertySprite.Modulate = color;
                 propertySprite.Texture = _propertyTex;
                 propertySprite.Position = _mapPresentation.MapToLocal(positionComponent.Position);
                 AddChild(propertySprite);
                 _propertyCircles.Add(entity, propertySprite);
-            }
+            }           
 
-            foreach (var destroyedBuilding in _destroyedPropertyScratchpad)
+            foreach (var destroyedProperty in _destroyedPropertyScratchpad)
             {
-                _propertyCircles[destroyedBuilding].QueueFree();
-                _propertyCircles.Remove(destroyedBuilding);
+                _propertyCircles[destroyedProperty].QueueFree();
+                _propertyCircles.Remove(destroyedProperty);
             }
             _destroyedPropertyScratchpad.Clear();
         }

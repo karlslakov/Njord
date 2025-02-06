@@ -26,6 +26,16 @@ namespace Njord
                     game.Registry.AddComponent(actionEntity, new ActionPredicatesComponent { Head =  predicateChild });
                 }
             }
+
+            var blueprints = game.Assets.FindAssetsOfType<EntityBlueprint>();
+            foreach (var blueprint in blueprints)
+            {
+                if (blueprint.TryFindSchema<PlaceDepositActionComponentBlueprint>(out _))
+                {
+                    EntityId entity = blueprint.CreateEntity(game);
+                    game.Registry.AddComponent(entity, new ActionComponent { });
+                }
+            }
         }
 
         public static unsafe bool ValidateAction(NjordGame game, EntityId actionEntity, PlayerID asPlayer, in ActionTargets targets)
@@ -42,7 +52,11 @@ namespace Njord
             {
                 BuildBuilding(game, actionEntity, asPlayer, targets);
             }
-           
+            if (game.Registry.HasComponent<PlaceDepositActionComponent>(actionEntity))
+            {
+                PlaceDeposit(game, actionEntity, asPlayer, targets, *player);
+            }
+
             if (game.Registry.HasComponent<CostComponent>(actionEntity))
             {
                 CostComponent costComponent = game.Registry.GetComponent<CostComponent>(actionEntity);
@@ -59,6 +73,24 @@ namespace Njord
             EntityId buildingEntity = game.CreateEntity(actionComponent.Building);
             game.Registry.AddComponent(buildingEntity, new OwnedByPlayerComponent { Owner = asPlayer });
             game.Registry.AddComponent(buildingEntity, new MapPositionComponent { Position = targets[0] });
+        }
+
+        private static unsafe void PlaceDeposit(NjordGame game, EntityId actionEntity, PlayerID asPlayer, in ActionTargets targets, PlayerComponent playerComponent)
+        {
+            var actionComponent = game.Registry.GetComponent<PlaceDepositActionComponent>(actionEntity);
+
+            var iter = targets[0].Position.GetWithinRadius(actionComponent.Radius);
+            while (iter.Next(out var pos))
+            {
+                EntityId depositEntity = game.Registry.CreateEntity();
+                game.Registry.AddComponent(depositEntity, new OwnedByPlayerComponent { Owner = asPlayer });
+                game.Registry.AddComponent(depositEntity, new MapPositionComponent { Position = pos });
+                game.Registry.AddComponent(depositEntity, new OwnedPropertyComponent { });
+                game.Registry.AddComponent(depositEntity, new DepositComponent { RefundValue = actionComponent.CostPerTile });
+
+                ResourceUtils.RemoveResource(game, playerComponent.ResourceEntity, ResourceConstants.Money, actionComponent.CostPerTile);
+            }
+
         }
     }
 }

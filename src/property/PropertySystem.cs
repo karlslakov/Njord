@@ -10,7 +10,7 @@ namespace Njord
         {
             _propertyMap.Clear();
 
-            var view = game.Registry.View<OwnedPropertyComponent, MapPositionComponent, OwnedByPlayerComponent>();
+            var view = game.Registry.View<OwnedPropertyComponent, MapPositionComponent, OwnedByPlayerComponent>(exclude: ComponentSet.Create<DepositComponent>());
             while (view.NextC(out EntityId entity, out var _, out var positionComponent, out var ownedByPlayerComponent))
             {
                 _propertyMap.Add(positionComponent.Position, entity);

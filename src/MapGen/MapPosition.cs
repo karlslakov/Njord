@@ -165,7 +165,7 @@ namespace Njord
                 }
                 pos = _origin + new MapPosition(_q, _r);
                 _r++;
-                if (_r >= Math.Min(_radius, _radius - _q))
+                if (_r > Math.Min(_radius, _radius - _q))
                 {
                     _q++;
                     _r = Math.Max(-_radius, -_radius - _q);

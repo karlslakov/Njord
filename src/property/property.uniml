@@ -1,3 +1,7 @@
 component OwnedPropertyComponent {
 	
 }
+
+component DepositComponent {
+	Fix64 RefundValue;
+}
