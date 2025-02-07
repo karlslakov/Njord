@@ -14,6 +14,8 @@ namespace Njord
 
             AddListener<GameSetupMessage>(OnGameSetupMessage);
             AddListener<CommandMessage>(OnCommand);
+            AddListener<CommandListMessage>(OnCommandList);
+            AddListener<RoundEndMessage>(OnRoundEnd);
 
             _net.Start();
             _net.Connect(GameStartSettings.ServerIP, Port, "test");
@@ -32,6 +34,21 @@ namespace Njord
         private void OnCommand(CommandMessage message)
         {
             ClientGameRunner.Instance.RecievedServerCommand(message.Command, message.Player);
+        }
+
+        private void OnCommandList(CommandListMessage message)
+        {
+            for (int i = 0; i < message.Commands.Count; i++)
+            {
+                NjordGame.Verified.RunCommand(message.Commands[i], message.Player);
+            }
+        }
+
+        private void OnRoundEnd(RoundEndMessage message)
+        {
+            NjordGame.Verified.RoundEnd();
+            NjordGame.Verified.RoundStart();
+            ClientGameRunner.Instance.ResetPres();
         }
     }
 }

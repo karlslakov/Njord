@@ -2,7 +2,7 @@
 
 namespace Njord
 {
-    public interface ICommandWrapper : IFreeable, ICommand
+    public interface ICommandWrapper : IFreeable, ISerializable
     {
         void FreeToPool();
 
@@ -11,6 +11,10 @@ namespace Njord
         Type CommandType { get; }
 
         string Describe(NjordGame game);
+
+        void Execute(NjordGame game, PlayerID asPlayer);
+
+        bool Validate(NjordGame game, PlayerID asPlayer);
 
         public static ICommandWrapper Wrap<T>(T command) where T : ICommand
         {
@@ -24,6 +28,12 @@ namespace Njord
     {
         public T Value;
         public Type CommandType => typeof(T);
+
+        public CommandWrapper()
+        {
+            if (typeof(T) == typeof(ICommandWrapper))
+                throw new Exception();
+        }
 
         public void Execute(NjordGame game, PlayerID asPlayer)
         {
@@ -60,7 +70,7 @@ namespace Njord
             return CommandDescriber.Describe(game, Value);
         }
     }
-    public class CommandList : ISerializable
+    public class CommandList : ISerializable, IFreeable
     {
         private List<ICommandWrapper> _internalList;
 
@@ -75,7 +85,22 @@ namespace Njord
         {
             _internalList = new List<ICommandWrapper>();
         }
-        
+
+        public CommandList(CommandList other)
+        {
+            _internalList = new List<ICommandWrapper>(other.Count);
+            AddRange(other);
+        }
+
+        public CommandList AddRange(CommandList other)
+        {            
+            foreach (var wrapper in other._internalList)
+            {
+                _internalList.Add(wrapper.ReWrap());
+            }
+            return this;
+        }
+
         public void Add<T>(T item) where T : ICommand
         {
             var wrapper = Pool<CommandWrapper<T>>.Get();
@@ -125,6 +150,11 @@ namespace Njord
                     _internalList.Add(wrapper);
                 }
             }
+        }
+
+        public void Free()
+        {
+            Clear();
         }
     }
 }

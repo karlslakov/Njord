@@ -147,7 +147,26 @@ namespace Njord
                     NjordClient.Instance.SendMessage(new CommandMessage { Command = ICommandWrapper.Wrap(command), Player = NjordGame.Pres.LocalPlayer });
             }
         }
-        public void RecievedServerCommand<T>(T command, PlayerID player) where T : ICommand
+
+        public void RunCommand(EndTurnCommand command)
+        {
+            if (GameStateSystem.GetGameState(NjordGame.Pres) == GameState.ActiveRound)
+            {
+                if (GameStartSettings.IsSinglePlayer)
+                {
+                    RoundCommands.Clear();
+                    RoundCommandsUpdated?.Invoke();
+                    NjordGame.Pres.RunCommand(command, NjordGame.Pres.LocalPlayer);
+                    return;
+                }
+
+                NjordClient.Instance.SendMessage(new CommandListMessage { Commands = Pool<CommandList>.Get().AddRange(RoundCommands), Player = NjordGame.Pres.LocalPlayer });
+                RoundCommands.Clear();
+                RoundCommandsUpdated?.Invoke();
+            }
+        }
+
+        public void RecievedServerCommand(ICommandWrapper command, PlayerID player)
         {
             if (!command.Validate(NjordGame.Verified, player))
                 throw new Exception("oh fuck");

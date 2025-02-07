@@ -126,14 +126,30 @@ namespace Njord
         }
     }
 
-    public struct CommandListMessage : IRawMessage
+    public struct CommandListMessage : IMessage
     {
-        public Buffer Data { get; set; }
-        public int Len { get; set; }
+        public CommandList Commands;
+        public PlayerID Player;
         public void Free()
         {
-            BufferPool.Free(Data);
+            Commands.Clear();
         }
+
+        public void Serialize(ISerializer serializer)
+        {
+            if (Commands == null) {
+                Commands = Pool<CommandList>.Get();
+            }
+
+            Player.Serialize(serializer);
+            Commands.Serialize(serializer);
+        }
+    }
+
+    public struct RoundEndMessage : IMessage
+    {
+        public void Free() { }
+        public void Serialize(ISerializer serializer) { }
     }
 
     public struct ServerUpdateGamestateMessage : IRawMessage

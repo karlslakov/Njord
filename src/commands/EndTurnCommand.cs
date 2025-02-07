@@ -6,10 +6,7 @@ namespace Njord
     {
         public unsafe void Execute(NjordGame game, PlayerID asPlayer)
         {
-            game.RoundEnd();
-            game.RoundStart();
-
-            game.SetDirty();
+           
         }
 
         public void Serialize(ISerializer serializer)

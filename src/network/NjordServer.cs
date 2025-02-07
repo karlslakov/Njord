@@ -35,6 +35,9 @@ namespace Njord
 
         private bool _started = false;
 
+
+        private Dictionary<PlayerID, CommandList> _roundCommands = new Dictionary<PlayerID, CommandList>();
+
         public override void _Ready()
         {
             base._Ready();
@@ -48,6 +51,7 @@ namespace Njord
 
             AddListener<ReadyToStartMessage>(OnReady);
             AddListener<CommandMessage>(OnCommand);
+            AddListener<CommandListMessage>(OnCommands);
 
             // 1. Run unicorn intializers
             if (!_staticInitializersCalled)
@@ -134,6 +138,28 @@ namespace Njord
                 message.Command.Execute(_game, message.Player);
                 CommandMessage copy = new CommandMessage { Command = message.Command.ReWrap(), Player = message.Player };
                 Broadcast(copy);
+            }
+        }
+
+        private void OnCommands(CommandListMessage message)
+        {
+            _roundCommands.Add(message.Player, Pool<CommandList>.Get().AddRange(message.Commands));
+
+            if (_roundCommands.Count == _settings.NumPlayers)
+            {
+                foreach (var kvp in _roundCommands)
+                {
+                    for (int i = 0; i < kvp.Value.Count; i++)
+                    {
+                        kvp.Value[i].Execute(_game, kvp.Key);
+                    }
+                    Broadcast(new CommandListMessage { Commands = kvp.Value, Player = kvp.Key });
+                }
+                _game.RoundEnd();
+                _game.RoundStart();
+
+                Broadcast(new RoundEndMessage());
+                _roundCommands.Clear();
             }
         }
 
