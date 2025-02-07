@@ -3,7 +3,7 @@
 	"components": {
 		"place_deposit_action": {
 			"radius": 2,
-			"cost_per_tile": 100
+			"cost_per_tile": 300
 		}
 	}
 }

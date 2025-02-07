@@ -55,20 +55,36 @@ namespace Njord
 					var view = game.Registry.View<ActionComponent, PlaceDepositActionComponent>();
 					while (view.NextC(out var actionEntity, out var _, out var placeDepositActionComponent))
 					{
-						string x = "buy " + placeDepositActionComponent.Radius;
+						string key = "property_" + placeDepositActionComponent.Radius;
 
-						if (mainPanel.Key(x, out var element, out var addFunc))
+						if (mainPanel.Key(key, out var element, out var addFunc))
 						{
 							Button button = new Button();
-							button.Name = x;
+							button.Name = key;
 							button.SizeFlagsHorizontal = SizeFlags.Fill;
-							button.Text = x;
+							button.Text = GenerateTextForProperty(placeDepositActionComponent);
 							button.Pressed += () => OnPlaceDepositClicked(actionEntity);
 							addFunc.Add(Element.Create(button));
 						}
 					}
 				}
             }
+		}
+
+		private static string GenerateTextForProperty(PlaceDepositActionComponent actionComponent)
+		{
+			// ring of radius 0 has 1 tile
+			// ring of radius 1 has 6, 2->12, 3->18, etc.
+			// area = 1 + 6 + 12 + 18...
+			// = 1 + 6(1 + 2 + 3 ...) = 1 + 6n(n+1)/2
+			int numTiles = 1 + 3 * actionComponent.Radius * (actionComponent.Radius + 1);
+
+			Fix64 cost = actionComponent.CostPerTile * (Fix64)numTiles;
+			switch (actionComponent.Radius)
+			{
+				case 0: return $"Place deposit on this tile ({cost.ToCurrencyString()})";
+				default: return $"Place {actionComponent.Radius} radius deposit\n around this tile ({cost.ToCurrencyString()})";
+			}
 		}
 
 		private void OnPlaceDepositClicked(EntityId actionEntity)
