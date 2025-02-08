@@ -154,9 +154,19 @@ namespace Njord
             {
                 if (GameStartSettings.IsSinglePlayer)
                 {
+                    for (int i = 0; i < RoundCommands.Count; i++)
+                    {
+                        NjordGame.Verified.RunCommand(RoundCommands[i], NjordGame.Verified.LocalPlayer);
+                    }
+                    NjordGame.Verified.RunCommand(command, NjordGame.Verified.LocalPlayer);
+                    NjordGame.Verified.RoundEnd();
+                    NjordGame.Verified.RoundStart();
+
                     RoundCommands.Clear();
                     RoundCommandsUpdated?.Invoke();
-                    NjordGame.Pres.RunCommand(command, NjordGame.Pres.LocalPlayer);
+
+                    ResetPres();
+                    
                     return;
                 }
 

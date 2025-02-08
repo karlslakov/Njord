@@ -4,4 +4,5 @@ component OwnedPropertyComponent {
 
 component DepositComponent {
 	Fix64 RefundValue;
+	Fix64 MortageAmount;
 }

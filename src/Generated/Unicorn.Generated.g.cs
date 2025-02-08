@@ -783,9 +783,11 @@ namespace Njord
     public unsafe partial struct DepositComponent : IComponent
     {
         public Fix64 RefundValue;
+        public Fix64 MortageAmount;
         public void Serialize(ISerializer serializer)
         {
             serializer.Serialize(ref RefundValue);
+            serializer.Serialize(ref MortageAmount);
         }
     }
     public partial class DepositComponentBlueprintBase : IBlueprintSchema
@@ -795,6 +797,7 @@ namespace Njord
         public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
             _depositComponent.RefundValue = (Fix64)json.GetProperty("refund_value").GetDecimal();
+            _depositComponent.MortageAmount = (Fix64)json.GetProperty("mortage_amount").GetDecimal();
         }
         public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
         {

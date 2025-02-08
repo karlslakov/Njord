@@ -52,19 +52,22 @@ namespace Njord
 
 				if (!tileOwner.HasValue())
 				{
-					var view = game.Registry.View<ActionComponent, PlaceDepositActionComponent>();
-					while (view.NextC(out var actionEntity, out var _, out var placeDepositActionComponent))
+					if (!PropertySystem.HasDeposit(game, pos))
 					{
-						string key = "property_" + placeDepositActionComponent.Radius;
-
-						if (mainPanel.Key(key, out var element, out var addFunc))
+						var view = game.Registry.View<ActionComponent, PlaceDepositActionComponent>();
+						while (view.NextC(out var actionEntity, out var _, out var placeDepositActionComponent))
 						{
-							Button button = new Button();
-							button.Name = key;
-							button.SizeFlagsHorizontal = SizeFlags.Fill;
-							button.Text = GenerateTextForProperty(placeDepositActionComponent);
-							button.Pressed += () => OnPlaceDepositClicked(actionEntity);
-							addFunc.Add(Element.Create(button));
+							string key = "property_" + placeDepositActionComponent.Radius;
+
+							if (mainPanel.Key(key, out var element, out var addFunc))
+							{
+								Button button = new Button();
+								button.Name = key;
+								button.SizeFlagsHorizontal = SizeFlags.Fill;
+								button.Text = GenerateTextForProperty(placeDepositActionComponent);
+								button.Pressed += () => OnPlaceDepositClicked(actionEntity);
+								addFunc.Add(Element.Create(button));
+							}
 						}
 					}
 				}

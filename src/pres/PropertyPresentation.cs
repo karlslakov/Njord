@@ -38,8 +38,8 @@ namespace Njord
 
                 if (game.Registry.HasComponent<DepositComponent>(entity))
                 {
-                    color = color.Lightened(0.2f);
-                    color.A *= 0.8f;
+                    color = color.Lightened(0.3f);
+                    color.A *= 0.7f;
                 }
 
                 Sprite2D propertySprite = new Sprite2D();

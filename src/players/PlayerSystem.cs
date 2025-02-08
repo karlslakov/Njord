@@ -58,9 +58,30 @@ namespace Njord
         {
             return game.GetService<PlayerSystem>()._players[player];
         }
+        public static PlayerComponent GetPlayerComponent(NjordGame game, PlayerID player)
+        {
+            EntityId entity = GetPlayerEntity(game, player);
+            return game.Registry.GetComponent<PlayerComponent>(entity);
+        }
+        public static unsafe PlayerComponent* GetPlayerComponentPtr(NjordGame game, PlayerID player)
+        {
+            EntityId entity = GetPlayerEntity(game, player);
+            return game.Registry.GetComponentPtr<PlayerComponent>(entity);
+        }
+
         public static EntityId GetLocalPlayerEntity(NjordGame game)
         {
             return GetPlayerEntity(game, game.LocalPlayer);
+        }
+        public static PlayerComponent GetLocalPlayerComponent(NjordGame game)
+        {
+            EntityId entity = GetLocalPlayerEntity(game);
+            return game.Registry.GetComponent<PlayerComponent>(entity);
+        }
+        public static unsafe PlayerComponent* GetLocalPlayerComponentPtr(NjordGame game)
+        {
+            EntityId entity = GetLocalPlayerEntity(game);
+            return game.Registry.GetComponentPtr<PlayerComponent>(entity);
         }
     }
 }

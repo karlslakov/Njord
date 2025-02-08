@@ -82,6 +82,11 @@ namespace Njord
             var iter = targets[0].Position.GetWithinRadius(actionComponent.Radius);
             while (iter.Next(out var pos))
             {
+                if (PropertySystem.GetOwner(game, pos) != PlayerID.None)
+                    continue;
+                if (PropertySystem.HasDeposit(game, pos))
+                    continue;
+
                 EntityId depositEntity = game.Registry.CreateEntity();
                 game.Registry.AddComponent(depositEntity, new OwnedByPlayerComponent { Owner = asPlayer });
                 game.Registry.AddComponent(depositEntity, new MapPositionComponent { Position = pos });

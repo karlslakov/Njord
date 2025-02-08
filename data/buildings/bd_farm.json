@@ -1,0 +1,17 @@
+{
+	"asset_type": "entity_blueprint",
+	"components": {
+		"building": {
+			"placement_predicate": "pred_build_forest"
+		},
+		"cost": {
+			"resource_iron": 4
+		},
+		"income": {
+			"resource_food": 5
+		},
+		"upkeep": {
+			"resource_labor": 3
+		}
+	}
+}

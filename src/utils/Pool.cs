@@ -1,5 +1,17 @@
 ﻿namespace Njord
 {
+    public class List<T> : System.Collections.Generic.List<T>, IFreeable
+    {
+        public List() : base() { }
+        public List(int capacity) : base(capacity) { }
+
+        public void Free()
+        {
+            Clear();
+        }
+    }
+
+
     public interface IFreeable
     {
         void Free();
