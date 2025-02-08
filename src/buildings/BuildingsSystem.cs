@@ -55,6 +55,7 @@ namespace Njord
             {
                 EntityId ownerEntity = PlayerSystem.GetPlayerEntity(game, ownershipComponent.Owner);
                 PlayerComponent ownerPlayerComponent = game.Registry.GetComponent<PlayerComponent>(ownerEntity);
+                BlueprintComponent blueprintComponent = game.Registry.GetComponent<BlueprintComponent>(entity);
 
                 if (game.Registry.HasComponent<UpkeepComponent>(entity))
                 {
@@ -73,8 +74,12 @@ namespace Njord
                 {
                     using (Pool<ResourceDict>.Use(out var income))
                     {
-                        AccumulateResourcesWithMods<IncomeComponent, IncomeModifierComponent, IncomeModifierByResourceComponent>(game, entity, mapPositionComponent.Position, ownershipComponent.Owner, income);
-
+                        ResourceUtils.AccumulateResources<IncomeComponent>(game, entity, income);
+                        if (game.Registry.HasComponent<EconomyOfScaleComponent>(entity))
+                        {
+                            ApplyEconomyOfScaleBonus(game, this, mapPositionComponent.Position, ownershipComponent.Owner, blueprintComponent.BlueprintID, income);
+                        }
+                        ApplyModifiers<IncomeModifierComponent, IncomeModifierByResourceComponent>(game, entity, mapPositionComponent.Position, ownershipComponent.Owner, income);
                         ResourceUtils.AddResources(game, ownerPlayerComponent.ResourceEntity, income);
                     }
                 }
@@ -105,15 +110,10 @@ namespace Njord
             return OccupationFlags.Enemy;
         }
 
-        private static void AccumulateResourcesWithMods<TBase, TGlobalMods, TPerResourceMods>(NjordGame game, EntityId entity, MapPosition position, PlayerID player, ResourceDict accumulateTo)
-            where TBase : unmanaged, IHaveResourcesComponent
+        private static void ApplyModifiers<TGlobalMods, TPerResourceMods>(NjordGame game, EntityId entity, MapPosition position, PlayerID player, ResourceDict resources)
             where TGlobalMods : unmanaged, IModificationComponent
             where TPerResourceMods : unmanaged, IPerResourceModificationComponent
         {
-            if (!game.Registry.HasComponent<TBase>(entity))
-                return;
-
-
             using (Pool<PerResourceMods>.Use(out var perResourceMods))
             {
                 var query = game.QueryMods().ByPlayer(player).ByPosition(position);
@@ -122,38 +122,82 @@ namespace Njord
 
                 foreach (var kvp in perResourceMods)
                 {
-                    accumulateTo[kvp.Key] = kvp.Value.AddMod;
+                    resources[kvp.Key] = kvp.Value.AddMod;
                 }
 
                 Modifiers globalMods = query.Aggregate<TGlobalMods>(); // don't care about a "global additive" +1 to every resource? too insane
-                TBase baseComponent = game.Registry.GetComponent<TBase>(entity);
-                var iter = game.IterateEntityList<ResourceStoreChildComponent>(baseComponent.ResourceEntity);
 
-                while (iter.NextC(out _, out ResourceStoreChildComponent storeComponent))
+                using (Pool<List<AssetID>>.Use(out var keys))
                 {
-                    if (!accumulateTo.TryGetValue(storeComponent.Resource, out Fix64 val))
+                    keys.AddRange(resources.Keys);
+                    foreach (var key in keys)
                     {
-                        val = Fix64.Zero;
-                    }
+                        Fix64 val = resources[key];
 
-                    if (!perResourceMods.TryGetValue(storeComponent.Resource, out Modifiers mods))
-                    {
-                        accumulateTo[storeComponent.Resource] = val + storeComponent.Amount * globalMods.MulMod;
-                        continue;
-                    }
+                        if (!perResourceMods.TryGetValue(key, out Modifiers mods))
+                        {
+                            resources[key] = val * globalMods.MulMod;
+                            continue;
+                        }
 
-                    // global mods and per resource mod stack additively or multiplicatively?
-                    accumulateTo[storeComponent.Resource] = val + storeComponent.Amount * (mods.MulMod * globalMods.MulMod); // add mods were done earlier
+                        // global mods and per resource mod stack additively or multiplicatively?
+                        resources[key] = val * (mods.MulMod * globalMods.MulMod); // add mods were done earlier
+                    }
+                }
+            }
+        }
+        private static void AccumulateResourcesWithMods<TBase, TGlobalMods, TPerResourceMods>(NjordGame game, EntityId entity, MapPosition position, PlayerID player, ResourceDict accumulateTo)
+            where TBase : unmanaged, IHaveResourcesComponent
+            where TGlobalMods : unmanaged, IModificationComponent
+            where TPerResourceMods : unmanaged, IPerResourceModificationComponent
+        {
+            if (!game.Registry.HasComponent<TBase>(entity))
+                return;
+
+            ResourceUtils.AccumulateResources<TBase>(game, entity, accumulateTo);
+            ApplyModifiers<TGlobalMods, TPerResourceMods>(game, entity, position, player, accumulateTo);
+        }
+
+        private static void ApplyEconomyOfScaleBonus(NjordGame game, BuildingsSystem buildingSystem, MapPosition position, PlayerID player, AssetID building, ResourceDict resources)
+        {
+            var posIter = position.GetNeighbours();
+            int neighbourCount = 0;
+            while (posIter.Next(out var neighbour))
+            {
+                if (buildingSystem._buildingMap.TryGetValue(neighbour, out EntityId neighbourBuilding))
+                {
+                    BlueprintComponent blueprint = game.Registry.GetComponent<BlueprintComponent>(neighbourBuilding);
+                    OwnedByPlayerComponent ownershipComp = game.Registry.GetComponent<OwnedByPlayerComponent>(neighbourBuilding);
+                    if (blueprint.BlueprintID == building && ownershipComp.Owner == player)
+                        neighbourCount++;
+                }
+            }
+
+            Fix64 bonus = Fix64.One + (Fix64)neighbourCount / (Fix64)5; // todo: data drive
+            using (Pool<List<AssetID>>.Use(out var keys))
+            {
+                keys.AddRange(resources.Keys);
+                foreach (var key in keys)
+                {
+                    resources[key] *= bonus;
                 }
             }
         }
 
         public static void ProjectIncomeUpkeep(NjordGame game, AssetID building, MapPosition position, PlayerID player, ResourceDict outIncome, ResourceDict outUpkeep)
         {
-            EntityId buildingEntity = game.GetService<BuildingsSystem>()._dummyBuildings[building];
+            BuildingsSystem buildingSystem = game.GetService<BuildingsSystem>();
+            EntityId buildingEntity = buildingSystem._dummyBuildings[building];
 
-            AccumulateResourcesWithMods<IncomeComponent, IncomeModifierComponent, IncomeModifierByResourceComponent>(game, buildingEntity, position, player, outIncome);
+            if (game.Registry.HasComponent<IncomeComponent>(buildingEntity))
+            {
+                ResourceUtils.AccumulateResources<IncomeComponent>(game, buildingEntity, outIncome);
+                if (game.Registry.HasComponent<EconomyOfScaleComponent>(buildingEntity))
+                {
+                    ApplyEconomyOfScaleBonus(game, buildingSystem, position, player, building, outIncome);
+                }
+                ApplyModifiers<IncomeModifierComponent, IncomeModifierByResourceComponent>(game, buildingEntity, position, player, outIncome);
+            }
         }
-
     }
 }

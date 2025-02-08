@@ -7,6 +7,7 @@
 		"cost": {
 			"resource_iron": 4
 		},
+		"economy_of_scale": {},
 		"income": {
 			"resource_lumber": 5
 		},

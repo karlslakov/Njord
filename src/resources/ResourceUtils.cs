@@ -24,6 +24,20 @@ namespace Njord
             return curr;
         }
 
+        public static void AccumulateResources<T>(NjordGame game, EntityId entity, ResourceDict resources) where T : unmanaged, IHaveResourcesComponent
+        {
+            if (!game.Registry.HasComponent<T>(entity))
+                return;
+
+            T component = game.Registry.GetComponent<T>(entity);
+            var iter = game.IterateEntityList<ResourceStoreChildComponent>(component.ResourceEntity);
+
+            while (iter.NextC(out _, out ResourceStoreChildComponent storeComponent))
+            {
+                resources[storeComponent.Resource] = storeComponent.Amount;
+            }
+        }
+
         public unsafe static void AddResources(NjordGame game, EntityId resourceEntity, ResourceDict resources)
         {
             var iter = game.IterateEntityList<ResourceStoreChildComponent>(resourceEntity);

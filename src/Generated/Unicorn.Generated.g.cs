@@ -266,6 +266,25 @@ namespace Njord
         }
     }
     public partial class UpkeepComponentBlueprint : UpkeepComponentBlueprintBase { }
+    public unsafe partial struct EconomyOfScaleComponent : IComponent
+    {
+        public void Serialize(ISerializer serializer)
+        {
+        }
+    }
+    public partial class EconomyOfScaleComponentBlueprintBase : IBlueprintSchema
+    {
+        protected EconomyOfScaleComponent _economyOfScaleComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _economyOfScaleComponent);
+        }
+    }
+    public partial class EconomyOfScaleComponentBlueprint : EconomyOfScaleComponentBlueprintBase { }
     public unsafe partial struct DummyEntityFlagComponent : IComponent
     {
         public void Serialize(ISerializer serializer)
@@ -934,6 +953,7 @@ namespace Njord
             ComponentId<BuildingComponent>.Initialize(index++);
             ComponentId<IncomeComponent>.Initialize(index++);
             ComponentId<UpkeepComponent>.Initialize(index++);
+            ComponentId<EconomyOfScaleComponent>.Initialize(index++);
             ComponentId<DummyEntityFlagComponent>.Initialize(index++);
             ComponentId<GameStateComponent>.Initialize(index++);
             ComponentId<MapPositionComponent>.Initialize(index++);
@@ -969,6 +989,7 @@ namespace Njord
             BlueprintSchemaFactories.AddFactory("building", () => new BuildingComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("income", () => new IncomeComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("upkeep", () => new UpkeepComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("economy_of_scale", () => new EconomyOfScaleComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("dummy_entity_flag", () => new DummyEntityFlagComponentBlueprint());
             AssetFactories.AddFactory("faction", () => new Faction());
             BlueprintSchemaFactories.AddFactory("game_state", () => new GameStateComponentBlueprint());
