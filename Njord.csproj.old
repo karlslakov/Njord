@@ -1,0 +1,35 @@
+﻿<Project Sdk="Godot.NET.Sdk/4.2.1">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <TargetFramework Condition=" '$(GodotTargetPlatform)' == 'android' ">net7.0</TargetFramework>
+    <TargetFramework Condition=" '$(GodotTargetPlatform)' == 'ios' ">net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Unicorn\SourceGen\**" />
+    <Compile Remove="Unicorn\Test\**" />
+    <EmbeddedResource Remove="Unicorn\SourceGen\**" />
+    <EmbeddedResource Remove="Unicorn\Test\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="src\actions\actions.uniml" />
+    <None Include="src\auctions\auctions.uniml" />
+    <None Include="src\buildings\buildings.uniml" />
+    <None Include="src\factions\factions.uniml" />
+    <None Include="src\gamestate\gamestate.uniml" />
+    <None Include="src\mapgen\Maps.uniml" />
+    <None Include="src\modifications\modifications.uniml" />
+    <None Include="src\players\players.uniml" />
+    <None Include="src\predicates\predicates.uniml" />
+    <None Include="src\property\property.uniml" />
+    <None Include="src\resources\resources.uniml" />
+    <None Include="src\tags\tags.uniml" />
+    <None Include="Unicorn\Core\Assets\blueprints.uniml" />
+    <None Include="Unicorn\Core\ids.uniml" />
+  </ItemGroup>
+	<Target Name="PreBuild" BeforeTargets="PreBuildEvent">
+		<Exec Command="&quot;C:/Projects/Njord/Unicorn/SourceGen/bin/Debug/Net6.0/SourceGen.exe&quot; &quot;./src/&quot; &quot;Njord&quot;" />
+	</Target>
+</Project>

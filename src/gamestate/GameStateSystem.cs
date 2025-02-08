@@ -1,5 +1,4 @@
-﻿using Godot;
-using Unicorn;
+﻿using Unicorn;
 
 namespace Njord
 {
@@ -9,7 +8,7 @@ namespace Njord
 
         public override void SetupGame(NjordGame game)
         {
-            game.Registry.CreateEntity();
+            _gameStateEntity = game.Registry.CreateEntity();
             game.Registry.AddComponent(_gameStateEntity, new GameStateComponent
             {
                 State = GameState.PreGamePause,
