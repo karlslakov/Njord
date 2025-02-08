@@ -1,6 +1,4 @@
-﻿using Godot;
-
-namespace Njord
+﻿namespace Njord
 {
     public struct DBKey : IEquatable<DBKey>
     {

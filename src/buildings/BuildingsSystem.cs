@@ -1,4 +1,5 @@
-﻿using Unicorn;
+﻿using Godot;
+using Unicorn;
 
 namespace Njord
 {
@@ -6,6 +7,8 @@ namespace Njord
     {
         private Dictionary<AssetID, EntityId> _dummyBuildings;
         private Dictionary<MapPosition, EntityId> _buildingMap = new Dictionary<MapPosition, EntityId>();
+        private Dictionary<PlayerID, ResourceDict> _playerIncomes = new Dictionary<PlayerID, ResourceDict>();
+        private Dictionary<PlayerID, ResourceDict> _playerUpkeeps = new Dictionary<PlayerID, ResourceDict>();
 
         public override void SetupGame(NjordGame game)
         {
@@ -29,9 +32,16 @@ namespace Njord
             {
                 _dummyBuildings.Add(blueprintComponent.BlueprintID, entity);
             }
+
+            var playersView = game.Registry.View<PlayerComponent>();
+            while (playersView.NextC(out _, out var playerComponent))
+            {
+                _playerIncomes.Add(playerComponent.ID, Pool<ResourceDict>.Get());
+                _playerUpkeeps.Add(playerComponent.ID, Pool<ResourceDict>.Get());
+            }
         }
 
-        public override void OnDirty(NjordGame game)
+        public override unsafe void OnDirty(NjordGame game)
         {
             _buildingMap.Clear();
 
@@ -40,14 +50,11 @@ namespace Njord
             {
                 _buildingMap.Add(positionComponent.Position, entity);
             }
-        }
 
-        public override unsafe void RoundEnd(NjordGame game)
-        {
-            var resetResouresView = game.Registry.View<ResetOnRoundEndComponent, ResourceStoreChildComponent>();
-            while (resetResouresView.Next(out EntityId entity, out _, out var component))
+            foreach (var player in _playerIncomes.Keys)
             {
-                component->Amount = Fix64.Zero;
+                _playerIncomes[player].Clear();
+                _playerUpkeeps[player].Clear();
             }
 
             var buildingsView = game.Registry.View<BuildingComponent, MapPositionComponent, OwnedByPlayerComponent>();
@@ -63,10 +70,8 @@ namespace Njord
                     {
                         AccumulateResourcesWithMods<UpkeepComponent, UpkeepModfierComponent, UpkeepModifierByResourceComponent>(game, entity, mapPositionComponent.Position, ownershipComponent.Owner, upkeep);
 
-                        if (!ResourceUtils.HasResources(game, ownerPlayerComponent.ResourceEntity, upkeep))
-                            continue;
-
-                        ResourceUtils.RemoveResources(game, ownerPlayerComponent.ResourceEntity, upkeep);
+                        foreach (var kvp in upkeep)
+                            _playerUpkeeps[ownershipComponent.Owner].AddResource(kvp.Key, kvp.Value);
                     }
                 }
 
@@ -80,9 +85,27 @@ namespace Njord
                             ApplyEconomyOfScaleBonus(game, this, mapPositionComponent.Position, ownershipComponent.Owner, blueprintComponent.BlueprintID, income);
                         }
                         ApplyModifiers<IncomeModifierComponent, IncomeModifierByResourceComponent>(game, entity, mapPositionComponent.Position, ownershipComponent.Owner, income);
-                        ResourceUtils.AddResources(game, ownerPlayerComponent.ResourceEntity, income);
+
+                        foreach (var kvp in income)
+                            _playerIncomes[ownershipComponent.Owner].AddResource(kvp.Key, kvp.Value);
                     }
                 }
+            }
+        }
+
+        public override unsafe void RoundEnd(NjordGame game)
+        {
+            var resetResouresView = game.Registry.View<ResetOnRoundEndComponent, ResourceStoreChildComponent>();
+            while (resetResouresView.Next(out EntityId entity, out _, out var component))
+            {
+                component->Amount = Fix64.Zero;
+            }
+
+            foreach (var kvp in _playerIncomes)
+            {
+                var player = PlayerSystem.GetPlayerComponent(game, kvp.Key);
+                ResourceUtils.RemoveResources(game, player.ResourceEntity, _playerUpkeeps[kvp.Key]);
+                ResourceUtils.AddResources(game, player.ResourceEntity, kvp.Value);
             }
         }
 
@@ -109,6 +132,32 @@ namespace Njord
 
             return OccupationFlags.Enemy;
         }
+
+        public static Fix64 GetIncome(NjordGame game, PlayerID player, AssetID resource)
+        {
+            BuildingsSystem buildingSystem = game.GetService<BuildingsSystem>();
+
+            if (buildingSystem._playerIncomes.TryGetValue(player, out var incomeDict))
+            {
+                if (incomeDict.TryGetValue(resource, out var income))
+                    return income;
+            }
+
+            return Fix64.Zero;
+        }
+        public static Fix64 GetUpkeep(NjordGame game, PlayerID player, AssetID resource)
+        {
+            BuildingsSystem buildingSystem = game.GetService<BuildingsSystem>();
+
+            if (buildingSystem._playerUpkeeps.TryGetValue(player, out var upkeepDict))
+            {
+                if (upkeepDict.TryGetValue(resource, out var upkeep))
+                    return upkeep;
+            }
+
+            return Fix64.Zero;
+        }
+
 
         private static void ApplyModifiers<TGlobalMods, TPerResourceMods>(NjordGame game, EntityId entity, MapPosition position, PlayerID player, ResourceDict resources)
             where TGlobalMods : unmanaged, IModificationComponent

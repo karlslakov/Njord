@@ -15,11 +15,11 @@ namespace Njord
         {
             var resourceName = (Label)FindChild("ResourceName");
             var resourcePrice = (Label)FindChild("ResourcePrice");
-            var resourceStash = (Label)FindChild("ResourceStash");
+            var resourceStash = (RichTextLabel)FindChild("ResourceStash");
 
-            _stash = Element.Create<Fix64>(resourceStash, (stash) =>
+            _stash = Element.Create<Fix64, Fix64>(resourceStash, (stash, delta) =>
             {
-                resourceStash.Text = stash.ToOneDecimalPlaceString();
+                UpdateStash(resourceStash, stash, delta);
             });
             _price = Element.Create<Fix64>(resourcePrice, (price) =>
             {
@@ -32,6 +32,27 @@ namespace Njord
 
             OnGameDirty(NjordGame.Pres);
             NjordGame.Pres.Dirty += OnGameDirty;
+        }
+
+
+        private void UpdateStash(RichTextLabel label, Fix64 stash, Fix64 delta)
+        {
+            label.Clear();
+            label.AddText(stash.ToOneDecimalPlaceString());
+
+            if (delta > Fix64.Zero)
+                label.PushColor(Colors.Green);
+            else if (delta < Fix64.Zero)
+                label.PushColor(Colors.Red);
+            else
+                label.PushColor(Colors.Gray);
+
+            label.AddText(" (");
+            if (delta >= Fix64.Zero)
+                label.AddText("+");
+            label.AddText(delta.ToOneDecimalPlaceString());
+            label.AddText(")");
+            label.Pop();
         }
 
         public void OnGameDirty(NjordGame game)
@@ -47,7 +68,10 @@ namespace Njord
             {
                 if (component.Owner == localPlayer && component.Resource == Resource)
                 {
-                    _stash.Update(component.Amount);
+                    Fix64 income = BuildingsSystem.GetIncome(game, game.LocalPlayer, Resource);
+                    Fix64 upkeep = BuildingsSystem.GetUpkeep(game, game.LocalPlayer, Resource);
+
+                    _stash.Update(component.Amount, income - upkeep);
                 }
             }
 

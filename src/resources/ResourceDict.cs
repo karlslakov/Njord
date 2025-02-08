@@ -21,6 +21,14 @@ namespace Njord
         {
             Clear();
         }
+
+        public void AddResource(AssetID resource, Fix64 amount)
+        {
+            if (TryGetValue(resource, out var curr))
+                this[resource] = curr + amount;
+            else
+                this[resource] = amount;
+        }
     }
 
     public static class ResourceDictParsingExt
