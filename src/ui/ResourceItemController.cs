@@ -1,4 +1,5 @@
 ﻿using Godot;
+using System.ComponentModel;
 using Unicorn;
 
 namespace Njord
@@ -10,6 +11,8 @@ namespace Njord
         private Element _name;
         private Element _price;
         private Element _stash;
+
+        private bool _hasStash;
 
         public override void _Ready()
         {
@@ -30,6 +33,17 @@ namespace Njord
                 resourceName.Text = name;
             });
 
+            NjordResource resource = NjordGame.Pres.Assets.GetAsset<NjordResource>(Resource);
+            if ((resource.Flags & ResourceFlags.TradableByPlayer) == 0)
+            {
+                GetNode<Button>("Buy1").Visible = false;
+                GetNode<Button>("Buy5").Visible = false;
+                GetNode<Button>("Sell1").Visible = false;
+                GetNode<Button>("Sell5").Visible = false;
+            }
+
+            _hasStash = (resource.Flags & ResourceFlags.Stockable) != 0;
+
             OnGameDirty(NjordGame.Pres);
             NjordGame.Pres.Dirty += OnGameDirty;
         }
@@ -38,7 +52,9 @@ namespace Njord
         private void UpdateStash(RichTextLabel label, Fix64 stash, Fix64 delta)
         {
             label.Clear();
-            label.AddText(stash.ToOneDecimalPlaceString());
+
+            if (_hasStash)
+                label.AddText(stash.ToOneDecimalPlaceString());
 
             if (delta > Fix64.Zero)
                 label.PushColor(Colors.Green);
@@ -63,17 +79,25 @@ namespace Njord
 
             EntityId localPlayer = PlayerSystem.GetLocalPlayerEntity(game);
 
-            var stashView = game.Registry.View<ResourceStoreChildComponent>();
-            while (stashView.NextC(out _, out var component))
+            Fix64 stash = Fix64.Zero;
+            if (_hasStash)
             {
-                if (component.Owner == localPlayer && component.Resource == Resource)
+                var stashView = game.Registry.View<ResourceStoreChildComponent>();
+                while (stashView.NextC(out _, out var component))
                 {
-                    Fix64 income = BuildingsSystem.GetIncome(game, game.LocalPlayer, Resource);
-                    Fix64 upkeep = BuildingsSystem.GetUpkeep(game, game.LocalPlayer, Resource);
-
-                    _stash.Update(component.Amount, income - upkeep);
+                    if (component.Owner == localPlayer && component.Resource == Resource)
+                    {
+                        stash = component.Amount;
+                        break;
+                    }
                 }
             }
+
+            Fix64 income = BuildingsSystem.GetIncome(game, game.LocalPlayer, Resource);
+            Fix64 upkeep = BuildingsSystem.GetUpkeep(game, game.LocalPlayer, Resource);
+            _stash.Update(stash, income - upkeep);
+
+            
 
             var marketView = game.Registry.View<ResourceMarketComponent>();
             while (marketView.NextC(out _, out var component))

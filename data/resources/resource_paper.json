@@ -1,7 +1,7 @@
 {
 	"asset_type": "njord_resource",
 	"display_name": "Paper",
-	"is_tradable": true,
+	"flags": "Standard",
 	"tier": 3,
 	"display_order": 8,
 	"start_price": 24

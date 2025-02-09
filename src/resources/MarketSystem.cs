@@ -4,18 +4,14 @@ namespace Njord
 {
     public class MarketSystem : NjordSystem
     {
-
         private Dictionary<AssetID, EntityId> _entitiesByResource;
 
         public override void SetupGame(NjordGame game)
         {
-            var resources = game.Assets.FindAssetsOfType<NjordResource>().Where(x => x.IsTradable);
+            var resources = game.Assets.FindAssetsOfType<NjordResource>().Where(x => (x.Flags & ResourceFlags.Tradable) != 0);
 
             foreach (var resource in resources)
             {
-                if (!resource.IsTradable)
-                    continue;
-
                 EntityId marketEntity = game.Registry.CreateEntity();
                 game.Registry.AddComponent(marketEntity, new ResourceMarketComponent
                 {
@@ -38,7 +34,19 @@ namespace Njord
 
         public override unsafe void RoundEnd(NjordGame game)
         {
-           
+            var view = game.Registry.View<ResourceMarketComponent>();
+            while (view.Next(out EntityId entity, out var marketComponent))
+            {
+                if (marketComponent->RoundDelta == 0)
+                    continue;
+                Fix64 absDiff = Fix64.FastAbs((Fix64)(marketComponent->RoundDelta));
+                Fix64 priceDelta = Fix64.One + marketComponent->Volatility * absDiff;
+                if (marketComponent->RoundDelta > 0)
+                    marketComponent->Price *= priceDelta;
+                else
+                    marketComponent->Price /= priceDelta;
+                marketComponent->RoundDelta = 0;
+            }
         }
 
         public static Fix64 GetPrice(NjordGame game, AssetID resource, int amount)

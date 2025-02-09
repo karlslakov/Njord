@@ -1,7 +1,7 @@
 {
 	"asset_type": "njord_resource",
 	"display_name": "Spice",
-	"is_tradable": true,
+	"flags": "Standard",
 	"tier": 4,
 	"display_order": 10,
 	"start_price": 24

@@ -5,8 +5,8 @@
 			"placement_predicate": ""
 		},
 		"income": {
-			"resource_buys": 30,
-			"resource_sells": 30,
+			"resource_buys_max": 30,
+			"resource_sells_max": 30,
 			"resource_iron": 1
 		}
 	}

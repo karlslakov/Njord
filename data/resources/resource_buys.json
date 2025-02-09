@@ -1,8 +1,7 @@
 {
 	"asset_type": "njord_resource",
 	"display_name": "Buys",
-	"is_tradable": false,
+	"flags": "Resetting",
 	"tier": -1,
-	"display_order": -1,
-	"reset_on_round_end": true
+	"display_order": -1
 }

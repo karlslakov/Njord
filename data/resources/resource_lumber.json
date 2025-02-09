@@ -1,7 +1,7 @@
 {
 	"asset_type": "njord_resource",
 	"display_name": "Lumber",
-	"is_tradable": true,
+	"flags": "Standard",
 	"tier": 2,
 	"display_order": 5,
 	"start_price": 24

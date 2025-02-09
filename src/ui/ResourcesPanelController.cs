@@ -18,7 +18,7 @@ namespace Njord
             _resourceItem = GD.Load<PackedScene>("res://ui/resource_item.tscn");
 
             NjordGame game = NjordGame.Pres;
-            var resources = game.Assets.FindAssetsOfType<NjordResource>().Where(x => x.IsTradable).OrderBy(x => x.DisplayOrder);
+            var resources = game.Assets.FindAssetsOfType<NjordResource>().Where(x => (x.Flags & ResourceFlags.DisplayInResourcePanel) != 0).OrderBy(x => x.DisplayOrder);
 
             foreach (var resource in resources)
             {

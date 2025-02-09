@@ -1,8 +1,9 @@
 {
 	"asset_type": "njord_resource",
 	"display_name": "Food",
-	"is_tradable": true,
+	"flags": "Standard",
 	"tier": 1,
 	"display_order": 0,
-	"start_price": 24
+	"start_price": 24,
+	"volatility": 0.01
 }

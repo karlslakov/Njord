@@ -17,7 +17,7 @@ namespace Njord
             MarketSystem.Buy(game, Resource, Amount);
 
             ResourceUtils.RemoveResource(game, playerComponent.ResourceEntity, ResourceConstants.Money, price);
-            ResourceUtils.RemoveResource(game, playerComponent.ResourceEntity, ResourceConstants.Buys, (Fix64)Amount);
+            ResourceUtils.AddResource(game, playerComponent.ResourceEntity, ResourceConstants.Buys, (Fix64)Amount);
             ResourceUtils.AddResource(game, playerComponent.ResourceEntity, Resource, (Fix64)Amount);
 
             game.SetDirty();
@@ -28,7 +28,9 @@ namespace Njord
             EntityId playerEntity = PlayerSystem.GetPlayerEntity(game, asPlayer);
             PlayerComponent playerComponent = game.Registry.GetComponent<PlayerComponent>(playerEntity);
 
-            if (!ResourceUtils.HasResource(game, playerComponent.ResourceEntity, ResourceConstants.Buys, (Fix64)Amount))
+            if (ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Buys)
+                + (Fix64)Amount
+                > ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.MaxBuys))
                 return false;
 
             Fix64 price = MarketSystem.GetPrice(game, Resource, Amount);

@@ -28,6 +28,8 @@ namespace Njord
                 EntityId curr = EntityId.None;
                 foreach (var resource in game.Assets.FindAssetsOfType<NjordResource>())
                 {
+                    if ((resource.Flags & ResourceFlags.Stockable) == 0)
+                        continue;
                     curr = game.Registry.CreateEntity();
                     game.Registry.AddComponent(curr, new ResourceStoreChildComponent
                     {
@@ -36,7 +38,7 @@ namespace Njord
                         Resource = resource.AssetID,
                         Next = tail
                     });
-                    if (resource.ResetOnRoundEnd)
+                    if ((resource.Flags & ResourceFlags.ResetsOnRoundEnd) != 0)
                     {
                         game.Registry.AddComponent<ResetOnRoundEndComponent>(curr);
                     }

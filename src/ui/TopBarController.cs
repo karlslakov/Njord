@@ -35,8 +35,10 @@ namespace Njord
 
             Fix64 buys = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Buys);
             Fix64 sells = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Sells);
+            Fix64 maxBuys = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.MaxBuys);
+            Fix64 maxSells = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.MaxSells);
 
-            _trades.Text = $"Buys: {(int)buys}\nSells: {(int)sells}";
+            _trades.Text = $"Buys: {(int)buys}/{(int)maxBuys}\nSells: {(int)sells}/{(int)maxSells}";
         }
 
         public void OnEndTurnPressed()
