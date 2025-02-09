@@ -7,12 +7,15 @@
 		"cost": {
 			"resource_iron": 4
 		},
-		"economy_of_scale": {},
+		"economy_of_scale": {
+
+		},
 		"income": {
 			"resource_lumber": 5
 		},
 		"upkeep": {
-			"resource_coal": 2
+			"resource_coal": 2,
+			"resource_labor": 5
 		}
 	}
 }

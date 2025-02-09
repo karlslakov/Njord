@@ -13,7 +13,7 @@ namespace Njord
         TradesImplicitly = 1 << 3,
         ResetsOnRoundEnd = 1 << 4,
         Tradable = TradesImplicitly | TradableByPlayer,
-        Standard = Stockable | DisplayInResourcePanel | TradableByPlayer | TradesImplicitly,
+        Standard = Stockable | DisplayInResourcePanel | TradableByPlayer,
         Resetting = Stockable | ResetsOnRoundEnd
     }
 

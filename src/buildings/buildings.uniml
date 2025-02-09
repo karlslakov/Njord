@@ -15,3 +15,7 @@ component EconomyOfScaleComponent {
 
 component DummyEntityFlagComponent {
 }
+
+component BuildingDisabledComponent {
+	Bool IsDisabledByChoice;
+}

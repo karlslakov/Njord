@@ -110,13 +110,18 @@ namespace Njord
             return (Fix64)0;
         }
 
-        public static unsafe bool HasResources(NjordGame game, EntityId resourceEntity, ResourceDict resources)
+        public static unsafe bool HasResources(NjordGame game, EntityId resourceEntity, ResourceDict resources, bool ignoreImplicit = false)
         {
             var iter = game.IterateEntityList<ResourceStoreChildComponent>(resourceEntity);
-            while (iter.Next(out _, out var component))
+            while (iter.Next(out EntityId childEntity, out var component))
             {
                 if (resources.TryGetValue(component->Resource, out Fix64 amount) && component->Amount < amount)
                 {
+                    if (ignoreImplicit)
+                    {
+                        if (game.Registry.HasComponent<TradesImplicitlyComponent>(childEntity))
+                            continue;
+                    }
                     return false;
                 }
             }

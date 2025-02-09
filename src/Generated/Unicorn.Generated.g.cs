@@ -304,6 +304,28 @@ namespace Njord
         }
     }
     public partial class DummyEntityFlagComponentBlueprint : DummyEntityFlagComponentBlueprintBase { }
+    public unsafe partial struct BuildingDisabledComponent : IComponent
+    {
+        public bool IsDisabledByChoice;
+        public void Serialize(ISerializer serializer)
+        {
+            serializer.Serialize(ref IsDisabledByChoice);
+        }
+    }
+    public partial class BuildingDisabledComponentBlueprintBase : IBlueprintSchema
+    {
+        protected BuildingDisabledComponent _buildingDisabledComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _buildingDisabledComponent.IsDisabledByChoice = json.GetProperty("is_disabled_by_choice").GetBoolean();
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _buildingDisabledComponent);
+        }
+    }
+    public partial class BuildingDisabledComponentBlueprint : BuildingDisabledComponentBlueprintBase { }
     public class FactionAssetBase : IAsset
     {
         public AssetID AssetID { get; set; }
@@ -916,6 +938,25 @@ namespace Njord
         }
     }
     public partial class ResetOnRoundEndComponentBlueprint : ResetOnRoundEndComponentBlueprintBase { }
+    public unsafe partial struct TradesImplicitlyComponent : IComponent
+    {
+        public void Serialize(ISerializer serializer)
+        {
+        }
+    }
+    public partial class TradesImplicitlyComponentBlueprintBase : IBlueprintSchema
+    {
+        protected TradesImplicitlyComponent _tradesImplicitlyComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _tradesImplicitlyComponent);
+        }
+    }
+    public partial class TradesImplicitlyComponentBlueprint : TradesImplicitlyComponentBlueprintBase { }
     public unsafe partial struct TagsComponent : IComponent
     {
         public TagSet Tags;
@@ -955,6 +996,7 @@ namespace Njord
             ComponentId<UpkeepComponent>.Initialize(index++);
             ComponentId<EconomyOfScaleComponent>.Initialize(index++);
             ComponentId<DummyEntityFlagComponent>.Initialize(index++);
+            ComponentId<BuildingDisabledComponent>.Initialize(index++);
             ComponentId<GameStateComponent>.Initialize(index++);
             ComponentId<MapPositionComponent>.Initialize(index++);
             ComponentId<FilterByPlayerComponent>.Initialize(index++);
@@ -972,6 +1014,7 @@ namespace Njord
             ComponentId<ResourceStoreChildComponent>.Initialize(index++);
             ComponentId<ResourceMarketComponent>.Initialize(index++);
             ComponentId<ResetOnRoundEndComponent>.Initialize(index++);
+            ComponentId<TradesImplicitlyComponent>.Initialize(index++);
             ComponentId<TagsComponent>.Initialize(index++);
             RegisterFactories();
         }
@@ -991,6 +1034,7 @@ namespace Njord
             BlueprintSchemaFactories.AddFactory("upkeep", () => new UpkeepComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("economy_of_scale", () => new EconomyOfScaleComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("dummy_entity_flag", () => new DummyEntityFlagComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("building_disabled", () => new BuildingDisabledComponentBlueprint());
             AssetFactories.AddFactory("faction", () => new Faction());
             BlueprintSchemaFactories.AddFactory("game_state", () => new GameStateComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("map_position", () => new MapPositionComponentBlueprint());
@@ -1015,6 +1059,7 @@ namespace Njord
             BlueprintSchemaFactories.AddFactory("resource_store_child", () => new ResourceStoreChildComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("resource_market", () => new ResourceMarketComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("reset_on_round_end", () => new ResetOnRoundEndComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("trades_implicitly", () => new TradesImplicitlyComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("tags", () => new TagsComponentBlueprint());
         }
     }

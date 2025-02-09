@@ -1,4 +1,5 @@
 ﻿using Godot;
+using System.Resources;
 using Unicorn;
 
 namespace Njord
@@ -60,6 +61,9 @@ namespace Njord
             var buildingsView = game.Registry.View<BuildingComponent, MapPositionComponent, OwnedByPlayerComponent>();
             while (buildingsView.NextC(out EntityId entity, out var buildingComponent, out var mapPositionComponent, out var ownershipComponent))
             {
+                if (game.Registry.TryGetComponent<BuildingDisabledComponent>(entity, out var disabledComponent) && disabledComponent.IsDisabledByChoice)
+                    continue;
+
                 EntityId ownerEntity = PlayerSystem.GetPlayerEntity(game, ownershipComponent.Owner);
                 PlayerComponent ownerPlayerComponent = game.Registry.GetComponent<PlayerComponent>(ownerEntity);
                 BlueprintComponent blueprintComponent = game.Registry.GetComponent<BlueprintComponent>(entity);
@@ -69,6 +73,12 @@ namespace Njord
                     using (Pool<ResourceDict>.Use(out var upkeep))
                     {
                         AccumulateResourcesWithMods<UpkeepComponent, UpkeepModfierComponent, UpkeepModifierByResourceComponent>(game, entity, mapPositionComponent.Position, ownershipComponent.Owner, upkeep);
+
+                        if (!ResourceUtils.HasResources(game, ownerPlayerComponent.ResourceEntity, upkeep, true))
+                        {
+                            game.Registry.AddComponent(entity, new BuildingDisabledComponent { IsDisabledByChoice = false });
+                            continue;
+                        }
 
                         foreach (var kvp in upkeep)
                             _playerUpkeeps[ownershipComponent.Owner].AddResource(kvp.Key, kvp.Value);
@@ -106,6 +116,35 @@ namespace Njord
                 var player = PlayerSystem.GetPlayerComponent(game, kvp.Key);
                 ResourceUtils.RemoveResources(game, player.ResourceEntity, _playerUpkeeps[kvp.Key]);
                 ResourceUtils.AddResources(game, player.ResourceEntity, kvp.Value);
+            }
+
+            var implicitTradesView = game.Registry.View<TradesImplicitlyComponent, ResourceStoreChildComponent>();
+            while (implicitTradesView.Next(out EntityId entity, out _, out var component))
+            {
+                if (component->Amount == Fix64.Zero)
+                    continue;
+
+                Fix64 cost = default;
+                PlayerComponent playerComponent = game.Registry.GetComponent<PlayerComponent>(component->Owner);
+
+                if (component->Amount < Fix64.Zero)
+                {
+                    cost = MarketSystem.Buy(game, component->Resource, -(int)component->Amount);
+                    Fix64 availableMoney = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Money);
+                    Fix64 cash = Fix64.Min(cost, availableMoney);
+                    Fix64 debt = cost - cash;
+                    if (cash > Fix64.Zero)
+                        ResourceUtils.RemoveResource(game, playerComponent.ResourceEntity, ResourceConstants.Money, cash);
+                    if (debt > Fix64.Zero)
+                        ResourceUtils.AddResource(game, playerComponent.ResourceEntity, ResourceConstants.Debt, debt);
+                }
+                else
+                {
+                    cost = MarketSystem.Sell(game, component->Resource, (int)component->Amount);
+                    ResourceUtils.AddResource(game, playerComponent.ResourceEntity, ResourceConstants.Money, cost);
+                }
+
+                component->Amount = Fix64.Zero;
             }
         }
 

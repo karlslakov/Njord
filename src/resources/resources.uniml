@@ -15,3 +15,4 @@ component ResourceMarketComponent {
 }
 
 component ResetOnRoundEndComponent {}
+component TradesImplicitlyComponent {}
