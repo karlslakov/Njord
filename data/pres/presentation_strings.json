@@ -9,9 +9,24 @@
         "resource_paper": "Paper",
         "resource_coal": "Coal",
         "resource_food": "Food",
-        "resource_labor": "Labor"
+        "resource_labor": "Labor",
+        "bd_coal_mine": "Coal Mine",
+        "bd_farm": "Farm",
+        "bd_fishery": "Fishery",
+        "bd_hunting_camp": "Hunting Camp",
+        "bd_iron_mine": "Iron Mine",
+        "bd_lumber_mill": "Lumber Mill",
+        "bd_paper_mill": "Paper Mill",
+        "bd_pump": "Water Pump"
     } ,
     "asset_descriptions": {
-
+        "bd_coal_mine": "Only placeable on mountains",
+        "bd_farm": "Farm",
+        "bd_fishery": "Fishery",
+        "bd_hunting_camp": "Hunting Camp",
+        "bd_iron_mine": "Iron Mine",
+        "bd_lumber_mill": "Lumber Mill",
+        "bd_paper_mill": "Paper Mill",
+        "bd_pump": "Water Pump"
     } 
 }

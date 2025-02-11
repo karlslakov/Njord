@@ -139,8 +139,14 @@ namespace Njord
 
         public override void _PhysicsProcess(double delta)
         {
-            if (_tooltip.Visible)
-				_tooltip.Position = GetLocalMousePosition() + new Vector2(5, 5);
+			if (_tooltip.Visible)
+			{
+				Vector2 pos = GetLocalMousePosition() + new Vector2(5, 10);
+				pos.X = Math.Min(pos.X, Size.X - _tooltip.Size.X);
+				pos.Y = Math.Min(pos.Y, Size.Y - _tooltip.Size.Y);
+				
+				_tooltip.Position = pos;
+			}
         }
 
         public void BuildPressed()
@@ -154,21 +160,39 @@ namespace Njord
 			using (buildingsContainer.BeginUpdate())
 			{
 				var view = game.Registry.View<ActionComponent, BuildBuildingActionComponent>();
+				var strings = game.GetService<PresentationStrings>();
 				while (view.NextC(out var actionEntity, out var _, out var buildActionComponent))
 				{
-					string name = game.Assets.GetAssetName(buildActionComponent.Building);
+					string name = strings.GetName(buildActionComponent.Building);
 					if (buildingsContainer.Key(name, out var element, out var addFunc))
 					{
-                        Button button = new Button();
-                        button.Name = name;
-						button.SizeFlagsHorizontal = SizeFlags.Fill;
-                        button.Text = name;
+						Button button = new Button();
+						button.Name = name;
+						button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+						button.Text = name;
 						button.MouseEntered += () => ShowTooltip(actionEntity, buildActionComponent.Building);
 						button.MouseExited += HideTooltip;
-						button.Pressed += () => OnBuildClicked(actionEntity, buildActionComponent.Building);
-						addFunc.Add(Element.Create(button));
+						button.Pressed += () =>
+						{
+							TakeActionCommand command = new TakeActionCommand { Action = actionEntity, Targets = new ActionTargets(SelectedTilePanelController.SelectedTile) };
+							ClientGameRunner.Instance.RunCommand(command);
+						};
+						element = Element.Create(button, (bool isEnabled) => button.Disabled = !isEnabled);
+                        addFunc.Add(element);
+					}
+
+					bool enabled = true;
+                    if (game.Registry.HasComponent<ActionPredicatesComponent>(actionEntity))
+                    {
+                        ActionPredicatesComponent actionPredicates = game.Registry.GetComponent<ActionPredicatesComponent>(actionEntity);
+                        ActionPredicateChildComponent placementPredicate = game.Registry.GetComponent<ActionPredicateChildComponent>(actionPredicates.Head);
+
+                        Predicate predicate = game.Assets.GetAsset<Predicate>(placementPredicate.Predicate);
+
+                        enabled = predicate.Passes(game, game.LocalPlayer, new Optional<ActionTarget>(SelectedTilePanelController.SelectedTile));
                     }
-				}
+					element.Update(enabled);
+                }
 			}
 		}
 
@@ -190,9 +214,15 @@ namespace Njord
 
             lbl.Clear();
 			lbl.AppendText("[center]");
-			lbl.AddText(game.Assets.GetAssetName(building));
+			lbl.AddText(strings.GetName(building));
 			lbl.Newline();
-			lbl.AddText("Test Description");
+			lbl.PushColor(Colors.LightGray);
+			lbl.PushItalics();
+			lbl.PushFontSize(fontSize - 3);
+			lbl.AddText(strings.GetDescription(building));
+			lbl.Pop();
+			lbl.Pop();
+			lbl.Pop();
 			lbl.Newline();
 			height += letterHeight * 2;
 			

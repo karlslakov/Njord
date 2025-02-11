@@ -122,7 +122,6 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="BuildingsPanel" type="Panel" parent="MarginContainer/Container/ChooseActionsPanel"]
-visible = false
 layout_mode = 2
 offset_right = 378.0
 offset_bottom = 343.0
@@ -130,20 +129,33 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("4_o4wm8")
 
+[node name="Label" type="Label" parent="MarginContainer/Container/ChooseActionsPanel/BuildingsPanel"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+text = "Select Building"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/Container/ChooseActionsPanel/BuildingsPanel"]
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = -1
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = 35.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Content" type="VBoxContainer" parent="MarginContainer/Container/ChooseActionsPanel/BuildingsPanel/ScrollContainer"]
+[node name="Content" type="GridContainer" parent="MarginContainer/Container/ChooseActionsPanel/BuildingsPanel/ScrollContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+columns = 3
 
 [node name="BuildingInfoPanel" type="Panel" parent="MarginContainer/Container/ChooseActionsPanel"]
+visible = false
 layout_mode = 0
 offset_right = 378.0
 offset_bottom = 343.0
