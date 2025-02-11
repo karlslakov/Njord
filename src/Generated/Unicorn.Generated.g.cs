@@ -200,6 +200,17 @@ namespace Njord
         }
     }
     public partial class BidStateComponentBlueprint : BidStateComponentBlueprintBase { }
+    public class BuildingPresentationDataAssetBase : IAsset
+    {
+        public AssetID AssetID { get; set; }
+        public bool IsSingleton { get { return false; } }
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+        }
+    }
+    public unsafe partial class BuildingPresentationData : BuildingPresentationDataAssetBase
+    {
+    }
     public unsafe partial struct BuildingComponent : IComponent
     {
         public AssetID PlacementPredicate;
@@ -802,6 +813,28 @@ namespace Njord
     public unsafe partial class Predicate : PredicateAssetBase
     {
     }
+    public class ResourceTexturesAssetBase : IAsset
+    {
+        public AssetID AssetID { get; set; }
+        public bool IsSingleton { get { return true; } }
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+        }
+    }
+    public unsafe partial class ResourceTextures : ResourceTexturesAssetBase
+    {
+    }
+    public class PresentationStringsAssetBase : IAsset
+    {
+        public AssetID AssetID { get; set; }
+        public bool IsSingleton { get { return true; } }
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+        }
+    }
+    public unsafe partial class PresentationStrings : PresentationStringsAssetBase
+    {
+    }
     public unsafe partial struct OwnedPropertyComponent : IComponent
     {
         public void Serialize(ISerializer serializer)
@@ -1029,6 +1062,7 @@ namespace Njord
             BlueprintSchemaFactories.AddFactory("action_predicate_child", () => new ActionPredicateChildComponentBlueprint());
             AssetFactories.AddFactory("auction_settings", () => new AuctionSettings());
             BlueprintSchemaFactories.AddFactory("bid_state", () => new BidStateComponentBlueprint());
+            AssetFactories.AddFactory("building_presentation_data", () => new BuildingPresentationData());
             BlueprintSchemaFactories.AddFactory("building", () => new BuildingComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("income", () => new IncomeComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("upkeep", () => new UpkeepComponentBlueprint());
@@ -1053,6 +1087,8 @@ namespace Njord
             BlueprintSchemaFactories.AddFactory("player", () => new PlayerComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("owned_by_player", () => new OwnedByPlayerComponentBlueprint());
             AssetFactories.AddFactory("predicate", () => new Predicate());
+            AssetFactories.AddFactory("resource_textures", () => new ResourceTextures());
+            AssetFactories.AddFactory("presentation_strings", () => new PresentationStrings());
             BlueprintSchemaFactories.AddFactory("owned_property", () => new OwnedPropertyComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("deposit", () => new DepositComponentBlueprint());
             AssetFactories.AddFactory("njord_resource", () => new NjordResource());

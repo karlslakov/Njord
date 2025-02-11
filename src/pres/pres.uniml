@@ -1,0 +1,2 @@
+asset [isSingleton: true;] ResourceTextures;
+asset [isSingleton: true;] PresentationStrings;

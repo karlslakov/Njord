@@ -111,7 +111,7 @@ layout_mode = 1
 [node name="ResourcesPanel" parent="Control" instance=ExtResource("5_51lij")]
 layout_mode = 1
 anchors_preset = -1
-offset_bottom = -50.0
+offset_bottom = -60.0
 
 [node name="OpenClosePanel" type="Panel" parent="Control/ResourcesPanel"]
 layout_mode = 1

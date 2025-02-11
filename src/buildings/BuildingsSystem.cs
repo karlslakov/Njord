@@ -1,6 +1,4 @@
-﻿using Godot;
-using System.Resources;
-using Unicorn;
+﻿using Unicorn;
 
 namespace Njord
 {
@@ -8,8 +6,10 @@ namespace Njord
     {
         private Dictionary<AssetID, EntityId> _dummyBuildings;
         private Dictionary<MapPosition, EntityId> _buildingMap = new Dictionary<MapPosition, EntityId>();
-        private Dictionary<PlayerID, ResourceDict> _playerIncomes = new Dictionary<PlayerID, ResourceDict>();
-        private Dictionary<PlayerID, ResourceDict> _playerUpkeeps = new Dictionary<PlayerID, ResourceDict>();
+        private Dictionary<PlayerID, ResourceDict> _playerIncomesReal = new Dictionary<PlayerID, ResourceDict>();
+        private Dictionary<PlayerID, ResourceDict> _playerUpkeepsReal = new Dictionary<PlayerID, ResourceDict>();
+        private Dictionary<PlayerID, ResourceDict> _playerIncomesAll = new Dictionary<PlayerID, ResourceDict>();
+        private Dictionary<PlayerID, ResourceDict> _playerUpkeepsAll = new Dictionary<PlayerID, ResourceDict>();
 
         public override void SetupGame(NjordGame game)
         {
@@ -37,8 +37,10 @@ namespace Njord
             var playersView = game.Registry.View<PlayerComponent>();
             while (playersView.NextC(out _, out var playerComponent))
             {
-                _playerIncomes.Add(playerComponent.ID, Pool<ResourceDict>.Get());
-                _playerUpkeeps.Add(playerComponent.ID, Pool<ResourceDict>.Get());
+                _playerIncomesReal.Add(playerComponent.ID, Pool<ResourceDict>.Get());
+                _playerUpkeepsReal.Add(playerComponent.ID, Pool<ResourceDict>.Get());
+                _playerIncomesAll.Add(playerComponent.ID, Pool<ResourceDict>.Get());
+                _playerUpkeepsAll.Add(playerComponent.ID, Pool<ResourceDict>.Get());
             }
         }
 
@@ -52,10 +54,12 @@ namespace Njord
                 _buildingMap.Add(positionComponent.Position, entity);
             }
 
-            foreach (var player in _playerIncomes.Keys)
+            foreach (var player in _playerIncomesReal.Keys)
             {
-                _playerIncomes[player].Clear();
-                _playerUpkeeps[player].Clear();
+                _playerIncomesReal[player].Clear();
+                _playerUpkeepsReal[player].Clear();
+                _playerIncomesAll[player].Clear();
+                _playerUpkeepsAll[player].Clear();
             }
 
             var buildingsView = game.Registry.View<BuildingComponent, MapPositionComponent, OwnedByPlayerComponent>();
@@ -64,6 +68,7 @@ namespace Njord
                 if (game.Registry.TryGetComponent<BuildingDisabledComponent>(entity, out var disabledComponent) && disabledComponent.IsDisabledByChoice)
                     continue;
 
+                bool isDisabled = false;
                 EntityId ownerEntity = PlayerSystem.GetPlayerEntity(game, ownershipComponent.Owner);
                 PlayerComponent ownerPlayerComponent = game.Registry.GetComponent<PlayerComponent>(ownerEntity);
                 BlueprintComponent blueprintComponent = game.Registry.GetComponent<BlueprintComponent>(entity);
@@ -74,14 +79,18 @@ namespace Njord
                     {
                         AccumulateResourcesWithMods<UpkeepComponent, UpkeepModfierComponent, UpkeepModifierByResourceComponent>(game, entity, mapPositionComponent.Position, ownershipComponent.Owner, upkeep);
 
-                        if (!ResourceUtils.HasResources(game, ownerPlayerComponent.ResourceEntity, upkeep, true))
+                        if (!ResourceUtils.HasResources(game, ownerPlayerComponent.ResourceEntity, upkeep, true)) // TODO: this is not accumulating properly -- eg. 2 lumber mills, you have coal for 1 but not 2 -- which one gets disabled?
                         {
                             game.Registry.AddComponent(entity, new BuildingDisabledComponent { IsDisabledByChoice = false });
-                            continue;
+                            isDisabled = true;
                         }
 
                         foreach (var kvp in upkeep)
-                            _playerUpkeeps[ownershipComponent.Owner].AddResource(kvp.Key, kvp.Value);
+                        {
+                            _playerUpkeepsAll[ownershipComponent.Owner].AddResource(kvp.Key, kvp.Value);
+                            if (!isDisabled)
+                                _playerUpkeepsReal[ownershipComponent.Owner].AddResource(kvp.Key, kvp.Value);
+                        }
                     }
                 }
 
@@ -97,7 +106,11 @@ namespace Njord
                         ApplyModifiers<IncomeModifierComponent, IncomeModifierByResourceComponent>(game, entity, mapPositionComponent.Position, ownershipComponent.Owner, income);
 
                         foreach (var kvp in income)
-                            _playerIncomes[ownershipComponent.Owner].AddResource(kvp.Key, kvp.Value);
+                        {
+                            _playerIncomesAll[ownershipComponent.Owner].AddResource(kvp.Key, kvp.Value);
+                            if (!isDisabled)
+                                _playerIncomesReal[ownershipComponent.Owner].AddResource(kvp.Key, kvp.Value);
+                        }
                     }
                 }
             }
@@ -111,10 +124,10 @@ namespace Njord
                 component->Amount = Fix64.Zero;
             }
 
-            foreach (var kvp in _playerIncomes)
+            foreach (var kvp in _playerIncomesReal)
             {
                 var player = PlayerSystem.GetPlayerComponent(game, kvp.Key);
-                ResourceUtils.RemoveResources(game, player.ResourceEntity, _playerUpkeeps[kvp.Key]);
+                ResourceUtils.RemoveResources(game, player.ResourceEntity, _playerUpkeepsReal[kvp.Key]);
                 ResourceUtils.AddResources(game, player.ResourceEntity, kvp.Value);
             }
 
@@ -176,7 +189,7 @@ namespace Njord
         {
             BuildingsSystem buildingSystem = game.GetService<BuildingsSystem>();
 
-            if (buildingSystem._playerIncomes.TryGetValue(player, out var incomeDict))
+            if (buildingSystem._playerIncomesAll.TryGetValue(player, out var incomeDict))
             {
                 if (incomeDict.TryGetValue(resource, out var income))
                     return income;
@@ -188,7 +201,7 @@ namespace Njord
         {
             BuildingsSystem buildingSystem = game.GetService<BuildingsSystem>();
 
-            if (buildingSystem._playerUpkeeps.TryGetValue(player, out var upkeepDict))
+            if (buildingSystem._playerUpkeepsAll.TryGetValue(player, out var upkeepDict))
             {
                 if (upkeepDict.TryGetValue(resource, out var upkeep))
                     return upkeep;
@@ -285,6 +298,11 @@ namespace Njord
                     ApplyEconomyOfScaleBonus(game, buildingSystem, position, player, building, outIncome);
                 }
                 ApplyModifiers<IncomeModifierComponent, IncomeModifierByResourceComponent>(game, buildingEntity, position, player, outIncome);
+            }
+
+            if (game.Registry.HasComponent<UpkeepComponent>(buildingEntity))
+            {
+                AccumulateResourcesWithMods<UpkeepComponent, UpkeepModfierComponent, UpkeepModifierByResourceComponent>(game, buildingEntity, position, player, outUpkeep);
             }
         }
     }

@@ -67,12 +67,12 @@ namespace Njord
 
         public string Describe(NjordGame game, BuyResourcesCommand cmd)
         {
-            return $"Bought {cmd.Amount} {game.Assets.GetAsset<NjordResource>(cmd.Resource).DisplayName}";
+            return $"Bought {cmd.Amount} {game.GetService<PresentationStrings>().GetName(cmd.Resource)}";
         }
 
         public string Describe(NjordGame game, SellResourcesCommand cmd)
         {
-            return $"Sold {cmd.Amount} {game.Assets.GetAsset<NjordResource>(cmd.Resource).DisplayName}";
+            return $"Sold {cmd.Amount} {game.GetService<PresentationStrings>().GetName(cmd.Resource)}";
         }
 
         public string Describe(NjordGame game, EndTurnCommand cmd)

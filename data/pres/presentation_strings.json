@@ -1,0 +1,17 @@
+{
+    "asset_type": "presentation_strings",
+    "asset_names": {
+        "resource_lumber": "Lumber",
+        "resource_water": "Water",
+        "resource_silk": "Silk",
+        "resource_iron": "Iron",
+        "resource_spice": "Spice",
+        "resource_paper": "Paper",
+        "resource_coal": "Coal",
+        "resource_food": "Food",
+        "resource_labor": "Labor"
+    } ,
+    "asset_descriptions": {
+
+    } 
+}

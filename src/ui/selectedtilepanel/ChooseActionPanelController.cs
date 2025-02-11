@@ -1,4 +1,5 @@
 using Godot;
+using System.Xml.Linq;
 using Unicorn;
 
 namespace Njord
@@ -16,6 +17,8 @@ namespace Njord
 
         private SelectedTilePanelController _selectedTilePanelController;
 		private Button _backButton;
+
+		private TooltipPanel _tooltip;
 		
 		public override void _Ready()
 		{
@@ -23,6 +26,15 @@ namespace Njord
 
 			_selectedTilePanelController = GetNode<SelectedTilePanelController>("../../..");
 			_backButton = GetNode<Button>("Back Button");
+			_tooltip = (TooltipPanel)GD.Load<PackedScene>("res://ui/tooltip.tscn").Instantiate();
+			_tooltip.SetSize(new Vector2(200, 200));
+			Control tooltipContainer = new Control();
+			tooltipContainer.MouseFilter = MouseFilterEnum.Ignore;
+			tooltipContainer.SetAnchorsPreset(LayoutPreset.FullRect);
+			tooltipContainer.AddChild(_tooltip);
+			AddChild(tooltipContainer);
+			_tooltip.Visible = false;
+
 
             GetNode<MapPresentation>("/root/Main/TileMap").TileClicked += TileClicked;
 
@@ -125,7 +137,13 @@ namespace Njord
             }
         }
 
-		public void BuildPressed()
+        public override void _PhysicsProcess(double delta)
+        {
+            if (_tooltip.Visible)
+				_tooltip.Position = GetLocalMousePosition() + new Vector2(5, 5);
+        }
+
+        public void BuildPressed()
 		{
 			SetActive(PanelState.BuildingsPanel);
 
@@ -145,11 +163,134 @@ namespace Njord
                         button.Name = name;
 						button.SizeFlagsHorizontal = SizeFlags.Fill;
                         button.Text = name;
+						button.MouseEntered += () => ShowTooltip(actionEntity, buildActionComponent.Building);
+						button.MouseExited += HideTooltip;
 						button.Pressed += () => OnBuildClicked(actionEntity, buildActionComponent.Building);
 						addFunc.Add(Element.Create(button));
                     }
 				}
 			}
+		}
+
+		private void ShowTooltip(EntityId actionEntity, AssetID building)
+		{
+            NjordGame game = NjordGame.Pres;
+            ResourceTextures textures = game.GetService<ResourceTextures>();
+			PresentationStrings strings = game.GetService<PresentationStrings>();
+
+			const int ICON_SIZE = 30;
+
+            RichTextLabel lbl = _tooltip.Label;
+            Font font = lbl.GetThemeFont("normal_font");
+            int fontSize = lbl.GetThemeFontSize("normal_font_size");
+			float lineSpacing = lbl.GetThemeConstant("line_separation");
+            float letterHeight = font.GetHeight(fontSize) + lineSpacing;
+			float imageHeight = ICON_SIZE + lineSpacing;
+            float height = 0;
+
+            lbl.Clear();
+			lbl.AppendText("[center]");
+			lbl.AddText(game.Assets.GetAssetName(building));
+			lbl.Newline();
+			lbl.AddText("Test Description");
+			lbl.Newline();
+			height += letterHeight * 2;
+			
+			using (Pool<List<KeyValuePair<AssetID, Fix64>>>.Use(out var cost)) 
+			{
+                var iter = game.IterateEntityList<ResourceStoreChildComponent>(game.Registry.GetComponent<CostComponent>(actionEntity).ResourceEntity);
+                while (iter.NextC(out _, out var resourceComponent))
+                {
+					cost.Add(new KeyValuePair<AssetID, Fix64>(resourceComponent.Resource, resourceComponent.Amount));
+                }
+
+				if (cost.Count == 0)
+				{
+					lbl.PushColor(Colors.Green);
+					lbl.AddText("Free");
+					lbl.Pop();
+					lbl.Newline();
+					height += letterHeight;
+				}
+				else
+				{
+					lbl.PushTable(cost.Count);
+					foreach (var kvp in cost)
+					{
+						lbl.PushCell();
+						string displayName = game.GetService<PresentationStrings>().GetName(kvp.Key);
+						lbl.AddImage(textures.GetTexture(kvp.Key), ICON_SIZE, ICON_SIZE, tooltip: displayName);
+						lbl.AddText("x");
+						lbl.AddText(kvp.Value.ToOneDecimalPlaceString());
+						lbl.Pop();
+					}
+					height += imageHeight;
+					lbl.PopAll();
+				}
+            }
+
+            using (Pool<ResourceDict>.Use(out var income))
+            {
+                using (Pool<ResourceDict>.Use(out var upkeep))
+                {
+                    BuildingsSystem.ProjectIncomeUpkeep(game, building, SelectedTilePanelController.SelectedTile, NjordGame.Pres.LocalPlayer, income, upkeep);
+
+					lbl.PushTable(2);
+
+					var incomeIter = income.GetEnumerator();
+					var upkeepIter = upkeep.GetEnumerator();
+
+					for (int i = 0; i < Math.Max(income.Count, upkeep.Count); i++)
+					{
+						if (incomeIter.MoveNext())
+						{
+							var kvp = incomeIter.Current;
+                            string displayName = game.GetService<PresentationStrings>().GetName(kvp.Key);
+							lbl.PushCell();
+							lbl.PushColor(Colors.Green);
+							lbl.AddText("+");
+                            lbl.AddText(kvp.Value.ToOneDecimalPlaceString());
+                            lbl.AddText("x");
+							lbl.Pop();
+                            lbl.AddImage(textures.GetTexture(kvp.Key), ICON_SIZE, ICON_SIZE, tooltip: displayName);
+							lbl.Pop();
+                        }
+						else
+						{
+							lbl.PushCell();
+							lbl.Pop();
+						}
+                        if (upkeepIter.MoveNext())
+                        {
+                            var kvp = upkeepIter.Current;
+                            string displayName = game.GetService<PresentationStrings>().GetName(kvp.Key);
+                            lbl.PushCell();
+							lbl.PushColor(Colors.Red);
+                            lbl.AddText("-");
+                            lbl.AddText(kvp.Value.ToOneDecimalPlaceString());
+                            lbl.AddText("x");
+							lbl.Pop();
+                            lbl.AddImage(textures.GetTexture(kvp.Key), ICON_SIZE, ICON_SIZE, tooltip: displayName);
+                            lbl.Pop();
+                        }
+                        else
+                        {
+                            lbl.PushCell();
+                            lbl.Pop();
+                        }
+						height += imageHeight;
+                    }
+					lbl.Pop();
+                }
+            }
+			
+			_tooltip.SetSize(new Vector2(200, height));
+			_tooltip.Visible = true;
+        }
+
+		private void HideTooltip()
+		{
+			_tooltip.Visible = false;
 		}
 
 		private void OnBuildClicked(EntityId actionEntity, AssetID building)

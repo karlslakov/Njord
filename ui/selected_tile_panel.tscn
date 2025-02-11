@@ -144,7 +144,6 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="BuildingInfoPanel" type="Panel" parent="MarginContainer/Container/ChooseActionsPanel"]
-visible = false
 layout_mode = 0
 offset_right = 378.0
 offset_bottom = 343.0
@@ -167,23 +166,30 @@ horizontal_alignment = 1
 
 [node name="Desc" type="Label" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer"]
 layout_mode = 2
+size_flags_vertical = 6
 text = "Desc"
 horizontal_alignment = 1
 
-[node name="Cost" type="Label" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer"]
+[node name="Cost" type="RichTextLabel" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer"]
 layout_mode = 2
-text = "Cost"
-horizontal_alignment = 1
+size_flags_vertical = 3
+bbcode_enabled = true
+text = "[center][table=2][cell expand=2 padding=5,5,5,5 border=white][fill]Hey[/fill][/cell][cell expand=0]Hi[/cell][/table][/center]
+"
 
-[node name="Income" type="Label" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer"]
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer"]
 layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Income" type="RichTextLabel" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Income"
-horizontal_alignment = 1
 
-[node name="Upkeep" type="Label" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer"]
+[node name="Upkeep" type="RichTextLabel" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer/HBoxContainer"]
 layout_mode = 2
+size_flags_horizontal = 3
 text = "Upkeep"
-horizontal_alignment = 1
 
 [node name="Build" type="Button" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer"]
 layout_mode = 2

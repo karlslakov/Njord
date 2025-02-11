@@ -1,4 +1,5 @@
 ﻿using Godot;
+using Godot.NativeInterop;
 using System.Text;
 using Unicorn;
 
@@ -11,20 +12,18 @@ namespace Njord
 
         private Label _name;
         private Label _description;
-        private Label _cost;
-        private Label _income;
-        private Label _upkeep;
+        private RichTextLabel _cost;
+        private RichTextLabel _income;
+        private RichTextLabel _upkeep;
         private Button _build;
-
-        StringBuilder sb = new StringBuilder();
 
         public override void _Ready()
         {
             _name = GetNode<Label>("VBoxContainer/Name");
             _description = GetNode<Label>("VBoxContainer/Desc");
-            _cost = GetNode<Label>("VBoxContainer/Cost");
-            _income = GetNode<Label>("VBoxContainer/Income");
-            _upkeep = GetNode<Label>("VBoxContainer/Upkeep");
+            _cost = GetNode<RichTextLabel>("VBoxContainer/Cost");
+            _income = GetNode<RichTextLabel>("VBoxContainer/HBoxContainer/Income");
+            _upkeep = GetNode<RichTextLabel>("VBoxContainer/HBoxContainer/Upkeep");
             _build = GetNode<Button>("VBoxContainer/Build");
         }
 
@@ -34,19 +33,30 @@ namespace Njord
             _buildng = building;
 
             NjordGame game = NjordGame.Pres;
+            ResourceTextures textures = game.GetService<ResourceTextures>();
 
             _name.Text = $"{game.Assets.GetAssetName(building)}";
             _description.Text = "Test Description";
 
-            sb.Clear();
+            _cost.Clear();
+            _cost.AppendText("[center]");
+            _cost.AddText("Cost");
+            _cost.Newline();
+            bool free = true;
             var iter = game.IterateEntityList<ResourceStoreChildComponent>(game.Registry.GetComponent<CostComponent>(actionEntity).ResourceEntity);
             while (iter.NextC(out _, out var resourceComponent))
             {
-                sb.AppendLine($"{game.Assets.GetAssetName(resourceComponent.Resource)}x{resourceComponent.Amount.ToOneDecimalPlaceString()}");
+                free = false;
+                string displayName = game.GetService<PresentationStrings>().GetName(resourceComponent.Resource);
+                _cost.AddImage(textures.GetTexture(resourceComponent.Resource), 30, 30, tooltip: displayName);
+               // _cost.AddText(displayName);
+                _cost.AddText("x");
+                _cost.AddText(resourceComponent.Amount.ToOneDecimalPlaceString());
+                _cost.Newline();
             }
-            _cost.Text = sb.Length > 0 ?
-                "Cost: \n " + sb.ToString()
-                : "Free";
+            if (free)
+                _cost.AppendText("Free");
+            _cost.Pop();
 
             using (Pool<ResourceDict>.Use(out var income))
             {
@@ -54,19 +64,35 @@ namespace Njord
                 {
                     BuildingsSystem.ProjectIncomeUpkeep(game, building, SelectedTilePanelController.SelectedTile, NjordGame.Pres.LocalPlayer, income, upkeep);
 
-                    sb.Clear();
+                    _income.Clear();
+                    _income.AppendText("[center]");
+                    _income.AddText("Income");
+                    _income.Newline();
                     foreach (var x in income)
                     {
-                        sb.AppendLine($"+{game.Assets.GetAssetName(x.Key)}x{x.Value.ToOneDecimalPlaceString()}");
+                        string displayName = game.GetService<PresentationStrings>().GetName(x.Key);
+                        //_income.AddText(displayName);
+                        _income.AddImage(textures.GetTexture(x.Key), 30, 30, tooltip: displayName);
+                        _income.AddText("x");
+                        _income.AddText(x.Value.ToOneDecimalPlaceString());
+                        _income.Newline();
                     }
-                    _income.Text = sb.ToString();
+                    _income.Pop();
 
-                    sb.Clear();
+                    _upkeep.Clear();
+                    _upkeep.AppendText("[center]");
+                    _upkeep.AddText("Upkeep");
+                    _upkeep.Newline();
                     foreach (var x in upkeep)
                     {
-                        sb.AppendLine($"-{game.Assets.GetAssetName(x.Key)}x{x.Value.ToOneDecimalPlaceString()}");
+                        string displayName = game.GetService<PresentationStrings>().GetName(x.Key);
+                        _upkeep.AddImage(textures.GetTexture(x.Key), 30, 30, tooltip: displayName);
+                        //_upkeep.AddText(displayName);
+                        _upkeep.AddText("x");
+                        _upkeep.AddText(x.Value.ToOneDecimalPlaceString());
+                        _upkeep.Newline();
                     }
-                    _upkeep.Text = sb.ToString();
+                    _upkeep.Pop();
                 }
             }
 

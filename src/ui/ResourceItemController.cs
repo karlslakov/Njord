@@ -42,6 +42,10 @@ namespace Njord
                 GetNode<Button>("Sell5").Visible = false;
             }
 
+            ResourceTextures textures = NjordGame.Pres.GetService<ResourceTextures>();
+            var textureRect = GetNode<TextureRect>("Icon");
+            textureRect.Texture = textures.GetTexture(Resource);
+
             _hasStash = (resource.Flags & ResourceFlags.Stockable) != 0;
 
             OnGameDirty(NjordGame.Pres);
@@ -75,7 +79,7 @@ namespace Njord
         {
             if (!Visible) return;
 
-            _name.Update(game.Assets.GetAsset<NjordResource>(Resource).DisplayName);
+            _name.Update(game.GetService<PresentationStrings>().GetName(Resource));
 
             EntityId localPlayer = PlayerSystem.GetLocalPlayerEntity(game);
 

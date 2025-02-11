@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3 uid="uid://dflnf5a2uuymo"]
+[gd_scene load_steps=3 format=3 uid="uid://dflnf5a2uuymo"]
 
 [ext_resource type="Script" path="res://src/ui/ResourceItemController.cs" id="1_0451k"]
+[ext_resource type="Texture2D" uid="uid://bjbwmo2ur6lxk" path="res://art/water.png" id="2_ei84h"]
 
 [node name="ResourceItem" type="Panel"]
 custom_minimum_size = Vector2(0, 30)
@@ -8,44 +9,61 @@ script = ExtResource("1_0451k")
 
 [node name="ResourceStash" type="RichTextLabel" parent="."]
 layout_mode = 1
-anchors_preset = 6
-anchor_left = 1.0
+anchors_preset = -1
+anchor_left = 0.75
 anchor_top = 0.5
-anchor_right = 1.0
+anchor_right = 0.75
 anchor_bottom = 0.5
-offset_left = -130.0
+offset_left = -50.0
 offset_top = -11.5
-offset_right = -10.0
+offset_right = 50.0
 offset_bottom = 11.5
 grow_horizontal = 0
 grow_vertical = 2
+theme_override_font_sizes/normal_font_size = 14
 text = "42(+3.1)"
 scroll_active = false
 
 [node name="ResourcePrice" type="Label" parent="."]
 layout_mode = 1
 anchors_preset = -1
+anchor_left = 0.4
 anchor_top = 0.5
+anchor_right = 0.4
 anchor_bottom = 0.5
-offset_left = 100.0
+offset_left = -10.0
 offset_top = -8.5
 offset_right = 46.0
 offset_bottom = 8.5
 grow_vertical = 2
+theme_override_font_sizes/font_size = 14
 text = "12.45$ (-16%)"
+vertical_alignment = 1
 
 [node name="ResourceName" type="Label" parent="."]
 layout_mode = 1
 anchors_preset = -1
 anchor_top = 0.5
 anchor_bottom = 0.5
-offset_left = 37.0
+offset_left = 57.0
 offset_top = -11.5
 offset_right = 95.0
 offset_bottom = 11.5
 grow_vertical = 2
 text = "Lumber"
 vertical_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 35.0
+offset_top = -10.0
+offset_right = 55.0
+offset_bottom = 10.0
+texture = ExtResource("2_ei84h")
+expand_mode = 1
 
 [node name="Buy5" type="Button" parent="."]
 layout_mode = 1

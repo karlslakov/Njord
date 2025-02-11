@@ -23,6 +23,7 @@
     <None Include="src\modifications\modifications.uniml" />
     <None Include="src\players\players.uniml" />
     <None Include="src\predicates\predicates.uniml" />
+    <None Include="src\pres\pres.uniml" />
     <None Include="src\property\property.uniml" />
     <None Include="src\resources\resources.uniml" />
     <None Include="src\tags\tags.uniml" />

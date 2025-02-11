@@ -19,7 +19,6 @@ namespace Njord
 
     public partial class NjordResource
     {
-        public string DisplayName;
         public ResourceFlags Flags;
         public int Tier;
         public int DisplayOrder;
@@ -29,7 +28,6 @@ namespace Njord
 
         public override void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
-            DisplayName = json.GetProperty("display_name").GetString();
             Flags = Enum.Parse<ResourceFlags>(json.GetProperty("flags").GetString());
             Tier = json.GetProperty("tier").GetInt32();
             DisplayOrder = json.GetProperty("display_order").GetInt32();

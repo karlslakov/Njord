@@ -1,0 +1,15 @@
+{
+    "asset_type": "resource_textures",
+    "default": "res://art/lumber.png",
+    "textures_map": {
+        "resource_lumber": "res://art/lumber.png",
+        "resource_water": "res://art/water.png",
+        "resource_silk": "res://art/silk.png",
+        "resource_iron": "res://art/iron.png",
+        "resource_spice": "res://art/spice.png",
+        "resource_paper": "res://art/paper.png",
+        "resource_coal": "res://art/coal.png",
+        "resource_food": "res://art/food.png",
+        "resource_labor": "res://art/labor.png"
+    } 
+}
