@@ -214,9 +214,11 @@ namespace Njord
     public unsafe partial struct BuildingComponent : IComponent
     {
         public AssetID PlacementPredicate;
+        public int ConstructionTime;
         public void Serialize(ISerializer serializer)
         {
             PlacementPredicate.Serialize(serializer);
+            serializer.Serialize(ref ConstructionTime);
         }
     }
     public partial class BuildingComponentBlueprintBase : IBlueprintSchema
@@ -226,6 +228,7 @@ namespace Njord
         public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
             _buildingComponent.PlacementPredicate = deps.Assets.GetId(json.GetProperty("placement_predicate").GetString());
+            _buildingComponent.ConstructionTime = json.GetProperty("construction_time").GetInt32();
         }
         public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
         {
@@ -233,6 +236,28 @@ namespace Njord
         }
     }
     public partial class BuildingComponentBlueprint : BuildingComponentBlueprintBase { }
+    public unsafe partial struct UnderConstructionComponent : IComponent
+    {
+        public int RoundsRemaining;
+        public void Serialize(ISerializer serializer)
+        {
+            serializer.Serialize(ref RoundsRemaining);
+        }
+    }
+    public partial class UnderConstructionComponentBlueprintBase : IBlueprintSchema
+    {
+        protected UnderConstructionComponent _underConstructionComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _underConstructionComponent.RoundsRemaining = json.GetProperty("rounds_remaining").GetInt32();
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _underConstructionComponent);
+        }
+    }
+    public partial class UnderConstructionComponentBlueprint : UnderConstructionComponentBlueprintBase { }
     public unsafe partial struct IncomeComponent : IComponent
     {
         public EntityId ResourceEntity;
@@ -1036,6 +1061,7 @@ namespace Njord
             ComponentId<ActionPredicateChildComponent>.Initialize(index++);
             ComponentId<BidStateComponent>.Initialize(index++);
             ComponentId<BuildingComponent>.Initialize(index++);
+            ComponentId<UnderConstructionComponent>.Initialize(index++);
             ComponentId<IncomeComponent>.Initialize(index++);
             ComponentId<UpkeepComponent>.Initialize(index++);
             ComponentId<EconomyOfScaleComponent>.Initialize(index++);
@@ -1075,6 +1101,7 @@ namespace Njord
             BlueprintSchemaFactories.AddFactory("bid_state", () => new BidStateComponentBlueprint());
             AssetFactories.AddFactory("building_presentation_data", () => new BuildingPresentationData());
             BlueprintSchemaFactories.AddFactory("building", () => new BuildingComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("under_construction", () => new UnderConstructionComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("income", () => new IncomeComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("upkeep", () => new UpkeepComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("economy_of_scale", () => new EconomyOfScaleComponentBlueprint());

@@ -6,9 +6,13 @@ namespace Njord
     public partial class BuildingAsset : Node2D
     {
         public Texture2D Texture;
+        public Texture2D ConstructionIcon;
         public string Text;
         public Label Label;
         public Vector2I Size;
+        public EntityId Entity;
+
+        private bool _underConstruction = false;
 
         public override void _Ready()
         {
@@ -19,12 +23,30 @@ namespace Njord
             Label.AddThemeConstantOverride("outline_size", 2);
             AddChild(Label);
             CallDeferred("SetLabelPosition");
+
+            NjordGame.Pres.Dirty += OnGameDirty;
+            OnGameDirty(NjordGame.Pres);
+        }
+
+        private void OnGameDirty(NjordGame game)
+        {
+            bool underConstruction = game.Registry.HasComponent<UnderConstructionComponent>(Entity);
+            if (_underConstruction != underConstruction)
+            {
+                _underConstruction = underConstruction;
+                QueueRedraw();
+            }
         }
 
         public void SetLabelPosition()
         {
             Label.Position = new Vector2(-Label.Size.X / 2, -Size.Y / 4);
+        }
 
+        protected override void Dispose(bool disposing)
+        {
+            NjordGame.Pres.Dirty -= OnGameDirty;
+            base.Dispose(disposing);
         }
 
         public override void _Draw()
@@ -33,6 +55,13 @@ namespace Njord
 
             DrawSetTransform(Vector2.Zero, scale: Size / texSize);
             DrawTexture(Texture, -texSize / 2);
+
+            if (_underConstruction)
+            {
+                var constructionIconSize = Texture.GetSize();
+                DrawSetTransform(Vector2.Zero, scale: Size / constructionIconSize * (0.75f));
+                DrawTexture(ConstructionIcon, -constructionIconSize / 2);
+            }
            
             /*
             Font font = ThemeDB.FallbackFont;
@@ -73,8 +102,10 @@ namespace Njord
                 BuildingAsset building = new BuildingAsset();
                 building.Text = strings.GetName(blueprint.BlueprintID);
                 building.Texture = icons.GetIcon(blueprint.BlueprintID);
+                building.ConstructionIcon = icons.UnderConstructionIcon;
                 building.Position = _mapPresentation.MapToLocal(mapPositionComponent.Position);
                 building.Size = _mapPresentation.TileSet.TileSize;
+                building.Entity = entity;
                 AddChild(building);
                 _buildings.Add(entity, building);
             }

@@ -2,7 +2,8 @@
 	"asset_type": "entity_blueprint",
 	"components": {
 		"building": {
-			"placement_predicate": ""
+			"placement_predicate": "",
+			"construction_time": 0
 		},
 		"income": {
 			"resource_buys_max": 30,

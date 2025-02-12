@@ -62,7 +62,7 @@ namespace Njord
                 _playerUpkeepsAll[player].Clear();
             }
 
-            var buildingsView = game.Registry.View<BuildingComponent, MapPositionComponent, OwnedByPlayerComponent>();
+            var buildingsView = game.Registry.View<BuildingComponent, MapPositionComponent, OwnedByPlayerComponent>(exclude: ComponentSet.Create<UnderConstructionComponent>());
             while (buildingsView.NextC(out EntityId entity, out var buildingComponent, out var mapPositionComponent, out var ownershipComponent))
             {
                 if (game.Registry.TryGetComponent<BuildingDisabledComponent>(entity, out var disabledComponent) && disabledComponent.IsDisabledByChoice)
@@ -158,6 +158,14 @@ namespace Njord
                 }
 
                 component->Amount = Fix64.Zero;
+            }
+
+            var underConstructionView = game.Registry.View<UnderConstructionComponent>();
+            while (underConstructionView.Next(out EntityId entity, out var constructionComponent))
+            { 
+                constructionComponent->RoundsRemaining--;
+                if (constructionComponent->RoundsRemaining <= 0)
+                    game.Registry.RemoveComponent<UnderConstructionComponent>(entity);
             }
         }
 
@@ -304,6 +312,14 @@ namespace Njord
             {
                 AccumulateResourcesWithMods<UpkeepComponent, UpkeepModfierComponent, UpkeepModifierByResourceComponent>(game, buildingEntity, position, player, outUpkeep);
             }
+        }
+
+        public static int GetConstructionTime(NjordGame game, AssetID building, MapPosition position, PlayerID player)
+        {
+            BuildingsSystem buildingSystem = game.GetService<BuildingsSystem>();
+            EntityId buildingEntity = buildingSystem._dummyBuildings[building];
+            BuildingComponent buildingComponent = game.Registry.GetComponent<BuildingComponent>(buildingEntity);
+            return buildingComponent.ConstructionTime;
         }
     }
 }

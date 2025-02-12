@@ -73,6 +73,12 @@ namespace Njord
             EntityId buildingEntity = game.CreateEntity(actionComponent.Building);
             game.Registry.AddComponent(buildingEntity, new OwnedByPlayerComponent { Owner = asPlayer });
             game.Registry.AddComponent(buildingEntity, new MapPositionComponent { Position = targets[0] });
+
+            BuildingComponent buildingComponent = game.Registry.GetComponent<BuildingComponent>(buildingEntity);
+            if (buildingComponent.ConstructionTime > 0)
+            {
+                game.Registry.AddComponent(buildingEntity, new UnderConstructionComponent { RoundsRemaining = buildingComponent.ConstructionTime });
+            }
         }
 
         private static unsafe void PlaceDeposit(NjordGame game, EntityId actionEntity, PlayerID asPlayer, in ActionTargets targets, PlayerComponent playerComponent)

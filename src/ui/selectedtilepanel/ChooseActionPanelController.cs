@@ -230,6 +230,21 @@ namespace Njord
 				lbl.Newline();
 				height += letterHeight;
 			}
+
+			int buildTime = BuildingsSystem.GetConstructionTime(game, building, SelectedTilePanelController.SelectedTile, NjordGame.Pres.LocalPlayer);
+			lbl.PushColor(Colors.SaddleBrown);
+			lbl.PushFontSize(fontSize - 3);
+			lbl.AddText("Construction Time: ");
+			switch (buildTime)
+			{
+				case 0: lbl.AddText("Instant"); break;
+				case 1: lbl.AddText("1 round"); break;
+				default: lbl.AddText(buildTime.ToString()); lbl.AddText(" rounds"); break;
+			}
+			lbl.Pop();
+			lbl.Pop();
+			lbl.Newline();
+			height += letterHeight;
 			
 			using (Pool<List<KeyValuePair<AssetID, Fix64>>>.Use(out var cost)) 
 			{
