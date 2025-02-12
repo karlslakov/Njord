@@ -164,7 +164,26 @@ namespace Njord
 				while (view.NextC(out var actionEntity, out var _, out var buildActionComponent))
 				{
 					string name = strings.GetName(buildActionComponent.Building);
-					if (buildingsContainer.Key(name, out var element, out var addFunc))
+
+                    bool enabled = true;
+                    if (game.Registry.HasComponent<ActionPredicatesComponent>(actionEntity))
+                    {
+                        ActionPredicatesComponent actionPredicates = game.Registry.GetComponent<ActionPredicatesComponent>(actionEntity);
+                        if (actionPredicates.GenericPredicate != default)
+                        {
+                            Predicate predicate = game.Assets.GetAsset<Predicate>(actionPredicates.GenericPredicate);
+							if (!predicate.Passes(game, game.LocalPlayer, new Optional<ActionTarget>(SelectedTilePanelController.SelectedTile)))
+								continue;
+                        }
+
+                        if (game.Registry.TryGetComponent<ActionPredicateChildComponent>(actionPredicates.Head, out var placementPredicate))
+                        {
+                            Predicate predicate = game.Assets.GetAsset<Predicate>(placementPredicate.Predicate);
+                            enabled = predicate.Passes(game, game.LocalPlayer, new Optional<ActionTarget>(SelectedTilePanelController.SelectedTile));
+                        }
+                    }
+
+                    if (buildingsContainer.Key(name, out var element, out var addFunc))
 					{
 						Button button = new Button();
 						button.Name = name;
@@ -181,16 +200,7 @@ namespace Njord
                         addFunc.Add(element);
 					}
 
-					bool enabled = true;
-                    if (game.Registry.HasComponent<ActionPredicatesComponent>(actionEntity))
-                    {
-                        ActionPredicatesComponent actionPredicates = game.Registry.GetComponent<ActionPredicatesComponent>(actionEntity);
-                        ActionPredicateChildComponent placementPredicate = game.Registry.GetComponent<ActionPredicateChildComponent>(actionPredicates.Head);
-
-                        Predicate predicate = game.Assets.GetAsset<Predicate>(placementPredicate.Predicate);
-
-                        enabled = predicate.Passes(game, game.LocalPlayer, new Optional<ActionTarget>(SelectedTilePanelController.SelectedTile));
-                    }
+					
 					element.Update(enabled);
                 }
 			}

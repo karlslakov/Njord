@@ -19,12 +19,22 @@ namespace Njord
                         game.Registry.GetComponent<CostComponent>(entity)); // this will point to the same resource linked list -- that's good/correct right?
                 }
 
+                EntityId predicateHead = default;
                 if (buildingComponent.PlacementPredicate.HasValue())
                 {
                     EntityId predicateChild = game.Registry.CreateEntity();
-                    game.Registry.AddComponent(predicateChild, new ActionPredicateChildComponent { Predicate = buildingComponent.PlacementPredicate });
-                    game.Registry.AddComponent(actionEntity, new ActionPredicatesComponent { Head =  predicateChild });
+                    game.Registry.AddComponent(predicateChild, new ActionPredicateChildComponent { Predicate = buildingComponent.PlacementPredicate, Next = predicateHead });
+                    predicateHead = predicateChild;
                 }
+
+                AssetID genericPredicate = default;
+                if (game.Registry.TryGetComponent<UnlockableComponent>(entity, out var unlockableComponent))
+                {
+                    genericPredicate = unlockableComponent.Predicate;
+                }
+
+                if (predicateHead != default || genericPredicate != default)
+                    game.Registry.AddComponent(actionEntity, new ActionPredicatesComponent { Head = predicateHead, GenericPredicate = genericPredicate });
             }
 
             var blueprints = game.Assets.FindAssetsOfType<EntityBlueprint>();

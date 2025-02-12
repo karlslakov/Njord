@@ -236,6 +236,28 @@ namespace Njord
         }
     }
     public partial class BuildingComponentBlueprint : BuildingComponentBlueprintBase { }
+    public unsafe partial struct UnlockableComponent : IComponent
+    {
+        public AssetID Predicate;
+        public void Serialize(ISerializer serializer)
+        {
+            Predicate.Serialize(serializer);
+        }
+    }
+    public partial class UnlockableComponentBlueprintBase : IBlueprintSchema
+    {
+        protected UnlockableComponent _unlockableComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _unlockableComponent.Predicate = deps.Assets.GetId(json.GetProperty("predicate").GetString());
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _unlockableComponent);
+        }
+    }
+    public partial class UnlockableComponentBlueprint : UnlockableComponentBlueprintBase { }
     public unsafe partial struct UnderConstructionComponent : IComponent
     {
         public int RoundsRemaining;
@@ -1061,6 +1083,7 @@ namespace Njord
             ComponentId<ActionPredicateChildComponent>.Initialize(index++);
             ComponentId<BidStateComponent>.Initialize(index++);
             ComponentId<BuildingComponent>.Initialize(index++);
+            ComponentId<UnlockableComponent>.Initialize(index++);
             ComponentId<UnderConstructionComponent>.Initialize(index++);
             ComponentId<IncomeComponent>.Initialize(index++);
             ComponentId<UpkeepComponent>.Initialize(index++);
@@ -1101,6 +1124,7 @@ namespace Njord
             BlueprintSchemaFactories.AddFactory("bid_state", () => new BidStateComponentBlueprint());
             AssetFactories.AddFactory("building_presentation_data", () => new BuildingPresentationData());
             BlueprintSchemaFactories.AddFactory("building", () => new BuildingComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("unlockable", () => new UnlockableComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("under_construction", () => new UnderConstructionComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("income", () => new IncomeComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("upkeep", () => new UpkeepComponentBlueprint());

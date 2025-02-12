@@ -5,6 +5,10 @@ component BuildingComponent {
 	Int ConstructionTime;
 }
 
+component UnlockableComponent {
+	AssetID Predicate;	
+}
+
 component UnderConstructionComponent {
 	Int RoundsRemaining;
 }

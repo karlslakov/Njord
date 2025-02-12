@@ -25,7 +25,8 @@ namespace Njord
             { "positional", () => new MapPredicate() },
             { "and", () => new AndPredicate() },
             { "and_radial", () => new AndWithinRadiusPredicate() },
-            { "ref", () => new AssetRefPredicate() }
+            { "ref", () => new AssetRefPredicate() },
+            { "false", () => new FalsePredicate() }
         };
 
         private IPredicate _predicate;
@@ -208,6 +209,14 @@ namespace Njord
         {
             Predicate loadedPredicate = game.Assets.GetAsset<Predicate>(_predicate);
             return loadedPredicate.Passes(game, player, target);
+        }
+    }
+
+    public class FalsePredicate : PredicateBase
+    {
+        public override bool Passes(NjordGame game, PlayerID player, Optional<ActionTarget> target)
+        {
+            return false;
         }
     }
 }

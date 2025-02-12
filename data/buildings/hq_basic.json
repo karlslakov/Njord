@@ -5,6 +5,9 @@
 			"placement_predicate": "",
 			"construction_time": 0
 		},
+		"unlockable": {
+			"predicate": "pred_false"
+		},
 		"income": {
 			"resource_buys_max": 30,
 			"resource_sells_max": 30
