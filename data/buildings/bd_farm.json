@@ -5,7 +5,8 @@
 			"placement_predicate": "pred_build_farmland"
 		},
 		"cost": {
-			"resource_iron": 4
+			"resource_labor": 5,
+			"resource_lumber": 10
 		},
 		"economy_of_scale": {},
 		"income": {

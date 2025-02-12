@@ -5,11 +5,11 @@
 			"placement_predicate": "pred_build_farmland"
 		},
 		"cost": {
-			"resource_iron": 4
+			"resource_labor": 4			
 		},
 		"economy_of_scale": {},
 		"income": {
-			"resource_food": 5
+			"resource_food": 3
 		},
 		"upkeep": {
 			"resource_labor": 3

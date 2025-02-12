@@ -835,6 +835,17 @@ namespace Njord
     public unsafe partial class PresentationStrings : PresentationStringsAssetBase
     {
     }
+    public class BuildingIconsAssetBase : IAsset
+    {
+        public AssetID AssetID { get; set; }
+        public bool IsSingleton { get { return true; } }
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+        }
+    }
+    public unsafe partial class BuildingIcons : BuildingIconsAssetBase
+    {
+    }
     public unsafe partial struct OwnedPropertyComponent : IComponent
     {
         public void Serialize(ISerializer serializer)
@@ -1089,6 +1100,7 @@ namespace Njord
             AssetFactories.AddFactory("predicate", () => new Predicate());
             AssetFactories.AddFactory("resource_textures", () => new ResourceTextures());
             AssetFactories.AddFactory("presentation_strings", () => new PresentationStrings());
+            AssetFactories.AddFactory("building_icons", () => new BuildingIcons());
             BlueprintSchemaFactories.AddFactory("owned_property", () => new OwnedPropertyComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("deposit", () => new DepositComponentBlueprint());
             AssetFactories.AddFactory("njord_resource", () => new NjordResource());

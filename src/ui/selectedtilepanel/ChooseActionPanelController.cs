@@ -141,7 +141,7 @@ namespace Njord
         {
 			if (_tooltip.Visible)
 			{
-				Vector2 pos = GetLocalMousePosition() + new Vector2(5, 10);
+				Vector2 pos = GetLocalMousePosition() + new Vector2(5, 5);
 				pos.X = Math.Min(pos.X, Size.X - _tooltip.Size.X);
 				pos.Y = Math.Min(pos.Y, Size.Y - _tooltip.Size.Y);
 				
@@ -216,15 +216,20 @@ namespace Njord
 			lbl.AppendText("[center]");
 			lbl.AddText(strings.GetName(building));
 			lbl.Newline();
-			lbl.PushColor(Colors.LightGray);
-			lbl.PushItalics();
-			lbl.PushFontSize(fontSize - 3);
-			lbl.AddText(strings.GetDescription(building));
-			lbl.Pop();
-			lbl.Pop();
-			lbl.Pop();
-			lbl.Newline();
-			height += letterHeight * 2;
+			height += letterHeight;
+
+			if (strings.TryGetDescription(building, out var desc))
+			{
+				lbl.PushColor(Colors.LightGray);
+				lbl.PushItalics();
+				lbl.PushFontSize(fontSize - 3);
+				lbl.AddText(desc);
+				lbl.Pop();
+				lbl.Pop();
+				lbl.Pop();
+				lbl.Newline();
+				height += letterHeight;
+			}
 			
 			using (Pool<List<KeyValuePair<AssetID, Fix64>>>.Use(out var cost)) 
 			{

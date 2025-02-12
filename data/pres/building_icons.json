@@ -1,0 +1,8 @@
+{
+    "asset_type": "building_icons",
+    "default": "res://art/lumber_mill.png",
+    "under_construction_icon": "res://art/under_construction.png",
+    "icons_map": {
+        "bd_lumber_mill": "res://art/lumber_mill.png"
+    } 
+}

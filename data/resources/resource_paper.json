@@ -4,5 +4,6 @@
 	"flags": "Standard",
 	"tier": 3,
 	"display_order": 8,
-	"start_price": 24
+	"start_price": 50,
+	"volatility": 0.01
 }

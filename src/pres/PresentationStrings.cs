@@ -42,5 +42,9 @@ namespace Njord
                 return desc;
             return "Unknown";
         }
+        public bool TryGetDescription(AssetID asset, out string desc)
+        {
+            return _assetDescriptions.TryGetValue(asset, out desc);
+        }
     }
 }

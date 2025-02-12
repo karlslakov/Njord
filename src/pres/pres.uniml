@@ -1,2 +1,3 @@
 asset [isSingleton: true;] ResourceTextures;
 asset [isSingleton: true;] PresentationStrings;
+asset [isSingleton: true;] BuildingIcons;

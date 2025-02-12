@@ -6,8 +6,7 @@
 		},
 		"income": {
 			"resource_buys_max": 30,
-			"resource_sells_max": 30,
-			"resource_iron": 1
+			"resource_sells_max": 30
 		}
 	}
 }

@@ -20,13 +20,12 @@
         "bd_pump": "Water Pump"
     } ,
     "asset_descriptions": {
-        "bd_coal_mine": "Only placeable on mountains",
-        "bd_farm": "Farm",
-        "bd_fishery": "Fishery",
-        "bd_hunting_camp": "Hunting Camp",
-        "bd_iron_mine": "Iron Mine",
-        "bd_lumber_mill": "Lumber Mill",
-        "bd_paper_mill": "Paper Mill",
-        "bd_pump": "Water Pump"
+        "bd_coal_mine": "Build only on mountains",
+        "bd_farm": "Build only on farmland",
+        "bd_fishery": "Build only on water",
+        "bd_hunting_camp": "Build in forests or grassland",
+        "bd_iron_mine": "Build only on montains",
+        "bd_lumber_mill": "Build only in forests. Denser forests yield higher production",
+        "bd_pump": "Build only on fresh water sources"
     } 
 }

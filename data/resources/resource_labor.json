@@ -4,6 +4,6 @@
 	"flags": "DisplayInResourcePanel, TradesImplicitly",
 	"tier": 0,
 	"display_order": -1,
-	"start_price": 24,
+	"start_price": 19,
 	"volatility": 0.01
 }

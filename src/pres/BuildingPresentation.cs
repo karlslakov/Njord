@@ -5,14 +5,41 @@ namespace Njord
 {
     public partial class BuildingAsset : Node2D
     {
+        public Texture2D Texture;
         public string Text;
+        public Label Label;
+        public Vector2I Size;
+
+        public override void _Ready()
+        {
+            Label = new Label();
+            Label.Text = Text;
+            Label.AddThemeFontSizeOverride("font_size", 10);
+            Label.AddThemeColorOverride("font_color", Colors.White);
+            Label.AddThemeConstantOverride("outline_size", 2);
+            AddChild(Label);
+            CallDeferred("SetLabelPosition");
+        }
+
+        public void SetLabelPosition()
+        {
+            Label.Position = new Vector2(-Label.Size.X / 2, -Size.Y / 4);
+
+        }
+
         public override void _Draw()
         {
-            DrawCircle(Vector2.Zero, 20, Colors.White);
+            var texSize = Texture.GetSize();
+
+            DrawSetTransform(Vector2.Zero, scale: Size / texSize);
+            DrawTexture(Texture, -texSize / 2);
+           
+            /*
             Font font = ThemeDB.FallbackFont;
             int fontSize = 10;
             Vector2 size = font.GetStringSize(Text, fontSize: fontSize);
-            DrawString(ThemeDB.FallbackFont, new Vector2(-size.X / 2, 0), Text, HorizontalAlignment.Center, modulate: Colors.Black, fontSize: fontSize);
+            DrawString(ThemeDB.FallbackFont, new Vector2(-size.X / 2, texSize.Y / 4), Text, HorizontalAlignment.Center, modulate: Colors.Black, fontSize: fontSize);
+            */
         }
     }
     public partial class BuildingPresentation : Node
@@ -33,6 +60,9 @@ namespace Njord
             var view = game.Registry.View<BuildingComponent, BlueprintComponent, MapPositionComponent>();
             _destroyedBuildingsScratchpad.AddRange(_buildings.Keys);
 
+            var strings = game.GetService<PresentationStrings>();
+            var icons = game.GetService<BuildingIcons>();
+
             while (view.NextC(out EntityId entity, out BuildingComponent _, out BlueprintComponent blueprint, out MapPositionComponent mapPositionComponent))
             {
                 if (_buildings.ContainsKey(entity))
@@ -41,8 +71,10 @@ namespace Njord
                     continue;
                 }
                 BuildingAsset building = new BuildingAsset();
-                building.Text = game.Assets.GetAssetName(blueprint.BlueprintID);
+                building.Text = strings.GetName(blueprint.BlueprintID);
+                building.Texture = icons.GetIcon(blueprint.BlueprintID);
                 building.Position = _mapPresentation.MapToLocal(mapPositionComponent.Position);
+                building.Size = _mapPresentation.TileSet.TileSize;
                 AddChild(building);
                 _buildings.Add(entity, building);
             }

@@ -5,6 +5,8 @@
 			"placement_predicate": "pred_build_forest"
 		},
 		"cost": {
+			"resource_labor": 5,
+			"resource_lumber": 5,
 			"resource_iron": 4
 		},
 		"economy_of_scale": {
