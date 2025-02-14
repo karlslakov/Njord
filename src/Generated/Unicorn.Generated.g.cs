@@ -158,6 +158,75 @@ namespace Njord
         }
     }
     public partial class ActionPredicateChildComponentBlueprint : ActionPredicateChildComponentBlueprintBase { }
+    public unsafe partial struct SpecialActionsComponent : IComponent
+    {
+        public EntityId SpecialActionsHead;
+        public void Serialize(ISerializer serializer)
+        {
+            SpecialActionsHead.Serialize(serializer);
+        }
+    }
+    public partial class SpecialActionsComponentBlueprintBase : IBlueprintSchema
+    {
+        protected SpecialActionsComponent _specialActionsComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _specialActionsComponent.SpecialActionsHead = EntityId.None;
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _specialActionsComponent);
+        }
+    }
+    public partial class SpecialActionsComponentBlueprint : SpecialActionsComponentBlueprintBase { }
+    public unsafe partial struct AssetListComponent : IComponent
+    {
+        public AssetID Asset;
+        public EntityId Next;
+        public void Serialize(ISerializer serializer)
+        {
+            Asset.Serialize(serializer);
+            Next.Serialize(serializer);
+        }
+    }
+    public partial class AssetListComponentBlueprintBase : IBlueprintSchema
+    {
+        protected AssetListComponent _assetListComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _assetListComponent.Asset = deps.Assets.GetId(json.GetProperty("asset").GetString());
+            _assetListComponent.Next = EntityId.None;
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _assetListComponent);
+        }
+    }
+    public partial class AssetListComponentBlueprint : AssetListComponentBlueprintBase { }
+    public unsafe partial struct GainResourcesActionComponent : IComponent
+    {
+        public EntityId ResourceHead;
+        public void Serialize(ISerializer serializer)
+        {
+            ResourceHead.Serialize(serializer);
+        }
+    }
+    public partial class GainResourcesActionComponentBlueprintBase : IBlueprintSchema
+    {
+        protected GainResourcesActionComponent _gainResourcesActionComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _gainResourcesActionComponent.ResourceHead = EntityId.None;
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _gainResourcesActionComponent);
+        }
+    }
+    public partial class GainResourcesActionComponentBlueprint : GainResourcesActionComponentBlueprintBase { }
     public class AuctionSettingsAssetBase : IAsset
     {
         public AssetID AssetID { get; set; }
@@ -1081,6 +1150,9 @@ namespace Njord
             ComponentId<CostComponent>.Initialize(index++);
             ComponentId<ActionPredicatesComponent>.Initialize(index++);
             ComponentId<ActionPredicateChildComponent>.Initialize(index++);
+            ComponentId<SpecialActionsComponent>.Initialize(index++);
+            ComponentId<AssetListComponent>.Initialize(index++);
+            ComponentId<GainResourcesActionComponent>.Initialize(index++);
             ComponentId<BidStateComponent>.Initialize(index++);
             ComponentId<BuildingComponent>.Initialize(index++);
             ComponentId<UnlockableComponent>.Initialize(index++);
@@ -1120,6 +1192,9 @@ namespace Njord
             BlueprintSchemaFactories.AddFactory("cost", () => new CostComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("action_predicates", () => new ActionPredicatesComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("action_predicate_child", () => new ActionPredicateChildComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("special_actions", () => new SpecialActionsComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("asset_list", () => new AssetListComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("gain_resources_action", () => new GainResourcesActionComponentBlueprint());
             AssetFactories.AddFactory("auction_settings", () => new AuctionSettings());
             BlueprintSchemaFactories.AddFactory("bid_state", () => new BidStateComponentBlueprint());
             AssetFactories.AddFactory("building_presentation_data", () => new BuildingPresentationData());

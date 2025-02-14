@@ -6,7 +6,6 @@ enum TargetType {
 }
 
 component ActionComponent {
-
 }
 
 component BuildBuildingActionComponent {
@@ -31,4 +30,17 @@ component ActionPredicatesComponent {
 component ActionPredicateChildComponent {
 	AssetID Predicate;
 	Entity Next;
+}
+
+component SpecialActionsComponent {
+	Entity SpecialActionsHead;
+}
+
+component AssetListComponent {
+	AssetID Asset;
+	Entity Next;
+}
+
+component GainResourcesActionComponent {
+	Entity ResourceHead;
 }

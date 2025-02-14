@@ -47,6 +47,15 @@ namespace Njord
                     component->Amount += toAdd;
             }
         }
+        // slow. is that ok?
+        public unsafe static void AddResources(NjordGame game, EntityId to, EntityId amounts)
+        {
+            var iter = game.IterateEntityList<ResourceStoreChildComponent>(amounts);
+            while (iter.Next(out _, out var component))
+            {
+                AddResource(game, to, component->Resource, component->Amount);
+            }
+        }
 
         public unsafe static void RemoveResources(NjordGame game, EntityId resourceEntity, ResourceDict resources)
         {

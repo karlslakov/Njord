@@ -1,5 +1,4 @@
 using Godot;
-using System.Xml.Linq;
 using Unicorn;
 
 namespace Njord
@@ -51,23 +50,50 @@ namespace Njord
 			{
 				if (tileOwner == game.LocalPlayer)
 				{
-					if (mainPanel.Key(_buildBuildingButton, out var element, out var addFunc))
+					EntityId buildingEntity = BuildingsSystem.GetBuilding(game, pos);
+
+					if (buildingEntity.HasValue())
 					{
-                        Button button = new Button();
+						if (game.Registry.TryGetComponent<SpecialActionsComponent>(buildingEntity, out var specialActionsComp))
+						{
+							PresentationStrings strings = game.GetService<PresentationStrings>();
+							var iter = game.IterateEntityList<AssetListComponent>(specialActionsComp.SpecialActionsHead);
+							while (iter.NextC(out _, out var specialAction))
+							{
+								string name = strings.GetName(specialAction.Asset);
+								if (mainPanel.Key(name, out var element, out var adder))
+								{
+                                    Button button = new Button();
+									button.Name = name;
+                                    button.SizeFlagsHorizontal = SizeFlags.Fill;
+									button.Text = name;
+                                    button.Pressed += () =>
+									{
+                                        TakeActionCommand command = new TakeActionCommand { Action = ActionsSystem.GetActionEntity(game, specialAction.Asset), Targets = default };
+                                        ClientGameRunner.Instance.RunCommand(command);
+                                    };
+                                    adder.Add(Element.Create(button));
+                                }
+							}
+						}
+					}
+					else if (mainPanel.Key(_buildBuildingButton, out var element, out var addFunc))
+					{
+						Button button = new Button();
 						button.Name = _buildBuildingButton;
-                        button.SizeFlagsHorizontal = SizeFlags.Fill;
-                        button.Text = _buildBuildingButton;
+						button.SizeFlagsHorizontal = SizeFlags.Fill;
+						button.Text = _buildBuildingButton;
 						button.Pressed += BuildPressed;
-                        addFunc.Add(Element.Create(button));
-                    }
+						addFunc.Add(Element.Create(button));
+					}
 				}
 
 				if (!tileOwner.HasValue())
 				{
 					if (!PropertySystem.HasDeposit(game, pos))
 					{
-						var view = game.Registry.View<ActionComponent, PlaceDepositActionComponent>();
-						while (view.NextC(out var actionEntity, out var _, out var placeDepositActionComponent))
+						var view = game.Registry.View<PlaceDepositActionComponent>();
+						while (view.NextC(out var actionEntity, out var placeDepositActionComponent))
 						{
 							string key = "property_" + placeDepositActionComponent.Radius;
 
@@ -159,9 +185,9 @@ namespace Njord
 
 			using (buildingsContainer.BeginUpdate())
 			{
-				var view = game.Registry.View<ActionComponent, BuildBuildingActionComponent>();
+				var view = game.Registry.View<BuildBuildingActionComponent>();
 				var strings = game.GetService<PresentationStrings>();
-				while (view.NextC(out var actionEntity, out var _, out var buildActionComponent))
+				while (view.NextC(out var actionEntity, out var buildActionComponent))
 				{
 					string name = strings.GetName(buildActionComponent.Building);
 

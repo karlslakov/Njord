@@ -4,13 +4,16 @@ namespace Njord
 {
     public class ActionsSystem : NjordSystem
     {
+
+        private Dictionary<AssetID, EntityId> _actionEntities;
+
+
         public override void SetupGame(NjordGame game)
         {
             var view = game.Registry.View<DummyEntityFlagComponent, BuildingComponent>();
             while (view.NextC(out EntityId entity, out _, out BuildingComponent buildingComponent))
             {
                 EntityId actionEntity = game.Registry.CreateEntity();
-                game.Registry.AddComponent(actionEntity, new ActionComponent { });
                 game.Registry.AddComponent(actionEntity, new BuildBuildingActionComponent { Building = game.Registry.GetComponent<BlueprintComponent>(entity).BlueprintID });
 
                 if (game.Registry.HasComponent<CostComponent>(entity))
@@ -40,12 +43,30 @@ namespace Njord
             var blueprints = game.Assets.FindAssetsOfType<EntityBlueprint>();
             foreach (var blueprint in blueprints)
             {
-                if (blueprint.TryFindSchema<PlaceDepositActionComponentBlueprint>(out _))
+                if (blueprint.TryFindSchema<ActionComponentBlueprint>(out _))
                 {
-                    EntityId entity = blueprint.CreateEntity(game);
-                    game.Registry.AddComponent(entity, new ActionComponent { });
+                    blueprint.CreateEntity(game); // any entity blueprints that have an action on them directly can be created
                 }
             }
+        }
+
+        public override void Start(NjordGame game)
+        {
+            _actionEntities = new Dictionary<AssetID, EntityId>();
+
+            var view = game.Registry.View<ActionComponent, BlueprintComponent>();
+            while (view.NextC(out EntityId entity, out _, out BlueprintComponent blueprintComponent))
+            {
+                _actionEntities.Add(blueprintComponent.BlueprintID, entity);
+            }
+        }
+
+        public static EntityId GetActionEntity(NjordGame game, AssetID action)
+        {
+            ActionsSystem actionSystem = game.GetService<ActionsSystem>();
+            if (actionSystem._actionEntities.TryGetValue(action, out var entity))
+                return entity;
+            throw new Exception("Cannot find action entity for action " + action);
         }
 
         public static unsafe bool ValidateAction(NjordGame game, EntityId actionEntity, PlayerID asPlayer, in ActionTargets targets)
@@ -65,6 +86,10 @@ namespace Njord
             if (game.Registry.HasComponent<PlaceDepositActionComponent>(actionEntity))
             {
                 PlaceDeposit(game, actionEntity, asPlayer, targets, *player);
+            }
+            if (game.Registry.TryGetComponent<GainResourcesActionComponent>(actionEntity, out var gainResourcesComp))
+            {
+                ResourceUtils.AddResources(game, player->ResourceEntity, gainResourcesComp.ResourceHead);
             }
 
             if (game.Registry.HasComponent<CostComponent>(actionEntity))

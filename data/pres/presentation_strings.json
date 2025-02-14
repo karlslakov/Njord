@@ -17,7 +17,9 @@
         "bd_iron_mine": "Iron Mine",
         "bd_lumber_mill": "Lumber Mill",
         "bd_paper_mill": "Paper Mill",
-        "bd_pump": "Water Pump"
+        "bd_pump": "Water Pump",
+        "bd_wizards_tower": "Wizard's Tower",
+        "act_time_warp": "Time Warp"
     } ,
     "asset_descriptions": {
         "bd_coal_mine": "Build only on mountains",
@@ -26,6 +28,7 @@
         "bd_hunting_camp": "Build in forests or grassland",
         "bd_iron_mine": "Build only on montains",
         "bd_lumber_mill": "Build only in forests. Denser forests yield higher production",
-        "bd_pump": "Build only on fresh water sources"
+        "bd_pump": "Build only on fresh water sources",
+        "bd_wizards_tower": "Cast powerful spells"
     } 
 }
