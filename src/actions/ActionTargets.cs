@@ -11,6 +11,8 @@ namespace Njord
         private ActionTarget _1;
         private ActionTarget _2;
 
+        public int Count => _count;
+
         public ActionTarget this[int index]
         {
             get

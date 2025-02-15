@@ -69,6 +69,16 @@ text = "Buys: 0/30
 Sells: 0/30"
 vertical_alignment = 1
 
+[node name="Actions" type="Label" parent="Control/TopBar/MarginContainer/Control"]
+layout_mode = 1
+anchors_preset = -1
+anchor_bottom = 1.0
+offset_left = 625.0
+offset_right = 725.0
+theme_override_font_sizes/font_size = 20
+text = "Actions: 0/2"
+vertical_alignment = 1
+
 [node name="Debt" type="Label" parent="Control/TopBar/MarginContainer/Control"]
 layout_mode = 1
 anchors_preset = -1

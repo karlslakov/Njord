@@ -10,6 +10,8 @@ namespace Njord
         public static AssetID Sells;
         public static AssetID MaxBuys;
         public static AssetID MaxSells;
+        public static AssetID Actions;
+        public static AssetID MaxActions;
 
         public static void Init(ILoadtimeDependencyHolder deps)
         {
@@ -18,7 +20,9 @@ namespace Njord
             Buys = deps.Assets.GetId("resource_buys");
             Sells = deps.Assets.GetId("resource_sells");
             MaxBuys = deps.Assets.GetId("resource_buys_max");
-            MaxSells = deps.Assets.GetId("resource_sells_max");
+            MaxSells = deps.Assets.GetId("resource_sells_max"); 
+            Actions = deps.Assets.GetId("resource_actions");
+            MaxActions = deps.Assets.GetId("resource_actions_max");
         }
     }
 }

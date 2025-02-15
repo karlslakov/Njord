@@ -1,4 +1,5 @@
-﻿using Unicorn;
+﻿using System.ComponentModel;
+using Unicorn;
 
 namespace Njord
 {
@@ -30,7 +31,11 @@ namespace Njord
                 return;
 
             T component = game.Registry.GetComponent<T>(entity);
-            var iter = game.IterateEntityList<ResourceStoreChildComponent>(component.ResourceEntity);
+            AccumulateResources(game, component.ResourceEntity, resources);
+        }
+        public static void AccumulateResources(NjordGame game, EntityId resourceEntity,  ResourceDict resources)
+        {
+            var iter = game.IterateEntityList<ResourceStoreChildComponent>(resourceEntity);
 
             while (iter.NextC(out _, out ResourceStoreChildComponent storeComponent))
             {
@@ -47,13 +52,13 @@ namespace Njord
                     component->Amount += toAdd;
             }
         }
-        // slow. is that ok?
+
         public unsafe static void AddResources(NjordGame game, EntityId to, EntityId amounts)
         {
-            var iter = game.IterateEntityList<ResourceStoreChildComponent>(amounts);
-            while (iter.Next(out _, out var component))
+            using (Pool<ResourceDict>.Use(out var amountsDict))
             {
-                AddResource(game, to, component->Resource, component->Amount);
+                AccumulateResources(game, amounts, amountsDict);
+                AddResources(game, to, amountsDict);
             }
         }
 
@@ -69,13 +74,12 @@ namespace Njord
             }
         }
 
-        // slow. is that ok?
         public unsafe static void RemoveResources(NjordGame game, EntityId from, EntityId amounts)
         {
-            var iter = game.IterateEntityList<ResourceStoreChildComponent>(amounts);
-            while (iter.Next(out _, out var component))
+            using (Pool<ResourceDict>.Use(out var amountsDict))
             {
-                RemoveResource(game, from, component->Resource, component->Amount);
+                AccumulateResources(game, amounts, amountsDict);
+                RemoveResources(game, from, amountsDict);
             }
         }
 
@@ -136,6 +140,16 @@ namespace Njord
             }
             return true; // todo -- what if there are resources in the dict that arent' in the entity list?
         }
+
+        public static unsafe bool HasResources(NjordGame game, EntityId store, EntityId cost, bool ignoreImplicit = false)
+        {
+            using (Pool<ResourceDict>.Use(out var costDict))
+            {
+                AccumulateResources(game, cost, costDict);
+                return HasResources(game, store, costDict, ignoreImplicit);
+            }
+        }
+
         public static unsafe bool HasResource(NjordGame game, EntityId resourceEntity, AssetID resource, Fix64 amount)
         {
             var iter = game.IterateEntityList<ResourceStoreChildComponent>(resourceEntity);

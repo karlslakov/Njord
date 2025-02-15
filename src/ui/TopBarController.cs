@@ -9,6 +9,7 @@ namespace Njord
         private Label _money;
         private Label _debt;
         private Label _trades;
+        private Label _actions;
 
         public override void _Ready()
         {
@@ -16,6 +17,7 @@ namespace Njord
             _money = (Label)FindChild("Money");
             _debt = (Label)FindChild("Debt");
             _trades = (Label)FindChild("Trades");
+            _actions = (Label)FindChild("Actions");
 
             NjordGame game = NjordGame.Pres;
 
@@ -37,8 +39,11 @@ namespace Njord
             Fix64 sells = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Sells);
             Fix64 maxBuys = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.MaxBuys);
             Fix64 maxSells = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.MaxSells);
+            Fix64 actions = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Actions);
+            Fix64 maxActions = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.MaxActions);
 
             _trades.Text = $"Buys: {(int)buys}/{(int)maxBuys}\nSells: {(int)sells}/{(int)maxSells}";
+            _actions.Text = $"Actions: {(int)actions}/{(int)maxActions}";
         }
 
         public void OnEndTurnPressed()

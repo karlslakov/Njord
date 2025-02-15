@@ -1,9 +1,11 @@
 {
 	"asset_type": "entity_blueprint",
 	"components": {
-		"action": {},
+		"action": {
+			"costs_action": true
+		},
 		"gain_resources_action": {
-			"resource_buys_max": 20
+			"resource_actions_max": 3
 		}
 	}
 }

@@ -6,6 +6,7 @@ enum TargetType {
 }
 
 component ActionComponent {
+	Bool CostsAction;
 }
 
 component BuildBuildingActionComponent {

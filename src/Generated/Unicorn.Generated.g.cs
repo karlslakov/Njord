@@ -22,8 +22,10 @@ namespace Njord
     }
     public unsafe partial struct ActionComponent : IComponent
     {
+        public bool CostsAction;
         public void Serialize(ISerializer serializer)
         {
+            serializer.Serialize(ref CostsAction);
         }
     }
     public partial class ActionComponentBlueprintBase : IBlueprintSchema
@@ -32,6 +34,7 @@ namespace Njord
     
         public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
+            _actionComponent.CostsAction = json.GetProperty("costs_action").GetBoolean();
         }
         public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
         {

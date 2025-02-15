@@ -15,7 +15,7 @@ namespace Njord
             {
                 EntityId actionEntity = game.Registry.CreateEntity();
                 game.Registry.AddComponent(actionEntity, new BuildBuildingActionComponent { Building = game.Registry.GetComponent<BlueprintComponent>(entity).BlueprintID });
-
+                game.Registry.AddComponent(actionEntity, new ActionComponent { CostsAction = true });
                 if (game.Registry.HasComponent<CostComponent>(entity))
                 {
                     game.Registry.AddComponent(actionEntity,
@@ -71,13 +71,51 @@ namespace Njord
 
         public static unsafe bool ValidateAction(NjordGame game, EntityId actionEntity, PlayerID asPlayer, in ActionTargets targets)
         {
+            PlayerComponent player = PlayerSystem.GetPlayerComponent(game, asPlayer);
+
+            if (game.Registry.HasComponent<CostComponent>(actionEntity))
+            {
+                CostComponent costComponent = game.Registry.GetComponent<CostComponent>(actionEntity);
+                if (!ResourceUtils.HasResources(game, player.ResourceEntity, costComponent.ResourceEntity, true))
+                    return false;
+            }
+            ActionComponent actionComponent = game.Registry.GetComponent<ActionComponent>(actionEntity);
+
+
+            if (actionComponent.CostsAction)
+            {
+                Fix64 actions = ResourceUtils.GetResource(game, player.ResourceEntity, ResourceConstants.Actions);
+                Fix64 maxActions = ResourceUtils.GetResource(game, player.ResourceEntity, ResourceConstants.MaxActions);
+                if (actions >= maxActions)
+                    return false;
+            }
+
+            if (game.Registry.TryGetComponent<ActionPredicatesComponent>(actionEntity, out var predicates))
+            {
+                if (predicates.GenericPredicate.HasValue())
+                {
+                    Predicate pred = game.Assets.GetAsset<Predicate>(predicates.GenericPredicate);
+                    if (!pred.Passes(game, asPlayer, default))
+                        return false;
+                }
+
+                var iter = game.IterateEntityList<ActionPredicateChildComponent>(predicates.Head);
+                int index = 0;
+                while (iter.Next(out _, out var childPredicate))
+                {
+                    Predicate pred = game.Assets.GetAsset<Predicate>(childPredicate->Predicate);
+                    if (!pred.Passes(game, asPlayer, targets[index++]))
+                        return false;
+                }
+            }
+
             return true;
         }
         public static unsafe void ExecuteAction(NjordGame game, EntityId actionEntity, PlayerID asPlayer, in ActionTargets targets)
         {
             EntityId playerEntity = PlayerSystem.GetPlayerEntity(game, asPlayer);
             PlayerComponent* player = game.Registry.GetComponentPtr<PlayerComponent>(playerEntity);
-
+            ActionComponent actionComponent = game.Registry.GetComponent<ActionComponent>(actionEntity);
 
             if (game.Registry.HasComponent<BuildBuildingActionComponent>(actionEntity))
             {
@@ -97,6 +135,13 @@ namespace Njord
                 CostComponent costComponent = game.Registry.GetComponent<CostComponent>(actionEntity);
                 ResourceUtils.RemoveResources(game, player->ResourceEntity, costComponent.ResourceEntity);
             }
+            // TODO buy implicits
+
+            if (actionComponent.CostsAction)
+            {
+                ResourceUtils.AddResource(game, player->ResourceEntity, ResourceConstants.Actions, Fix64.One);
+            }
+                
 
             game.SetDirty();
         }

@@ -9,6 +9,11 @@ namespace Njord
         EntityId IEntityLL.Next => Next;
     }
 
+    public partial struct ActionPredicateChildComponent : IEntityLL
+    {
+        EntityId IEntityLL.Next => Next;
+    }
+
     public partial class ActionPredicatesComponentBlueprint
     {
         private List<AssetID> _predicates = new List<AssetID>();

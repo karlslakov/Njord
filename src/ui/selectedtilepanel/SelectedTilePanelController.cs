@@ -21,7 +21,7 @@ namespace Njord
         private Label _tileInfoName;
         private Label _tileInfoSubtext;
 
-        private StringBuilder sb = new StringBuilder();
+        private StringBuilder sb = new StringBuilder(); 
 
         public override void _Ready()
         {
