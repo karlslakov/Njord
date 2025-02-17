@@ -131,34 +131,7 @@ namespace Njord
                 ResourceUtils.AddResources(game, player.ResourceEntity, kvp.Value);
             }
 
-            var implicitTradesView = game.Registry.View<TradesImplicitlyComponent, ResourceStoreChildComponent>();
-            while (implicitTradesView.Next(out EntityId entity, out _, out var component))
-            {
-                if (component->Amount == Fix64.Zero)
-                    continue;
-
-                Fix64 cost = default;
-                PlayerComponent playerComponent = game.Registry.GetComponent<PlayerComponent>(component->Owner);
-
-                if (component->Amount < Fix64.Zero)
-                {
-                    cost = MarketSystem.Buy(game, component->Resource, -(int)component->Amount);
-                    Fix64 availableMoney = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Money);
-                    Fix64 cash = Fix64.Min(cost, availableMoney);
-                    Fix64 debt = cost - cash;
-                    if (cash > Fix64.Zero)
-                        ResourceUtils.RemoveResource(game, playerComponent.ResourceEntity, ResourceConstants.Money, cash);
-                    if (debt > Fix64.Zero)
-                        ResourceUtils.AddResource(game, playerComponent.ResourceEntity, ResourceConstants.Debt, debt);
-                }
-                else
-                {
-                    cost = MarketSystem.Sell(game, component->Resource, (int)component->Amount);
-                    ResourceUtils.AddResource(game, playerComponent.ResourceEntity, ResourceConstants.Money, cost);
-                }
-
-                component->Amount = Fix64.Zero;
-            }
+            MarketSystem.BuyImplcits(game);
 
             var underConstructionView = game.Registry.View<UnderConstructionComponent>();
             while (underConstructionView.Next(out EntityId entity, out var constructionComponent))

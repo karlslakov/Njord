@@ -650,7 +650,7 @@ namespace Njord
                         var neighbours = new MapPosition(x, y).GetNeighbours();
                         while (neighbours.Next(out var neighbour))
                         {
-                            if (map.Data.HasTag(neighbour, _tag))
+                            if (map.Data.IsInBounds(neighbour) && map.Data.HasTag(neighbour, _tag))
                             {
                                 map.SetTile(x, y, _changeToTile);
                                 break;

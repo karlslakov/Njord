@@ -135,7 +135,8 @@ namespace Njord
                 CostComponent costComponent = game.Registry.GetComponent<CostComponent>(actionEntity);
                 ResourceUtils.RemoveResources(game, player->ResourceEntity, costComponent.ResourceEntity);
             }
-            // TODO buy implicits
+
+            MarketSystem.BuyImplcits(game);
 
             if (actionComponent.CostsAction)
             {
