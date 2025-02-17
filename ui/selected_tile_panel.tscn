@@ -1,10 +1,9 @@
-[gd_scene load_steps=6 format=3 uid="uid://ui48ynbvrwot"]
+[gd_scene load_steps=5 format=3 uid="uid://ui48ynbvrwot"]
 
 [ext_resource type="Script" path="res://src/ui/selectedtilepanel/SelectedTilePanelController.cs" id="1_y7b74"]
 [ext_resource type="Script" path="res://src/ui/selectedtilepanel/FactionSelectController.cs" id="2_3ncii"]
 [ext_resource type="Script" path="res://src/ui/selectedtilepanel/ChooseActionPanelController.cs" id="3_xptiq"]
 [ext_resource type="Script" path="res://src/ui/controls/DynamicContentContainerString.cs" id="4_o4wm8"]
-[ext_resource type="Script" path="res://src/ui/selectedtilepanel/BuildingInfoPanelController.cs" id="5_2pkp7"]
 
 [node name="SelectedTilePanel" type="Panel"]
 anchors_preset = -1
@@ -154,59 +153,6 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 columns = 3
 
-[node name="BuildingInfoPanel" type="Panel" parent="MarginContainer/Container/ChooseActionsPanel"]
-visible = false
-layout_mode = 0
-offset_right = 378.0
-offset_bottom = 343.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("5_2pkp7")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Name" type="Label" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer"]
-layout_mode = 2
-text = "Building Name"
-horizontal_alignment = 1
-
-[node name="Desc" type="Label" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer"]
-layout_mode = 2
-size_flags_vertical = 6
-text = "Desc"
-horizontal_alignment = 1
-
-[node name="Cost" type="RichTextLabel" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer"]
-layout_mode = 2
-size_flags_vertical = 3
-bbcode_enabled = true
-text = "[center][table=2][cell expand=2 padding=5,5,5,5 border=white][fill]Hey[/fill][/cell][cell expand=0]Hi[/cell][/table][/center]
-"
-
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer"]
-layout_mode = 2
-size_flags_vertical = 3
-
-[node name="Income" type="RichTextLabel" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer/HBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Income"
-
-[node name="Upkeep" type="RichTextLabel" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer/HBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Upkeep"
-
-[node name="Build" type="Button" parent="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer"]
-layout_mode = 2
-text = "Build"
-
 [node name="Back Button" type="Button" parent="MarginContainer/Container/ChooseActionsPanel"]
 layout_mode = 2
 offset_right = 45.0
@@ -222,6 +168,5 @@ offset_right = 25.0
 grow_horizontal = 0
 text = "X"
 
-[connection signal="pressed" from="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel/VBoxContainer/Build" to="MarginContainer/Container/ChooseActionsPanel/BuildingInfoPanel" method="OnBuildPressed"]
 [connection signal="pressed" from="MarginContainer/Container/ChooseActionsPanel/Back Button" to="MarginContainer/Container/ChooseActionsPanel" method="BackPressed"]
 [connection signal="pressed" from="Button" to="." method="_exitClicked"]

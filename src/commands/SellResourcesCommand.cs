@@ -26,7 +26,7 @@ namespace Njord
             serializer.Serialize(ref Amount);
         }
 
-        public bool Validate(NjordGame game, PlayerID asPlayer)
+        public ValidationResult Validate(NjordGame game, PlayerID asPlayer)
         {
             EntityId playerEntity = PlayerSystem.GetPlayerEntity(game, asPlayer);
             PlayerComponent playerComponent = game.Registry.GetComponent<PlayerComponent>(playerEntity);
@@ -34,12 +34,12 @@ namespace Njord
             if (ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Sells)
                 + (Fix64)Amount 
                 > ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.MaxSells))
-                return false;
+                return ValidationResult.InsufficientFunds;
 
             if (!ResourceUtils.HasResource(game, playerComponent.ResourceEntity, Resource, (Fix64)Amount))
-                return false;
+                return ValidationResult.InsufficientFunds;
 
-            return true;
+            return ValidationResult.Success;
         }
     }
 }

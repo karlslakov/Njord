@@ -5,8 +5,21 @@ enum TargetType {
 	Player;
 }
 
+enum TargetSubType {
+	None;
+	Building;
+	OwnedProperty;
+	Resource;
+}
+
+struct TargetFilter {
+	TargetType Type;
+	TargetSubType SubType;
+}
+
 component ActionComponent {
 	Bool CostsAction;
+	Bool RequiresSource;
 }
 
 component BuildBuildingActionComponent {
@@ -30,6 +43,7 @@ component ActionPredicatesComponent {
 
 component ActionPredicateChildComponent {
 	AssetID Predicate;
+	TargetFilter Filter;
 	Entity Next;
 }
 

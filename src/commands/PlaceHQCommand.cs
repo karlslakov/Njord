@@ -92,17 +92,17 @@ namespace Njord
             Position.Serialize(serializer);
         }
 
-        public bool Validate(NjordGame game, PlayerID asPlayer)
+        public ValidationResult Validate(NjordGame game, PlayerID asPlayer)
         {
             Faction faction = game.Assets.GetAsset<Faction>(Faction);
             Predicate predicate = game.Assets.GetAsset<Predicate>(faction.StartLocationPredicate);
 
             if (!predicate.Passes(game, asPlayer, (ActionTarget)Position))
             {
-                return false;
+                return ValidationResult.InvalidTarget;
             }
 
-            return true;
+            return ValidationResult.Success;
         }
     }
 }

@@ -10,9 +10,8 @@ namespace Njord
         public enum PanelState
         {
             BuildingsPanel,
-			MainPanel,
-			BuildingInfoPanel
-        }
+			MainPanel
+		}
 
         private SelectedTilePanelController _selectedTilePanelController;
 		private Button _backButton;
@@ -61,19 +60,17 @@ namespace Njord
 							while (iter.NextC(out _, out var specialAction))
 							{
 								string name = strings.GetName(specialAction.Asset);
-								if (mainPanel.Key(name, out var element, out var adder))
+                                TakeActionCommand command = new TakeActionCommand { Action = ActionsSystem.GetActionEntity(game, specialAction.Asset), SourceEntity = buildingEntity, Targets = default };
+								ValidationResult validationResult = ActionsSystem.ValidateAction(game, command.Action, command.SourceEntity, game.LocalPlayer, default, true);
+								ButtonStatus buttonStatus = ValidationUtils.GetButtonStatus(validationResult);
+								if (buttonStatus == ButtonStatus.Invisible)
+									continue;
+								
+                                if (mainPanel.Key(name, out var element, out var adder))
 								{
-                                    Button button = new Button();
-									button.Name = name;
-                                    button.SizeFlagsHorizontal = SizeFlags.Fill;
-									button.Text = name;
-                                    button.Pressed += () =>
-									{
-                                        TakeActionCommand command = new TakeActionCommand { Action = ActionsSystem.GetActionEntity(game, specialAction.Asset), Targets = default };
-                                        ClientGameRunner.Instance.RunCommand(command);
-                                    };
-                                    adder.Add(Element.Create(button));
+									CreateActionButton(name, name, () => command, adder, null, out element);
                                 }
+								element.Update(buttonStatus == ButtonStatus.Enabled);
 							}
 						}
 					}
@@ -96,21 +93,46 @@ namespace Njord
 						while (view.NextC(out var actionEntity, out var placeDepositActionComponent))
 						{
 							string key = "property_" + placeDepositActionComponent.Radius;
+                            TakeActionCommand command = new TakeActionCommand { Action = actionEntity, Targets = new ActionTargets(SelectedTilePanelController.SelectedTile) };
 
-							if (mainPanel.Key(key, out var element, out var addFunc))
+                            if (mainPanel.Key(key, out var element, out var addFunc))
 							{
-								Button button = new Button();
-								button.Name = key;
-								button.SizeFlagsHorizontal = SizeFlags.Fill;
-								button.Text = GenerateTextForProperty(placeDepositActionComponent);
-								button.Pressed += () => OnPlaceDepositClicked(actionEntity);
-								addFunc.Add(Element.Create(button));
+								string text = GenerateTextForProperty(placeDepositActionComponent);
+								CreateActionButton(key, text, () => UpdateCmdSelectedTileTarget(command), addFunc, null, out element);
 							}
 						}
 					}
 				}
             }
 		}
+
+		public TakeActionCommand UpdateCmdSelectedTileTarget(TakeActionCommand cmd)
+		{
+			cmd.Targets[0] = SelectedTilePanelController.SelectedTile;
+			return cmd;
+		}
+
+
+		private void CreateActionButton(string name, string text, Func<TakeActionCommand> cmd, DynamicContentContainer<string>.AddFunc adder, Action showTooltip, out Element element)
+		{
+            Button button = new Button();
+            button.Name = name;
+            button.SizeFlagsHorizontal = SizeFlags.Fill;
+            button.Text = text;
+			button.Pressed += () =>
+			{
+				ClientGameRunner.Instance.RunCommand(cmd());
+				_selectedTilePanelController.Close();
+			};
+
+			if (showTooltip != null)
+			{
+				button.MouseEntered += showTooltip;
+				button.MouseExited += HideTooltip;
+			}
+			element = Element.Create(button, (bool isEnabled) => button.Disabled = !isEnabled);
+            adder.Add(element);
+        }
 
 		private static string GenerateTextForProperty(PlaceDepositActionComponent actionComponent)
 		{
@@ -127,12 +149,6 @@ namespace Njord
 				default: return $"Place {actionComponent.Radius} radius deposit\n around this tile ({cost.ToCurrencyString()})";
 			}
 		}
-
-		private void OnPlaceDepositClicked(EntityId actionEntity)
-		{
-            TakeActionCommand command = new TakeActionCommand { Action = actionEntity, Targets = new ActionTargets(SelectedTilePanelController.SelectedTile) };
-            ClientGameRunner.Instance.RunCommand(command);
-        }
 
         public override void SetActive(PanelState value)
         {
@@ -161,6 +177,19 @@ namespace Njord
 				default: Visible = false;
 					break;
             }
+
+			if (Visible)
+			{
+				switch (Current)
+				{
+					case PanelState.BuildingsPanel:
+						BuildPressed();
+						break;
+					case PanelState.MainPanel:
+						PopulateMain(game, SelectedTilePanelController.SelectedTile);
+						break;
+				}
+			}
         }
 
         public override void _PhysicsProcess(double delta)
@@ -190,44 +219,18 @@ namespace Njord
 				while (view.NextC(out var actionEntity, out var buildActionComponent))
 				{
 					string name = strings.GetName(buildActionComponent.Building);
-
-                    bool enabled = true;
-                    if (game.Registry.HasComponent<ActionPredicatesComponent>(actionEntity))
-                    {
-                        ActionPredicatesComponent actionPredicates = game.Registry.GetComponent<ActionPredicatesComponent>(actionEntity);
-                        if (actionPredicates.GenericPredicate != default)
-                        {
-                            Predicate predicate = game.Assets.GetAsset<Predicate>(actionPredicates.GenericPredicate);
-							if (!predicate.Passes(game, game.LocalPlayer, new Optional<ActionTarget>(SelectedTilePanelController.SelectedTile)))
-								continue;
-                        }
-
-                        if (game.Registry.TryGetComponent<ActionPredicateChildComponent>(actionPredicates.Head, out var placementPredicate))
-                        {
-                            Predicate predicate = game.Assets.GetAsset<Predicate>(placementPredicate.Predicate);
-                            enabled = predicate.Passes(game, game.LocalPlayer, new Optional<ActionTarget>(SelectedTilePanelController.SelectedTile));
-                        }
-                    }
+					TakeActionCommand cmd = new TakeActionCommand { Action = actionEntity, Targets = new ActionTargets(SelectedTilePanelController.SelectedTile) };
+					ValidationResult validationResult = ActionsSystem.ValidateAction(game, actionEntity, default, game.LocalPlayer, cmd.Targets, true);
+					ButtonStatus buttonStatus = ValidationUtils.GetButtonStatus(validationResult);
+                    if (buttonStatus == ButtonStatus.Invisible)
+						continue;
 
                     if (buildingsContainer.Key(name, out var element, out var addFunc))
 					{
-						Button button = new Button();
-						button.Name = name;
-						button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-						button.Text = name;
-						button.MouseEntered += () => ShowTooltip(actionEntity, buildActionComponent.Building);
-						button.MouseExited += HideTooltip;
-						button.Pressed += () =>
-						{
-							TakeActionCommand command = new TakeActionCommand { Action = actionEntity, Targets = new ActionTargets(SelectedTilePanelController.SelectedTile) };
-							ClientGameRunner.Instance.RunCommand(command);
-						};
-						element = Element.Create(button, (bool isEnabled) => button.Disabled = !isEnabled);
-                        addFunc.Add(element);
+						CreateActionButton(name, name, () => UpdateCmdSelectedTileTarget(cmd), addFunc, () => ShowTooltip(actionEntity, buildActionComponent.Building), out element);
 					}
-
 					
-					element.Update(enabled);
+					element.Update(buttonStatus == ButtonStatus.Enabled);
                 }
 			}
 		}
@@ -377,13 +380,6 @@ namespace Njord
 		private void HideTooltip()
 		{
 			_tooltip.Visible = false;
-		}
-
-		private void OnBuildClicked(EntityId actionEntity, AssetID building)
-		{
-			SetActive(PanelState.BuildingInfoPanel);
-			var panel = GetPanel<BuildingInfoPanelController>(PanelState.BuildingInfoPanel);
-			panel.SetSelectedBuilding(actionEntity, building);
 		}
 
 		public void BackPressed()

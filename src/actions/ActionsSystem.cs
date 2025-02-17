@@ -2,11 +2,21 @@
 
 namespace Njord
 {
+    public enum ValidationResult
+    {
+        Success,
+        OnCooldown,
+        Inactive,
+        InsufficientFunds,
+        MissingSource,
+        OutOfActions,
+        InvalidTarget,
+        Other
+    }
+
     public class ActionsSystem : NjordSystem
     {
-
         private Dictionary<AssetID, EntityId> _actionEntities;
-
 
         public override void SetupGame(NjordGame game)
         {
@@ -69,17 +79,25 @@ namespace Njord
             throw new Exception("Cannot find action entity for action " + action);
         }
 
-        public static unsafe bool ValidateAction(NjordGame game, EntityId actionEntity, PlayerID asPlayer, in ActionTargets targets)
+        public static unsafe ValidationResult ValidateAction(NjordGame game, EntityId actionEntity, EntityId sourceEntity, PlayerID asPlayer, in ActionTargets targets, bool allowPartialTargeting = false)
         {
+            ActionComponent actionComponent = game.Registry.GetComponent<ActionComponent>(actionEntity);
+            if (actionComponent.RequiresSource)
+            {
+                if (!game.Registry.Exists(sourceEntity))
+                    return ValidationResult.MissingSource;
+                if (game.Registry.HasComponent<UnderConstructionComponent>(sourceEntity))
+                    return ValidationResult.Inactive;
+            }
+
             PlayerComponent player = PlayerSystem.GetPlayerComponent(game, asPlayer);
 
             if (game.Registry.HasComponent<CostComponent>(actionEntity))
             {
                 CostComponent costComponent = game.Registry.GetComponent<CostComponent>(actionEntity);
                 if (!ResourceUtils.HasResources(game, player.ResourceEntity, costComponent.ResourceEntity, true))
-                    return false;
+                    return ValidationResult.InsufficientFunds;
             }
-            ActionComponent actionComponent = game.Registry.GetComponent<ActionComponent>(actionEntity);
 
 
             if (actionComponent.CostsAction)
@@ -87,7 +105,7 @@ namespace Njord
                 Fix64 actions = ResourceUtils.GetResource(game, player.ResourceEntity, ResourceConstants.Actions);
                 Fix64 maxActions = ResourceUtils.GetResource(game, player.ResourceEntity, ResourceConstants.MaxActions);
                 if (actions >= maxActions)
-                    return false;
+                    return ValidationResult.OutOfActions;
             }
 
             if (game.Registry.TryGetComponent<ActionPredicatesComponent>(actionEntity, out var predicates))
@@ -96,22 +114,28 @@ namespace Njord
                 {
                     Predicate pred = game.Assets.GetAsset<Predicate>(predicates.GenericPredicate);
                     if (!pred.Passes(game, asPlayer, default))
-                        return false;
+                        return ValidationResult.Inactive;
                 }
 
                 var iter = game.IterateEntityList<ActionPredicateChildComponent>(predicates.Head);
                 int index = 0;
                 while (iter.Next(out _, out var childPredicate))
                 {
+                    if (index >= targets.Count)
+                    {
+                        if (allowPartialTargeting)
+                            break;
+                        return ValidationResult.InvalidTarget;
+                    }
                     Predicate pred = game.Assets.GetAsset<Predicate>(childPredicate->Predicate);
                     if (!pred.Passes(game, asPlayer, targets[index++]))
-                        return false;
+                        return ValidationResult.InvalidTarget;
                 }
             }
 
-            return true;
+            return ValidationResult.Success;
         }
-        public static unsafe void ExecuteAction(NjordGame game, EntityId actionEntity, PlayerID asPlayer, in ActionTargets targets)
+        public static unsafe void ExecuteAction(NjordGame game, EntityId actionEntity, EntityId sourceEntity, PlayerID asPlayer, in ActionTargets targets)
         {
             EntityId playerEntity = PlayerSystem.GetPlayerEntity(game, asPlayer);
             PlayerComponent* player = game.Registry.GetComponentPtr<PlayerComponent>(playerEntity);

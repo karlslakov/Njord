@@ -27,13 +27,13 @@ namespace Njord
         {
         }
 
-        public bool Validate(NjordGame game, PlayerID asPlayer)
+        public ValidationResult Validate(NjordGame game, PlayerID asPlayer)
         {
             var view = game.Registry.View<BidStateComponent>();
 
             if (!view.NextC(out _, out _))
-                return false;
-            return true;
+                return ValidationResult.Other;
+            return ValidationResult.Success;
         }
     }
 }

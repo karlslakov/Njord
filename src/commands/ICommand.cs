@@ -6,6 +6,6 @@ namespace Njord
     {
         void Execute(NjordGame game, PlayerID asPlayer);
 
-        bool Validate(NjordGame game, PlayerID asPlayer);
+        ValidationResult Validate(NjordGame game, PlayerID asPlayer);
     }
 }

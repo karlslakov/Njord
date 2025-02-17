@@ -14,7 +14,7 @@ namespace Njord
 
         void Execute(NjordGame game, PlayerID asPlayer);
 
-        bool Validate(NjordGame game, PlayerID asPlayer);
+        ValidationResult Validate(NjordGame game, PlayerID asPlayer);
 
         public static ICommandWrapper Wrap<T>(T command) where T : ICommand
         {
@@ -60,7 +60,7 @@ namespace Njord
             Value.Serialize(serializer);
         }
 
-        public bool Validate(NjordGame game, PlayerID asPlayer)
+        public ValidationResult Validate(NjordGame game, PlayerID asPlayer)
         {
             return Value.Validate(game, asPlayer);
         }

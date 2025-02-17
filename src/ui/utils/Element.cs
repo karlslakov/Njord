@@ -37,6 +37,8 @@ namespace Njord
             {
                 if (_onUpdate is Action<T1> update)
                     update(value);
+                else
+                    throw new Exception("Invalid update called for element.");
             }
         }
         public void Update<T1, T2>(T1 value1, T2 value2)
@@ -47,6 +49,8 @@ namespace Njord
             {
                 if (_onUpdate is Action<T1, T2> update)
                     update(value1, value2);
+                else
+                    throw new Exception("Invalid update called for element.");
             }
         }
     }

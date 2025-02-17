@@ -19,6 +19,8 @@ namespace Njord
             }
         }
 
+        protected T Current => _activeChild;
+
         public TControl GetPanel<TControl>(T value) where TControl : Control
         {
             return _panels[value] as TControl;

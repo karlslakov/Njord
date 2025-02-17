@@ -130,7 +130,7 @@ namespace Njord
 
         public void RunCommand<T>(T command) where T : ICommand
         {
-            if (command.Validate(NjordGame.Pres, NjordGame.Pres.LocalPlayer))
+            if (command.Validate(NjordGame.Pres, NjordGame.Pres.LocalPlayer) == ValidationResult.Success)
             {
                 if (GameStateSystem.GetGameState(NjordGame.Pres) == GameState.ActiveRound)
                 {
@@ -178,7 +178,7 @@ namespace Njord
 
         public void RecievedServerCommand(ICommandWrapper command, PlayerID player)
         {
-            if (!command.Validate(NjordGame.Verified, player))
+            if (command.Validate(NjordGame.Verified, player) != ValidationResult.Success)
                 throw new Exception("oh fuck");
 
 

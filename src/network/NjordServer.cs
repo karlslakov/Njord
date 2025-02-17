@@ -133,7 +133,7 @@ namespace Njord
 
         private void OnCommand(CommandMessage message) 
         {
-            if (message.Command.Validate(_game, message.Player))
+            if (message.Command.Validate(_game, message.Player) == ValidationResult.Success)
             {
                 message.Command.Execute(_game, message.Player);
                 CommandMessage copy = new CommandMessage { Command = message.Command.ReWrap(), Player = message.Player };

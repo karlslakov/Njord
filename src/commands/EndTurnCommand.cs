@@ -13,10 +13,10 @@ namespace Njord
         {
         }
 
-        public bool Validate(NjordGame game, PlayerID asPlayer)
+        public ValidationResult Validate(NjordGame game, PlayerID asPlayer)
         {
             GameState gameState = GameStateSystem.GetGameState(game);
-            return gameState == GameState.ActiveRound;
+            return gameState == GameState.ActiveRound ? ValidationResult.Success : ValidationResult.Other;
         }
     }
 }

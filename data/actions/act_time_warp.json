@@ -2,7 +2,8 @@
 	"asset_type": "entity_blueprint",
 	"components": {
 		"action": {
-			"costs_action": true
+			"costs_action": true,
+			"requires_source": true
 		},
 		"gain_resources_action": {
 			"resource_actions_max": 3

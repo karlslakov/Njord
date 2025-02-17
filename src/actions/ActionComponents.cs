@@ -14,6 +14,15 @@ namespace Njord
         EntityId IEntityLL.Next => Next;
     }
 
+    public partial class ActionComponentBlueprint
+    {
+        public override void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _actionComponent.CostsAction = json.TryGetProperty("costs_action", out var cap) ? cap.GetBoolean(): false;
+            _actionComponent.RequiresSource = json.TryGetProperty("requires_source", out var rsp) ? rsp.GetBoolean() : false;
+        }
+    }
+
     public partial class ActionPredicatesComponentBlueprint
     {
         private List<AssetID> _predicates = new List<AssetID>();

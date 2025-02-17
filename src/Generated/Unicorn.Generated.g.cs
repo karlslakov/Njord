@@ -20,12 +20,47 @@ namespace Njord
             val = (TargetType)x;
         }
     }
+    public enum TargetSubType
+    {
+        None,
+        Building,
+        OwnedProperty,
+        Resource,
+    }
+    public static class TargetSubTypeSerializerExtensions
+    {
+        public static void Serialize(ref this TargetSubType val, ISerializer serializer)
+        {
+            int x = (int)val;
+            serializer.Serialize(ref x);
+            val = (TargetSubType)x;
+        }
+    }
+    public unsafe partial struct TargetFilter
+    {
+        public TargetType Type;
+        public TargetSubType SubType;
+        public void Serialize(ISerializer serializer)
+        {
+            Type.Serialize(serializer);
+            SubType.Serialize(serializer);
+        }
+        public static TargetFilter FromJson(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            TargetFilter value;
+            value.Type = Enum.Parse<TargetType>(json.GetProperty("type").GetString());
+            value.SubType = Enum.Parse<TargetSubType>(json.GetProperty("sub_type").GetString());
+            return value;
+}
+    }
     public unsafe partial struct ActionComponent : IComponent
     {
         public bool CostsAction;
+        public bool RequiresSource;
         public void Serialize(ISerializer serializer)
         {
             serializer.Serialize(ref CostsAction);
+            serializer.Serialize(ref RequiresSource);
         }
     }
     public partial class ActionComponentBlueprintBase : IBlueprintSchema
@@ -35,6 +70,7 @@ namespace Njord
         public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
             _actionComponent.CostsAction = json.GetProperty("costs_action").GetBoolean();
+            _actionComponent.RequiresSource = json.GetProperty("requires_source").GetBoolean();
         }
         public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
         {
@@ -139,10 +175,12 @@ namespace Njord
     public unsafe partial struct ActionPredicateChildComponent : IComponent
     {
         public AssetID Predicate;
+        public TargetFilter Filter;
         public EntityId Next;
         public void Serialize(ISerializer serializer)
         {
             Predicate.Serialize(serializer);
+            Filter.Serialize(serializer);
             Next.Serialize(serializer);
         }
     }
@@ -153,6 +191,7 @@ namespace Njord
         public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
         {
             _actionPredicateChildComponent.Predicate = deps.Assets.GetId(json.GetProperty("predicate").GetString());
+            _actionPredicateChildComponent.Filter = TargetFilter.FromJson(json.GetProperty("filter"), deps);
             _actionPredicateChildComponent.Next = EntityId.None;
         }
         public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
