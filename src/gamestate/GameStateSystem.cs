@@ -74,6 +74,11 @@ namespace Njord
             GameStateSystem gameStateSystem = game.GetService<GameStateSystem>();
             return game.Registry.GetComponent<GameStateComponent>(gameStateSystem._gameStateEntity).State;
         }
+        public static int GetRound(NjordGame game)
+        {
+            GameStateSystem gameStateSystem = game.GetService<GameStateSystem>();
+            return game.Registry.GetComponent<GameStateComponent>(gameStateSystem._gameStateEntity).Round;
+        }
 
         private void StartOpenBidding(NjordGame game)
         {

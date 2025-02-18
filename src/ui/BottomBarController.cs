@@ -23,7 +23,8 @@ namespace Njord
         }
         public void OnRoundHistoryPressed()
         {
-
+            _screenPanel.Visible = true;
+            _screenPanel.SetActive(GameScreens.TurnHistoryScreen);
         }
         public void OnOtherActionsPressed()
         {

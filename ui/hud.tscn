@@ -121,7 +121,8 @@ layout_mode = 1
 [node name="ResourcesPanel" parent="Control" instance=ExtResource("5_51lij")]
 layout_mode = 1
 anchors_preset = -1
-offset_bottom = -60.0
+offset_right = 315.0
+offset_bottom = -50.0
 
 [node name="OpenClosePanel" type="Panel" parent="Control/ResourcesPanel"]
 layout_mode = 1
@@ -200,3 +201,4 @@ layout_mode = 1
 [connection signal="pressed" from="Control/ResourcesPanel/OpenClosePanel/OpenCloseButton" to="Control/ResourcesPanel" method="OnOpenClosePressed"]
 [connection signal="pressed" from="Control/BottomBar/MarginContainer/HBoxContainer/PlayersButton" to="Control/BottomBar" method="OnPlayersPressed"]
 [connection signal="pressed" from="Control/BottomBar/MarginContainer/HBoxContainer/TurnSummaryButton" to="Control/BottomBar" method="OnTurnSummaryPressed"]
+[connection signal="pressed" from="Control/BottomBar/MarginContainer/HBoxContainer/RoundHistoryButton" to="Control/BottomBar" method="OnRoundHistoryPressed"]

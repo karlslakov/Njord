@@ -17,16 +17,16 @@ namespace Njord
         public override void _Ready()
         {
             var resourceName = (Label)FindChild("ResourceName");
-            var resourcePrice = (Label)FindChild("ResourcePrice");
+            var resourcePrice = (RichTextLabel)FindChild("ResourcePrice");
             var resourceStash = (RichTextLabel)FindChild("ResourceStash");
 
             _stash = Element.Create<Fix64, Fix64>(resourceStash, (stash, delta) =>
             {
                 UpdateStash(resourceStash, stash, delta);
             });
-            _price = Element.Create<Fix64>(resourcePrice, (price) =>
+            _price = Element.Create<Fix64, Fix64>(resourcePrice, (price, change) =>
             {
-                resourcePrice.Text = price.ToCurrencyString();
+                UpdatePrice(resourcePrice, price, change);
             });
             _name = Element.Create<string>(resourceName, (name) =>
             {
@@ -52,6 +52,26 @@ namespace Njord
             NjordGame.Pres.Dirty += OnGameDirty;
         }
 
+        private void UpdatePrice(RichTextLabel label, Fix64 price, Fix64 change)
+        {
+            label.Clear();
+
+            label.AddText(price.ToCurrencyString());
+
+            if (change > Fix64.Zero)
+                label.PushColor(Colors.Green);
+            else if (change < Fix64.Zero)
+                label.PushColor(Colors.Red);
+            else
+                label.PushColor(Colors.Gray);
+
+            label.AddText(" (");
+            if (change >= Fix64.Zero)
+                label.AddText("+");
+            label.AddText((change * (Fix64)100).ToOneDecimalPlaceString());
+            label.AddText("%)");
+            label.Pop();
+        }
 
         private void UpdateStash(RichTextLabel label, Fix64 stash, Fix64 delta)
         {
@@ -108,7 +128,7 @@ namespace Njord
             {
                 if (component.Resource == Resource)
                 {
-                    _price.Update(component.Price);
+                    _price.Update(component.Price, component.PctChange);
                 }
             }
         }

@@ -34,18 +34,31 @@ namespace Njord
 
         public override unsafe void RoundEnd(NjordGame game)
         {
+            int round = GameStateSystem.GetRound(game);
             var view = game.Registry.View<ResourceMarketComponent>();
             while (view.Next(out EntityId entity, out var marketComponent))
             {
-                if (marketComponent->RoundDelta == 0)
-                    continue;
-                Fix64 absDiff = Fix64.FastAbs((Fix64)(marketComponent->RoundDelta));
-                Fix64 priceDelta = Fix64.One + marketComponent->Volatility * absDiff;
-                if (marketComponent->RoundDelta > 0)
-                    marketComponent->Price *= priceDelta;
-                else
-                    marketComponent->Price /= priceDelta;
-                marketComponent->RoundDelta = 0;
+                Fix64 oldPrice = marketComponent->Price;
+                if (marketComponent->RoundDelta != 0)
+                {
+                    Fix64 absDiff = Fix64.FastAbs((Fix64)(marketComponent->RoundDelta));
+                    Fix64 priceDelta = Fix64.One + marketComponent->Volatility * absDiff;
+                    if (marketComponent->RoundDelta > 0)
+                        marketComponent->Price *= priceDelta;
+                    else
+                        marketComponent->Price /= priceDelta;
+                    marketComponent->RoundDelta = 0;
+                }
+                marketComponent->PctChange = (marketComponent->Price / oldPrice) - Fix64.One;
+
+                EntityId historyEntity = game.Registry.CreateEntity();
+                game.Registry.AddComponent(historyEntity, new ResourcePriceHistoryComponent
+                {
+                    Next = marketComponent->PriceHistory,
+                    Price = marketComponent->Price,
+                    Round = round
+                });
+                marketComponent->PriceHistory = historyEntity;
             }
         }
 

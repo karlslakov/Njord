@@ -529,11 +529,13 @@ namespace Njord
         public GameState State;
         public Fix64 TimeRemaining;
         public Fix64 InitialTime;
+        public int Round;
         public void Serialize(ISerializer serializer)
         {
             State.Serialize(serializer);
             serializer.Serialize(ref TimeRemaining);
             serializer.Serialize(ref InitialTime);
+            serializer.Serialize(ref Round);
         }
     }
     public partial class GameStateComponentBlueprintBase : IBlueprintSchema
@@ -545,6 +547,7 @@ namespace Njord
             _gameStateComponent.State = Enum.Parse<GameState>(json.GetProperty("state").GetString());
             _gameStateComponent.TimeRemaining = (Fix64)json.GetProperty("time_remaining").GetDecimal();
             _gameStateComponent.InitialTime = (Fix64)json.GetProperty("initial_time").GetDecimal();
+            _gameStateComponent.Round = json.GetProperty("round").GetInt32();
         }
         public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
         {
@@ -1096,12 +1099,16 @@ namespace Njord
         public Fix64 Price;
         public Fix64 Volatility;
         public int RoundDelta;
+        public Fix64 PctChange;
+        public EntityId PriceHistory;
         public void Serialize(ISerializer serializer)
         {
             Resource.Serialize(serializer);
             serializer.Serialize(ref Price);
             serializer.Serialize(ref Volatility);
             serializer.Serialize(ref RoundDelta);
+            serializer.Serialize(ref PctChange);
+            PriceHistory.Serialize(serializer);
         }
     }
     public partial class ResourceMarketComponentBlueprintBase : IBlueprintSchema
@@ -1114,6 +1121,8 @@ namespace Njord
             _resourceMarketComponent.Price = (Fix64)json.GetProperty("price").GetDecimal();
             _resourceMarketComponent.Volatility = (Fix64)json.GetProperty("volatility").GetDecimal();
             _resourceMarketComponent.RoundDelta = json.GetProperty("round_delta").GetInt32();
+            _resourceMarketComponent.PctChange = (Fix64)json.GetProperty("pct_change").GetDecimal();
+            _resourceMarketComponent.PriceHistory = EntityId.None;
         }
         public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
         {
@@ -1121,6 +1130,34 @@ namespace Njord
         }
     }
     public partial class ResourceMarketComponentBlueprint : ResourceMarketComponentBlueprintBase { }
+    public unsafe partial struct ResourcePriceHistoryComponent : IComponent
+    {
+        public int Round;
+        public Fix64 Price;
+        public EntityId Next;
+        public void Serialize(ISerializer serializer)
+        {
+            serializer.Serialize(ref Round);
+            serializer.Serialize(ref Price);
+            Next.Serialize(serializer);
+        }
+    }
+    public partial class ResourcePriceHistoryComponentBlueprintBase : IBlueprintSchema
+    {
+        protected ResourcePriceHistoryComponent _resourcePriceHistoryComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _resourcePriceHistoryComponent.Round = json.GetProperty("round").GetInt32();
+            _resourcePriceHistoryComponent.Price = (Fix64)json.GetProperty("price").GetDecimal();
+            _resourcePriceHistoryComponent.Next = EntityId.None;
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _resourcePriceHistoryComponent);
+        }
+    }
+    public partial class ResourcePriceHistoryComponentBlueprint : ResourcePriceHistoryComponentBlueprintBase { }
     public unsafe partial struct ResetOnRoundEndComponent : IComponent
     {
         public void Serialize(ISerializer serializer)
@@ -1220,6 +1257,7 @@ namespace Njord
             ComponentId<DepositComponent>.Initialize(index++);
             ComponentId<ResourceStoreChildComponent>.Initialize(index++);
             ComponentId<ResourceMarketComponent>.Initialize(index++);
+            ComponentId<ResourcePriceHistoryComponent>.Initialize(index++);
             ComponentId<ResetOnRoundEndComponent>.Initialize(index++);
             ComponentId<TradesImplicitlyComponent>.Initialize(index++);
             ComponentId<TagsComponent>.Initialize(index++);
@@ -1274,6 +1312,7 @@ namespace Njord
             AssetFactories.AddFactory("njord_resource", () => new NjordResource());
             BlueprintSchemaFactories.AddFactory("resource_store_child", () => new ResourceStoreChildComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("resource_market", () => new ResourceMarketComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("resource_price_history", () => new ResourcePriceHistoryComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("reset_on_round_end", () => new ResetOnRoundEndComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("trades_implicitly", () => new TradesImplicitlyComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("tags", () => new TagsComponentBlueprint());

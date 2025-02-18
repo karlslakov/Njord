@@ -24,7 +24,7 @@ namespace Njord
             BiddingTimeMax = (Fix64)10 * WaitTimeMulti,
             BiddingTimeMin = (Fix64)2,
             BiddingTimeDeltaPerBid = (Fix64)1,
-            RoundTime = (Fix64)180,
+            RoundTime = (Fix64)300,
             FactionSelectTime = (Fix64)30,
             NumPlayers = 1
         };
