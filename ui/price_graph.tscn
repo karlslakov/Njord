@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3 uid="uid://b753dlq4fhso4"]
+
+[ext_resource type="Script" path="res://src/ui/controls/GraphDisplay.cs" id="1_4wjhj"]
+
+[node name="PriceGraph" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_4wjhj")
+
+[node name="Legend" type="GridContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -60.0
+columns = 5

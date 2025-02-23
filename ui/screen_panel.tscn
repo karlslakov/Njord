@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3 uid="uid://be3sk6qrk8aiv"]
+[gd_scene load_steps=5 format=3 uid="uid://be3sk6qrk8aiv"]
 
 [ext_resource type="Script" path="res://src/ui/ScreenPanelController.cs" id="1_8r828"]
 [ext_resource type="Script" path="res://src/ui/TurnSummaryScreenController.cs" id="2_qf00d"]
-[ext_resource type="Script" path="res://src/ui/controls/GraphDisplay.cs" id="3_rakx2"]
+[ext_resource type="Script" path="res://src/ui/TurnHistoryScreen.cs" id="3_1fl2n"]
+[ext_resource type="PackedScene" uid="uid://b753dlq4fhso4" path="res://ui/price_graph.tscn" id="4_85juo"]
 
 [node name="ScreenPanel" type="Panel"]
 anchors_preset = -1
@@ -67,6 +68,7 @@ layout_mode = 2
 
 [node name="TurnHistoryScreen" type="Control" parent="Margin"]
 layout_mode = 2
+script = ExtResource("3_1fl2n")
 
 [node name="TabContainer" type="TabContainer" parent="Margin/TurnHistoryScreen"]
 layout_mode = 1
@@ -85,9 +87,8 @@ theme_override_constants/margin_right = 5
 theme_override_constants/margin_bottom = 5
 metadata/_tab_index = 0
 
-[node name="PriceGraph" type="Control" parent="Margin/TurnHistoryScreen/TabContainer/Price History"]
+[node name="PriceGraph" parent="Margin/TurnHistoryScreen/TabContainer/Price History" instance=ExtResource("4_85juo")]
 layout_mode = 2
-script = ExtResource("3_rakx2")
 
 [node name="OtherActionsScreen" type="Control" parent="Margin"]
 layout_mode = 2

@@ -49,6 +49,10 @@ namespace Njord
                         marketComponent->Price /= priceDelta;
                     marketComponent->RoundDelta = 0;
                 }
+                else
+                {
+                    marketComponent->Price *= (Fix64)(Random.Shared.NextDouble() * 1.5 + 0.25);
+                }
                 marketComponent->PctChange = (marketComponent->Price / oldPrice) - Fix64.One;
 
                 EntityId historyEntity = game.Registry.CreateEntity();

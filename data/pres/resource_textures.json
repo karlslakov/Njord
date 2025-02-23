@@ -11,5 +11,16 @@
         "resource_coal": "res://art/coal.png",
         "resource_food": "res://art/food.png",
         "resource_labor": "res://art/labor.png"
+    },
+    "colors_map": {
+        "resource_lumber": "Brown",
+        "resource_water": "Blue",
+        "resource_silk": "Red",
+        "resource_iron": "Silver",
+        "resource_spice": "Pink",
+        "resource_paper": "White",
+        "resource_coal": "Black",
+        "resource_food": "Green",
+        "resource_labor": "Gray"
     } 
 }

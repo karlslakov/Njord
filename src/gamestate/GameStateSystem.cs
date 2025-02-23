@@ -69,6 +69,12 @@ namespace Njord
             }
         }
 
+        public override unsafe void RoundEnd(NjordGame game)
+        {
+            GameStateComponent* gameStateComponent = game.Registry.GetComponentPtr<GameStateComponent>(_gameStateEntity);
+            gameStateComponent->Round++;
+        }
+
         public static GameState GetGameState(NjordGame game)
         {
             GameStateSystem gameStateSystem = game.GetService<GameStateSystem>();

@@ -43,7 +43,7 @@ namespace Njord
             Fix64 maxActions = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.MaxActions);
 
             _trades.Text = $"Buys: {(int)buys}/{(int)maxBuys}\nSells: {(int)sells}/{(int)maxSells}";
-            _actions.Text = $"Actions: {(int)actions}/{(int)maxActions}";
+            _actions.Text = $"Actions: {(int)actions}/{(int)maxActions} Round: {GameStateSystem.GetRound(game)}";
         }
 
         public void OnEndTurnPressed()
