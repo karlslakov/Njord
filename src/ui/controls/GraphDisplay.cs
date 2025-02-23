@@ -41,6 +41,20 @@ namespace Njord
             private uint _hoveringId = 0;
             private Vector2 _hoveringPos;
             private int _hoveringRound = 0;
+            private bool _showHoverTooltip = false;
+
+            public void Highlight(uint id)
+            {
+                _hovering = true;
+                _hoveringId = id;
+                _showHoverTooltip = false;
+                QueueRedraw();
+            }
+            public void StopHighlighting()
+            {
+                _hovering = false;
+                QueueRedraw();
+            }
 
             public override void _GuiInput(InputEvent @event)
             {
@@ -69,9 +83,10 @@ namespace Njord
 
                         if (Math.Abs(towards) < 5 && along > -5 && along < lineDist + 5)
                         {
-                            if (!_hovering || _hoveringId != id || _hoveringPos != mousePos)
+                            if (!_hovering || _hoveringId != id || _hoveringPos != mousePos || !_showHoverTooltip)
                                 QueueRedraw();
                             _hovering = true;
+                            _showHoverTooltip = true;
                             _hoveringPos = mousePos;    
                             _hoveringId = id;
                             return;
@@ -80,6 +95,7 @@ namespace Njord
 
                     if (_hovering)
                         QueueRedraw();
+                    _showHoverTooltip = false;
                     _hovering = false;
                 }
             }
@@ -88,7 +104,7 @@ namespace Njord
             {
                 float genericPadding = 5f;
                 float rightPadding = 50f;
-                float leftPadding = 20f;
+                float leftPadding = 30f;
 
                 Font font = GetThemeDefaultFont();
                 Vector2 xAxisSize = font.GetStringSize(_parent.xAxis);
@@ -106,49 +122,91 @@ namespace Njord
 
                 _graphRect = new Rect2(botLeft, Size - new Vector2(yAxisXpos + rightPadding, Size.Y - xAxisYPos));
                 Vector2 iconSize = new Vector2(16, 16);
-                int fontSize = 10;
+                int fontSize = 12;
 
-                float scale = (float)_parent._max * 1.2f;
+
+                
+                float max = 0f;
+                foreach (var kvp in _parent._prices)
+                {
+                    if (!_parent._selected.Contains(kvp.Key))
+                        continue;
+                    if (kvp.Value.Count == 0)
+                        continue;
+                    foreach (var price in kvp.Value)
+                        max = Math.Max(max, (float)price);
+                }
+
+                float scale = max * 1.2f;
                 int xScale = 0;
 
                 _lines.Clear();
                 foreach (var kvp in _parent._prices)
                 {
+                    if (!_parent._selected.Contains(kvp.Key))
+                        continue;
                     if (kvp.Value.Count == 0)
                         continue;
                     xScale = Math.Max(xScale, kvp.Value.Count - 1);
                     float delta = 1.0f / (kvp.Value.Count - 1);
                     var legend = _parent._legend[kvp.Key];
                     Color color = _hovering ?
-                        _hoveringId == kvp.Key ? legend.Color : legend.Color.Darkened(0.5f).Lerp(Colors.Transparent, 0.5f)
+                        _hoveringId == kvp.Key ? legend.Color : legend.Color.Darkened(0.5f).Lerp(Colors.Transparent, 0.8f)
                         : legend.Color;
                     float width = _hovering ?
-                        _hoveringId == kvp.Key ? 3 : 0.4f
+                        _hoveringId == kvp.Key ? 3 : 0.7f
                         : 0.7f;
+                    const float circleSize = 3.5f;
+                    bool showPrices = _hovering && _hoveringId == kvp.Key;
 
-                    Vector2 last = new Vector2(0, -(float)kvp.Value[0] / scale);
+                    Vector2 last = default;
                     Fix64 lastPrice = kvp.Value[0];
-                    for (int i = 1; i < kvp.Value.Count; i++)
+                    for (int i = 0; i < kvp.Value.Count; i++)
                     {
                         Vector2 next = new Vector2(i * delta, -(float)kvp.Value[i] / scale);
-                        Vector2 absoluteLast = _graphRect.Position + last * _graphRect.Size;
                         Vector2 absoluteNext = _graphRect.Position + next * _graphRect.Size;
-                        _lines.Add((absoluteLast, absoluteNext, kvp.Key));
-                        DrawLine(absoluteLast, absoluteNext, color, width, true);
+                        DrawCircle(absoluteNext, circleSize, color);
+                        if (i > 0)
+                        {
+                            Vector2 absoluteLast = _graphRect.Position + last * _graphRect.Size;
+                            _lines.Add((absoluteLast, absoluteNext, kvp.Key));
+                            DrawLine(absoluteLast, absoluteNext, color, width, true);
+                        }                        
                         lastPrice = kvp.Value[i];
                         last = next;
                     }
+                    if (showPrices)
+                    {
+                        for (int i = 0; i < kvp.Value.Count; i++)
+                        {
+                            Vector2 pos = new Vector2(i * delta, -(float)kvp.Value[i] / scale);
+                            Vector2 absolutePos = _graphRect.Position + pos * _graphRect.Size;
+                            string s = kvp.Value[i].ToCurrencyString();
+                            int fsize = fontSize + 3;
+                            Vector2 size = font.GetStringSize(s, fontSize: fsize);
+
+                            if (i < kvp.Value.Count - 1 && kvp.Value[i + 1] > kvp.Value[i])
+                                absolutePos.Y += size.Y * 0.75f;
+                            else
+                                absolutePos.Y -= size.Y / 4;
+
+                            //DrawRect(new Rect2(absolutePos - new Vector2(0, size.Y), size), Colors.Black);
+                            DrawString(font, absolutePos, s, fontSize: fsize, modulate:Colors.White);
+                            //DrawStringOutline(font, absolutePos, s, fontSize: fsize, modulate:Colors.Black);
+                        }
+                    }
+                    
 
                     string str = lastPrice.ToCurrencyString();
                     Vector2 strSize = font.GetStringSize(str, fontSize: fontSize);
                     DrawTextureRect(legend.Icon, new Rect2(_graphRect.Position + last * _graphRect.Size - iconSize / 2, iconSize), false);
-                    DrawString(font, _graphRect.Position + last * _graphRect.Size + new Vector2(iconSize.X / 2, strSize.Y / 4), str, fontSize: fontSize, modulate: legend.Color);
+                    //DrawString(font, _graphRect.Position + last * _graphRect.Size + new Vector2(iconSize.X / 2, strSize.Y / 4), str, fontSize: fontSize, modulate: legend.Color);
                 }
 
                 _numRounds = xScale;
 
 
-                float yTickDelta = Mathf.Ceil(scale / 50) * 5;
+                float yTickDelta = Math.Max(Mathf.Ceil(scale / 50) * 5, 1);
                 for (float val = 0; val <= scale;  val += yTickDelta)
                 {
                     Vector2 center = botLeft - new Vector2(0, val / scale) * _graphRect.Size.Y;
@@ -168,7 +226,7 @@ namespace Njord
                     DrawString(font, center + new Vector2(-strSize.X / 4,  5 + strSize.Y), s, fontSize: fontSize - 2);
                 }
 
-                if (_hovering)
+                if (_hovering && _showHoverTooltip)
                 {
                     var legend = _parent._legend[_hoveringId];
                     Vector2 pos = _hoveringPos - new Vector2(0, iconSize.Y);
@@ -190,7 +248,8 @@ namespace Njord
 
         private ListDict<uint, Fix64> _prices = new ListDict<uint, Fix64>();
         private Dictionary<uint, LegendElement> _legend = new Dictionary<uint, LegendElement>();
-        private Fix64 _max;
+        private Dictionary<uint, CheckBox> _checkBoxes = new Dictionary<uint, CheckBox>();
+        private HashSet<uint> _selected = new HashSet<uint>();
         private GridContainer _legendDisplay;
         private GraphInternal _graphInternal;
 
@@ -212,22 +271,51 @@ namespace Njord
         {
             _legend.Add(id, legend);
 
-            Button button = new Button();
-            button.Text = legend.Name;
-            button.Icon = legend.Icon;
-            button.ExpandIcon = true;
-            button.Scale = new Vector2(0.5f, 0.5f);
-            button.MouseEntered += () => Entered(id);
-            button.SizeFlagsVertical = SizeFlags.ShrinkBegin;
-            button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            button.AddThemeColorOverride("font_outline_color", legend.Color);
-            button.AddThemeConstantOverride("outline_size", 5);
-            _legendDisplay.AddChild(button);
+            CheckBox check = new CheckBox();
+            check.Text = legend.Name;
+            check.Icon = legend.Icon;
+            check.ExpandIcon = true;
+            check.Scale = new Vector2(0.5f, 0.5f);
+            check.ButtonPressed = true;
+            check.MouseEntered += () => Entered(id);
+            check.MouseExited += () => Exited(id);
+            check.Toggled += (bool toggled) => Toggled(id, toggled);
+            check.SizeFlagsVertical = SizeFlags.ShrinkBegin;
+            check.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            check.AddThemeColorOverride("font_outline_color", legend.Color);
+            check.AddThemeConstantOverride("outline_size", 5);
+            _selected.Add(id);
+            _legendDisplay.AddChild(check);
+            _checkBoxes.Add(id, check);
         }
 
         private void Entered(uint id)
         {
+            _graphInternal.Highlight(id);
+        }
+        private void Exited(uint id)
+        {
+            _graphInternal.StopHighlighting();
+        }
+        private void Toggled(uint id, bool toggled)
+        {
+            if (toggled)
+                _selected.Add(id);
+            else
+                _selected.Remove(id);
+            _graphInternal.QueueRedraw();
+        }
 
+        public void UnselectAllPressed()
+        {
+            foreach (var check in _checkBoxes.Values)
+                check.ButtonPressed = false;
+        }
+
+        public void SelectAllPressed()
+        {
+            foreach (var check in _checkBoxes.Values)
+                check.ButtonPressed = true;
         }
 
         public void SetAxes(string x, string y)
@@ -238,14 +326,11 @@ namespace Njord
 
         public void Clear()
         {
-            _max = Fix64.MinValue;
             _prices.Clear();
         }
 
         public void Add(uint key, Fix64 price)
         {
-            if (price > _max)
-                _max = price;
             _prices.Add(key, price);
         }
 
