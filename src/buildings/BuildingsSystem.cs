@@ -140,6 +140,14 @@ namespace Njord
                 if (constructionComponent->RoundsRemaining <= 0)
                     game.Registry.RemoveComponent<UnderConstructionComponent>(entity);
             }
+
+            var coolingDownView = game.Registry.View<CoolingDownComponent>();
+            while (coolingDownView.Next(out EntityId entity, out var coolingDownComponent))
+            {
+                coolingDownComponent->CooldownRemaining--;
+                if (coolingDownComponent->CooldownRemaining <= 0)
+                    game.Registry.RemoveComponent<CoolingDownComponent>(entity);
+            }
         }
 
         public static EntityId GetBuilding(NjordGame game, MapPosition pos)

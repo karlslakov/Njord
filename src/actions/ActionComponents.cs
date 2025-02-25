@@ -20,6 +20,7 @@ namespace Njord
         {
             _actionComponent.CostsAction = json.TryGetProperty("costs_action", out var cap) ? cap.GetBoolean(): false;
             _actionComponent.RequiresSource = json.TryGetProperty("requires_source", out var rsp) ? rsp.GetBoolean() : false;
+            _actionComponent.Cooldown = json.TryGetProperty("cooldown", out var cdp) ? cdp.GetInt32() : 0;
         }
     }
 

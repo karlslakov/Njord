@@ -88,6 +88,8 @@ namespace Njord
                     return ValidationResult.MissingSource;
                 if (game.Registry.HasComponent<UnderConstructionComponent>(sourceEntity))
                     return ValidationResult.Inactive;
+                if (game.Registry.HasComponent<CoolingDownComponent>(sourceEntity))
+                    return ValidationResult.OnCooldown;
             }
 
             PlayerComponent player = PlayerSystem.GetPlayerComponent(game, asPlayer);
@@ -166,7 +168,11 @@ namespace Njord
             {
                 ResourceUtils.AddResource(game, player->ResourceEntity, ResourceConstants.Actions, Fix64.One);
             }
-                
+            if (actionComponent.Cooldown > 0)
+            {
+                game.Registry.AddComponent(sourceEntity, new CoolingDownComponent { CooldownRemaining = actionComponent.Cooldown });
+            }
+
 
             game.SetDirty();
         }

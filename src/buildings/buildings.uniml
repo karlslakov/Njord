@@ -21,6 +21,10 @@ component UpkeepComponent {
 	Entity ResourceEntity;
 }
 
+component CoolingDownComponent {
+	Int CooldownRemaining;
+}
+
 component EconomyOfScaleComponent {
 }
 

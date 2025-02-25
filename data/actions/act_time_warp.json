@@ -3,7 +3,8 @@
 	"components": {
 		"action": {
 			"costs_action": true,
-			"requires_source": true
+			"requires_source": true,
+			"cooldown": 3
 		},
 		"gain_resources_action": {
 			"resource_actions_max": 3
