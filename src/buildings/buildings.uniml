@@ -1,4 +1,5 @@
 asset BuildingPresentationData;
+asset [isSingleton: true;] ConstructionTimeSettings;
 
 component BuildingComponent { 
 	AssetID PlacementPredicate;

@@ -1,0 +1,21 @@
+{
+	"asset_type": "entity_blueprint",
+	"components": {
+		"building": {
+			"placement_predicate": "pred_build",
+			"construction_time": 1
+		},
+		"cost": {
+			"resource_labor": 3,
+			"resource_iron": 4
+		},
+		"upkeep": {
+			"resource_labor": 2
+		},
+		"special_actions": {
+			"actions": [
+				"act_time_warp"
+			]
+		}
+	}
+}

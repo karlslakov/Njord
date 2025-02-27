@@ -300,7 +300,12 @@ namespace Njord
             BuildingsSystem buildingSystem = game.GetService<BuildingsSystem>();
             EntityId buildingEntity = buildingSystem._dummyBuildings[building];
             BuildingComponent buildingComponent = game.Registry.GetComponent<BuildingComponent>(buildingEntity);
-            return buildingComponent.ConstructionTime;
+
+            PlayerComponent playerComponent = PlayerSystem.GetPlayerComponent(game, player);
+
+            ConstructionTimeSettings constructionTimeSettings = game.GetService<ConstructionTimeSettings>();
+            int distancePenalty = constructionTimeSettings.GetDistancePenalty(MapPosition.HexDistance(playerComponent.HQPosition, position));
+            return buildingComponent.ConstructionTime + distancePenalty;
         }
     }
 }

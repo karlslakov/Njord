@@ -325,6 +325,17 @@ namespace Njord
     public unsafe partial class BuildingPresentationData : BuildingPresentationDataAssetBase
     {
     }
+    public class ConstructionTimeSettingsAssetBase : IAsset
+    {
+        public AssetID AssetID { get; set; }
+        public bool IsSingleton { get { return true; } }
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+        }
+    }
+    public unsafe partial class ConstructionTimeSettings : ConstructionTimeSettingsAssetBase
+    {
+    }
     public unsafe partial struct BuildingComponent : IComponent
     {
         public AssetID PlacementPredicate;
@@ -1304,6 +1315,7 @@ namespace Njord
             AssetFactories.AddFactory("auction_settings", () => new AuctionSettings());
             BlueprintSchemaFactories.AddFactory("bid_state", () => new BidStateComponentBlueprint());
             AssetFactories.AddFactory("building_presentation_data", () => new BuildingPresentationData());
+            AssetFactories.AddFactory("construction_time_settings", () => new ConstructionTimeSettings());
             BlueprintSchemaFactories.AddFactory("building", () => new BuildingComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("unlockable", () => new UnlockableComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("under_construction", () => new UnderConstructionComponentBlueprint());
