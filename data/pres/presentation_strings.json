@@ -32,6 +32,8 @@
         "bd_lumber_mill": "Build only in forests. Denser forests yield higher production",
         "bd_pump": "Build only on fresh water sources",
         "bd_wizards_tower": "Cast powerful spells",
-        "bd_research_lab": "Research powerful upgrades"
+        "bd_research_lab": "Research powerful upgrades",
+        "act_time_warp": "Gain 3 actions",
+        "act_research_flying": "Remove distance penalty to construction time"
     } 
 }

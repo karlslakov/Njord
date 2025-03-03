@@ -183,11 +183,12 @@ namespace Njord
             {
                 ResourceUtils.AddResource(game, player->ResourceEntity, ResourceConstants.Actions, Fix64.One);
             }
-            if (actionComponent.Cooldown > 0)
+            int cd = GetCooldown(game, actionEntity, sourceEntity, asPlayer, targets);
+            if (cd > 0)
             {
                 game.Registry.AddComponent(sourceEntity, new CoolingDownComponent
                 {
-                    CooldownRemaining = actionComponent.Cooldown,
+                    CooldownRemaining = cd,
                     IsInverted = actionComponent.CooldownInverted,
                     ActionToExecute = actionEntity
                 });
@@ -231,6 +232,12 @@ namespace Njord
             }
 
             game.SetDirty();
+        }
+
+        public static int GetCooldown(NjordGame game, EntityId actionEntity, EntityId sourceEntity, PlayerID asPlayer, in ActionTargets targets)
+        {
+            ActionComponent actionComponent = game.Registry.GetComponent<ActionComponent>(actionEntity);
+            return actionComponent.Cooldown;
         }
 
         private static unsafe void BuildBuilding(NjordGame game, EntityId actionEntity, PlayerID asPlayer, in ActionTargets targets)
