@@ -140,14 +140,6 @@ namespace Njord
                 if (constructionComponent->RoundsRemaining <= 0)
                     game.Registry.RemoveComponent<UnderConstructionComponent>(entity);
             }
-
-            var coolingDownView = game.Registry.View<CoolingDownComponent>();
-            while (coolingDownView.Next(out EntityId entity, out var coolingDownComponent))
-            {
-                coolingDownComponent->CooldownRemaining--;
-                if (coolingDownComponent->CooldownRemaining <= 0)
-                    game.Registry.RemoveComponent<CoolingDownComponent>(entity);
-            }
         }
 
         public static EntityId GetBuilding(NjordGame game, MapPosition pos)
@@ -305,6 +297,10 @@ namespace Njord
 
             ConstructionTimeSettings constructionTimeSettings = game.GetService<ConstructionTimeSettings>();
             int distancePenalty = constructionTimeSettings.GetDistancePenalty(MapPosition.HexDistance(playerComponent.HQPosition, position));
+
+            Modifiers penaltyMods = game.QueryMods().ByPlayer(player).Aggregate<ConstructionTimeDistPenaltyModComponent>();
+            distancePenalty = penaltyMods.GetModified(distancePenalty);
+
             return buildingComponent.ConstructionTime + distancePenalty;
         }
     }

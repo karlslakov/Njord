@@ -71,6 +71,24 @@ namespace Njord
             }
         }
 
+        public override unsafe void RoundEnd(NjordGame game)
+        {
+            // a few assumptions made here : 
+            // - source entities are always owned by the player who used them to cast the action
+            // - inverted cd actions have no targets
+            var coolingDownView = game.Registry.View<CoolingDownComponent, OwnedByPlayerComponent>();
+            while (coolingDownView.Next(out EntityId entity, out var coolingDownComponent, out var ownershipComponent))
+            {
+                coolingDownComponent->CooldownRemaining--;
+                if (coolingDownComponent->CooldownRemaining <= 0)
+                {
+                    if (coolingDownComponent->IsInverted)
+                        ExecuteWithoutCosts(game, coolingDownComponent->ActionToExecute, entity, ownershipComponent->Owner, default);
+                    game.Registry.RemoveComponent<CoolingDownComponent>(entity);
+                }
+            }
+        }
+
         public static EntityId GetActionEntity(NjordGame game, AssetID action)
         {
             ActionsSystem actionSystem = game.GetService<ActionsSystem>();
@@ -139,22 +157,19 @@ namespace Njord
         }
         public static unsafe void ExecuteAction(NjordGame game, EntityId actionEntity, EntityId sourceEntity, PlayerID asPlayer, in ActionTargets targets)
         {
+            if (!PayCosts(game, actionEntity, sourceEntity, asPlayer, targets))
+                return;
+
+            ExecuteWithoutCosts(game, actionEntity, sourceEntity, asPlayer, targets);
+
+            game.SetDirty();
+        }
+
+        public static unsafe bool PayCosts(NjordGame game, EntityId actionEntity, EntityId sourceEntity, PlayerID asPlayer, in ActionTargets targets)
+        {
+            ActionComponent actionComponent = game.Registry.GetComponent<ActionComponent>(actionEntity);
             EntityId playerEntity = PlayerSystem.GetPlayerEntity(game, asPlayer);
             PlayerComponent* player = game.Registry.GetComponentPtr<PlayerComponent>(playerEntity);
-            ActionComponent actionComponent = game.Registry.GetComponent<ActionComponent>(actionEntity);
-
-            if (game.Registry.HasComponent<BuildBuildingActionComponent>(actionEntity))
-            {
-                BuildBuilding(game, actionEntity, asPlayer, targets);
-            }
-            if (game.Registry.HasComponent<PlaceDepositActionComponent>(actionEntity))
-            {
-                PlaceDeposit(game, actionEntity, asPlayer, targets, *player);
-            }
-            if (game.Registry.TryGetComponent<GainResourcesActionComponent>(actionEntity, out var gainResourcesComp))
-            {
-                ResourceUtils.AddResources(game, player->ResourceEntity, gainResourcesComp.ResourceHead);
-            }
 
             if (game.Registry.HasComponent<CostComponent>(actionEntity))
             {
@@ -170,9 +185,50 @@ namespace Njord
             }
             if (actionComponent.Cooldown > 0)
             {
-                game.Registry.AddComponent(sourceEntity, new CoolingDownComponent { CooldownRemaining = actionComponent.Cooldown });
+                game.Registry.AddComponent(sourceEntity, new CoolingDownComponent
+                {
+                    CooldownRemaining = actionComponent.Cooldown,
+                    IsInverted = actionComponent.CooldownInverted,
+                    ActionToExecute = actionEntity
+                });
+                
+                if (actionComponent.CooldownInverted)
+                {
+                    game.SetDirty();
+                    return false;
+                }
             }
 
+            game.SetDirty();
+            return true;
+        }
+
+        public static unsafe void ExecuteWithoutCosts(NjordGame game, EntityId actionEntity, EntityId sourceEntity, PlayerID asPlayer, in ActionTargets targets)
+        {
+            ActionComponent actionComponent = game.Registry.GetComponent<ActionComponent>(actionEntity);
+            EntityId playerEntity = PlayerSystem.GetPlayerEntity(game, asPlayer);
+            PlayerComponent* player = game.Registry.GetComponentPtr<PlayerComponent>(playerEntity);
+
+            if (game.Registry.HasComponent<BuildBuildingActionComponent>(actionEntity))
+            {
+                BuildBuilding(game, actionEntity, asPlayer, targets);
+            }
+            if (game.Registry.HasComponent<PlaceDepositActionComponent>(actionEntity))
+            {
+                PlaceDeposit(game, actionEntity, asPlayer, targets, *player);
+            }
+            if (game.Registry.TryGetComponent<GainResourcesActionComponent>(actionEntity, out var gainResourcesComp))
+            {
+                ResourceUtils.AddResources(game, player->ResourceEntity, gainResourcesComp.ResourceHead);
+            }
+            if (game.Registry.HasComponent<CreateEntityActionComponent>(actionEntity))
+            {
+                CreateEntity(game, actionEntity, asPlayer, targets);
+            }
+            if (game.Registry.HasComponent<CreateModifierActionComponent>(actionEntity))
+            {
+                CreateModifier(game, actionEntity, asPlayer, targets);
+            }
 
             game.SetDirty();
         }
@@ -212,6 +268,25 @@ namespace Njord
 
                 ResourceUtils.RemoveResource(game, playerComponent.ResourceEntity, ResourceConstants.Money, actionComponent.CostPerTile);
             }
+        }
+
+        private static unsafe void CreateEntity(NjordGame game, EntityId actionEntity, PlayerID asPlayer, in ActionTargets targets)
+        {
+            var actionComponent = game.Registry.GetComponent<CreateEntityActionComponent>(actionEntity);
+
+            EntityId createdEntity = game.CreateEntity(actionComponent.EntityBlueprint);
+            game.Registry.AddComponent(createdEntity, new OwnedByPlayerComponent { Owner = asPlayer });
+            //game.Registry.AddComponent(buildingEntity, new MapPositionComponent { Position = targets[0] });
+        }
+
+        private static unsafe void CreateModifier(NjordGame game, EntityId actionEntity, PlayerID asPlayer, in ActionTargets targets)
+        {
+            var actionComponent = game.Registry.GetComponent<CreateModifierActionComponent>(actionEntity);
+
+            EntityId createdEntity = game.CreateEntity(actionComponent.ModifierEntity);
+
+            if (actionComponent.FilterByOwner)
+                game.Registry.AddComponent(createdEntity, new FilterByPlayerComponent { Player = asPlayer });
 
         }
     }

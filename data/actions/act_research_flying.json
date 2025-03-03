@@ -1,0 +1,15 @@
+{
+	"asset_type": "entity_blueprint",
+	"components": {
+		"action": {
+			"costs_action": false,
+			"requires_source": true,
+			"cooldown": 3,
+			"cooldown_inverted": true
+		},
+		"create_modifier_action": {
+			"modifier_entity": "mod_flying",
+			"filter_by_owner": true
+		}
+	}
+}

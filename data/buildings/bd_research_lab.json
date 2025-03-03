@@ -14,7 +14,7 @@
 		},
 		"special_actions": {
 			"actions": [
-				"act_time_warp"
+				"act_research_flying"
 			]
 		}
 	}

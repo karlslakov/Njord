@@ -17,6 +17,15 @@ namespace Njord
         {
             return new Modifiers { AddMod = a.AddMod + b.AddMod, MulMod = a.MulMod + b.MulMod };
         }
+
+        public Fix64 GetModified(Fix64 f)
+        {
+            return (f + AddMod) * MulMod;
+        }
+        public int GetModified(int i)
+        {
+            return (int)GetModified((Fix64)i);
+        }
     }
 
     public class PerResourceMods : Dictionary<AssetID, Modifiers>, IFreeable

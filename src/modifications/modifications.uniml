@@ -36,3 +36,7 @@ component UpkeepModfierComponent {
 component UpkeepModifierByResourceComponent {
 	Entity ResourceEntity;
 }
+
+component ConstructionTimeDistPenaltyModComponent {
+	Modifiers Mods;
+}

@@ -58,11 +58,13 @@ namespace Njord
         public bool CostsAction;
         public bool RequiresSource;
         public int Cooldown;
+        public bool CooldownInverted;
         public void Serialize(ISerializer serializer)
         {
             serializer.Serialize(ref CostsAction);
             serializer.Serialize(ref RequiresSource);
             serializer.Serialize(ref Cooldown);
+            serializer.Serialize(ref CooldownInverted);
         }
     }
     public partial class ActionComponentBlueprintBase : IBlueprintSchema
@@ -74,6 +76,7 @@ namespace Njord
             _actionComponent.CostsAction = json.GetProperty("costs_action").GetBoolean();
             _actionComponent.RequiresSource = json.GetProperty("requires_source").GetBoolean();
             _actionComponent.Cooldown = json.GetProperty("cooldown").GetInt32();
+            _actionComponent.CooldownInverted = json.GetProperty("cooldown_inverted").GetBoolean();
         }
         public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
         {
@@ -81,6 +84,34 @@ namespace Njord
         }
     }
     public partial class ActionComponentBlueprint : ActionComponentBlueprintBase { }
+    public unsafe partial struct CoolingDownComponent : IComponent
+    {
+        public int CooldownRemaining;
+        public bool IsInverted;
+        public EntityId ActionToExecute;
+        public void Serialize(ISerializer serializer)
+        {
+            serializer.Serialize(ref CooldownRemaining);
+            serializer.Serialize(ref IsInverted);
+            ActionToExecute.Serialize(serializer);
+        }
+    }
+    public partial class CoolingDownComponentBlueprintBase : IBlueprintSchema
+    {
+        protected CoolingDownComponent _coolingDownComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _coolingDownComponent.CooldownRemaining = json.GetProperty("cooldown_remaining").GetInt32();
+            _coolingDownComponent.IsInverted = json.GetProperty("is_inverted").GetBoolean();
+            _coolingDownComponent.ActionToExecute = EntityId.None;
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _coolingDownComponent);
+        }
+    }
+    public partial class CoolingDownComponentBlueprint : CoolingDownComponentBlueprintBase { }
     public unsafe partial struct BuildBuildingActionComponent : IComponent
     {
         public AssetID Building;
@@ -272,6 +303,53 @@ namespace Njord
         }
     }
     public partial class GainResourcesActionComponentBlueprint : GainResourcesActionComponentBlueprintBase { }
+    public unsafe partial struct CreateEntityActionComponent : IComponent
+    {
+        public AssetID EntityBlueprint;
+        public void Serialize(ISerializer serializer)
+        {
+            EntityBlueprint.Serialize(serializer);
+        }
+    }
+    public partial class CreateEntityActionComponentBlueprintBase : IBlueprintSchema
+    {
+        protected CreateEntityActionComponent _createEntityActionComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _createEntityActionComponent.EntityBlueprint = deps.Assets.GetId(json.GetProperty("entity_blueprint").GetString());
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _createEntityActionComponent);
+        }
+    }
+    public partial class CreateEntityActionComponentBlueprint : CreateEntityActionComponentBlueprintBase { }
+    public unsafe partial struct CreateModifierActionComponent : IComponent
+    {
+        public AssetID ModifierEntity;
+        public bool FilterByOwner;
+        public void Serialize(ISerializer serializer)
+        {
+            ModifierEntity.Serialize(serializer);
+            serializer.Serialize(ref FilterByOwner);
+        }
+    }
+    public partial class CreateModifierActionComponentBlueprintBase : IBlueprintSchema
+    {
+        protected CreateModifierActionComponent _createModifierActionComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _createModifierActionComponent.ModifierEntity = deps.Assets.GetId(json.GetProperty("modifier_entity").GetString());
+            _createModifierActionComponent.FilterByOwner = json.GetProperty("filter_by_owner").GetBoolean();
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _createModifierActionComponent);
+        }
+    }
+    public partial class CreateModifierActionComponentBlueprint : CreateModifierActionComponentBlueprintBase { }
     public class AuctionSettingsAssetBase : IAsset
     {
         public AssetID AssetID { get; set; }
@@ -449,28 +527,6 @@ namespace Njord
         }
     }
     public partial class UpkeepComponentBlueprint : UpkeepComponentBlueprintBase { }
-    public unsafe partial struct CoolingDownComponent : IComponent
-    {
-        public int CooldownRemaining;
-        public void Serialize(ISerializer serializer)
-        {
-            serializer.Serialize(ref CooldownRemaining);
-        }
-    }
-    public partial class CoolingDownComponentBlueprintBase : IBlueprintSchema
-    {
-        protected CoolingDownComponent _coolingDownComponent;
-    
-        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
-        {
-            _coolingDownComponent.CooldownRemaining = json.GetProperty("cooldown_remaining").GetInt32();
-        }
-        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
-        {
-            deps.Registry.AddComponent(entity, _coolingDownComponent);
-        }
-    }
-    public partial class CoolingDownComponentBlueprint : CoolingDownComponentBlueprintBase { }
     public unsafe partial struct EconomyOfScaleComponent : IComponent
     {
         public void Serialize(ISerializer serializer)
@@ -899,6 +955,28 @@ namespace Njord
         }
     }
     public partial class UpkeepModifierByResourceComponentBlueprint : UpkeepModifierByResourceComponentBlueprintBase { }
+    public unsafe partial struct ConstructionTimeDistPenaltyModComponent : IComponent
+    {
+        public Modifiers Mods;
+        public void Serialize(ISerializer serializer)
+        {
+            Mods.Serialize(serializer);
+        }
+    }
+    public partial class ConstructionTimeDistPenaltyModComponentBlueprintBase : IBlueprintSchema
+    {
+        protected ConstructionTimeDistPenaltyModComponent _constructionTimeDistPenaltyModComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _constructionTimeDistPenaltyModComponent.Mods = Modifiers.FromJson(json.GetProperty("mods"), deps);
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _constructionTimeDistPenaltyModComponent);
+        }
+    }
+    public partial class ConstructionTimeDistPenaltyModComponentBlueprint : ConstructionTimeDistPenaltyModComponentBlueprintBase { }
     public partial struct PlayerID : IEquatable<PlayerID>, ISerializable
     {
         public static readonly PlayerID None = default;
@@ -1260,6 +1338,7 @@ namespace Njord
         {
             int index = ComponentId.NumComponents;
             ComponentId<ActionComponent>.Initialize(index++);
+            ComponentId<CoolingDownComponent>.Initialize(index++);
             ComponentId<BuildBuildingActionComponent>.Initialize(index++);
             ComponentId<PlaceDepositActionComponent>.Initialize(index++);
             ComponentId<CostComponent>.Initialize(index++);
@@ -1268,13 +1347,14 @@ namespace Njord
             ComponentId<SpecialActionsComponent>.Initialize(index++);
             ComponentId<AssetListComponent>.Initialize(index++);
             ComponentId<GainResourcesActionComponent>.Initialize(index++);
+            ComponentId<CreateEntityActionComponent>.Initialize(index++);
+            ComponentId<CreateModifierActionComponent>.Initialize(index++);
             ComponentId<BidStateComponent>.Initialize(index++);
             ComponentId<BuildingComponent>.Initialize(index++);
             ComponentId<UnlockableComponent>.Initialize(index++);
             ComponentId<UnderConstructionComponent>.Initialize(index++);
             ComponentId<IncomeComponent>.Initialize(index++);
             ComponentId<UpkeepComponent>.Initialize(index++);
-            ComponentId<CoolingDownComponent>.Initialize(index++);
             ComponentId<EconomyOfScaleComponent>.Initialize(index++);
             ComponentId<DummyEntityFlagComponent>.Initialize(index++);
             ComponentId<BuildingDisabledComponent>.Initialize(index++);
@@ -1288,6 +1368,7 @@ namespace Njord
             ComponentId<ResourceModifierComponent>.Initialize(index++);
             ComponentId<UpkeepModfierComponent>.Initialize(index++);
             ComponentId<UpkeepModifierByResourceComponent>.Initialize(index++);
+            ComponentId<ConstructionTimeDistPenaltyModComponent>.Initialize(index++);
             ComponentId<PlayerComponent>.Initialize(index++);
             ComponentId<OwnedByPlayerComponent>.Initialize(index++);
             ComponentId<OwnedPropertyComponent>.Initialize(index++);
@@ -1304,6 +1385,7 @@ namespace Njord
         private static void RegisterFactories()
         {
             BlueprintSchemaFactories.AddFactory("action", () => new ActionComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("cooling_down", () => new CoolingDownComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("build_building_action", () => new BuildBuildingActionComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("place_deposit_action", () => new PlaceDepositActionComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("cost", () => new CostComponentBlueprint());
@@ -1312,6 +1394,8 @@ namespace Njord
             BlueprintSchemaFactories.AddFactory("special_actions", () => new SpecialActionsComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("asset_list", () => new AssetListComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("gain_resources_action", () => new GainResourcesActionComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("create_entity_action", () => new CreateEntityActionComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("create_modifier_action", () => new CreateModifierActionComponentBlueprint());
             AssetFactories.AddFactory("auction_settings", () => new AuctionSettings());
             BlueprintSchemaFactories.AddFactory("bid_state", () => new BidStateComponentBlueprint());
             AssetFactories.AddFactory("building_presentation_data", () => new BuildingPresentationData());
@@ -1321,7 +1405,6 @@ namespace Njord
             BlueprintSchemaFactories.AddFactory("under_construction", () => new UnderConstructionComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("income", () => new IncomeComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("upkeep", () => new UpkeepComponentBlueprint());
-            BlueprintSchemaFactories.AddFactory("cooling_down", () => new CoolingDownComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("economy_of_scale", () => new EconomyOfScaleComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("dummy_entity_flag", () => new DummyEntityFlagComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("building_disabled", () => new BuildingDisabledComponentBlueprint());
@@ -1340,6 +1423,7 @@ namespace Njord
             BlueprintSchemaFactories.AddFactory("resource_modifier", () => new ResourceModifierComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("upkeep_modfier", () => new UpkeepModfierComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("upkeep_modifier_by_resource", () => new UpkeepModifierByResourceComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("construction_time_dist_penalty_mod", () => new ConstructionTimeDistPenaltyModComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("player", () => new PlayerComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("owned_by_player", () => new OwnedByPlayerComponentBlueprint());
             AssetFactories.AddFactory("predicate", () => new Predicate());

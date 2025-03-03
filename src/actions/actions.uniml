@@ -21,6 +21,13 @@ component ActionComponent {
 	Bool CostsAction;
 	Bool RequiresSource;
 	Int Cooldown;
+	Bool CooldownInverted;
+}
+
+component CoolingDownComponent {
+	Int CooldownRemaining;
+	Bool IsInverted;
+	Entity ActionToExecute;
 }
 
 component BuildBuildingActionComponent {
@@ -59,4 +66,13 @@ component AssetListComponent {
 
 component GainResourcesActionComponent {
 	Entity ResourceHead;
+}
+
+component CreateEntityActionComponent {
+	AssetID EntityBlueprint;
+}
+
+component CreateModifierActionComponent {
+	AssetID ModifierEntity;
+	Bool FilterByOwner;
 }

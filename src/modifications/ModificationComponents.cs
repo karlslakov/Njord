@@ -30,5 +30,8 @@ namespace Njord
     {
         EntityId IPerResourceModificationComponent.ResourceEntity => ResourceEntity;
     }
-
+    public partial struct ConstructionTimeDistPenaltyModComponent : IModificationComponent
+    {
+        Modifiers IModificationComponent.Mods => Mods;
+    }
 }
