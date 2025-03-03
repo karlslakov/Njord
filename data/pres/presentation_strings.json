@@ -21,7 +21,9 @@
         "bd_wizards_tower": "Wizard's Tower",
         "bd_research_lab": "Research Lab",
         "act_time_warp": "Time Warp",
-        "act_research_flying": "Flying"
+        "act_research_flying": "Flying",
+        "act_research_fastcaravans": "Fast Caravans",
+        "act_research_powertools": "Power Tools"
     } ,
     "asset_descriptions": {
         "bd_coal_mine": "Build only on mountains",
@@ -34,6 +36,8 @@
         "bd_wizards_tower": "Cast powerful spells",
         "bd_research_lab": "Research powerful upgrades",
         "act_time_warp": "Gain 3 actions",
-        "act_research_flying": "Remove distance penalty to construction time"
+        "act_research_flying": "Remove distance penalty to construction time",
+        "act_research_fastcaravans": "Reduce distance penalty to construction time by 2",
+        "act_research_powertools": "Reduce construction time on all buildings by 1"
     } 
 }

@@ -1,0 +1,15 @@
+{
+	"asset_type": "entity_blueprint",
+	"components": {
+		"action": {
+			"costs_action": false,
+			"requires_source": true,
+			"cooldown": 1,
+			"cooldown_inverted": true
+		},
+		"create_modifier_action": {
+			"modifier_entity": "mod_fastcaravans",
+			"filter_by_owner": true
+		}
+	}
+}

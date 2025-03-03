@@ -34,4 +34,8 @@ namespace Njord
     {
         Modifiers IModificationComponent.Mods => Mods;
     }
+    public partial struct ConstructionTimeModComponent : IModificationComponent
+    {
+        Modifiers IModificationComponent.Mods => Mods;
+    }
 }

@@ -14,7 +14,9 @@
 		},
 		"special_actions": {
 			"actions": [
-				"act_research_flying"
+				"act_research_flying",
+				"act_research_fastcaravans",
+				"act_research_powertools"
 			]
 		}
 	}

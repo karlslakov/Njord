@@ -298,10 +298,14 @@ namespace Njord
             ConstructionTimeSettings constructionTimeSettings = game.GetService<ConstructionTimeSettings>();
             int distancePenalty = constructionTimeSettings.GetDistancePenalty(MapPosition.HexDistance(playerComponent.HQPosition, position));
 
-            Modifiers penaltyMods = game.QueryMods().ByPlayer(player).Aggregate<ConstructionTimeDistPenaltyModComponent>();
-            distancePenalty = penaltyMods.GetModified(distancePenalty);
+            var query = game.QueryMods().ByPlayer(player).ByPosition(position);
 
-            return buildingComponent.ConstructionTime + distancePenalty;
+            Modifiers penaltyMods = query.Aggregate<ConstructionTimeDistPenaltyModComponent>();
+            distancePenalty = Math.Max(0, penaltyMods.GetModified(distancePenalty));
+
+            Modifiers constructionTimeMods = query.Aggregate<ConstructionTimeModComponent>();
+            int constructionTime = Math.Max(0, constructionTimeMods.GetModified(buildingComponent.ConstructionTime));
+            return constructionTime + distancePenalty;
         }
     }
 }

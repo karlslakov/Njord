@@ -977,6 +977,28 @@ namespace Njord
         }
     }
     public partial class ConstructionTimeDistPenaltyModComponentBlueprint : ConstructionTimeDistPenaltyModComponentBlueprintBase { }
+    public unsafe partial struct ConstructionTimeModComponent : IComponent
+    {
+        public Modifiers Mods;
+        public void Serialize(ISerializer serializer)
+        {
+            Mods.Serialize(serializer);
+        }
+    }
+    public partial class ConstructionTimeModComponentBlueprintBase : IBlueprintSchema
+    {
+        protected ConstructionTimeModComponent _constructionTimeModComponent;
+    
+        public virtual void Parse(JsonElement json, ILoadtimeDependencyHolder deps)
+        {
+            _constructionTimeModComponent.Mods = Modifiers.FromJson(json.GetProperty("mods"), deps);
+        }
+        public virtual void ApplyToEntity(EntityId entity, IRuntimeDependencyHolder deps)
+        {
+            deps.Registry.AddComponent(entity, _constructionTimeModComponent);
+        }
+    }
+    public partial class ConstructionTimeModComponentBlueprint : ConstructionTimeModComponentBlueprintBase { }
     public partial struct PlayerID : IEquatable<PlayerID>, ISerializable
     {
         public static readonly PlayerID None = default;
@@ -1369,6 +1391,7 @@ namespace Njord
             ComponentId<UpkeepModfierComponent>.Initialize(index++);
             ComponentId<UpkeepModifierByResourceComponent>.Initialize(index++);
             ComponentId<ConstructionTimeDistPenaltyModComponent>.Initialize(index++);
+            ComponentId<ConstructionTimeModComponent>.Initialize(index++);
             ComponentId<PlayerComponent>.Initialize(index++);
             ComponentId<OwnedByPlayerComponent>.Initialize(index++);
             ComponentId<OwnedPropertyComponent>.Initialize(index++);
@@ -1424,6 +1447,7 @@ namespace Njord
             BlueprintSchemaFactories.AddFactory("upkeep_modfier", () => new UpkeepModfierComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("upkeep_modifier_by_resource", () => new UpkeepModifierByResourceComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("construction_time_dist_penalty_mod", () => new ConstructionTimeDistPenaltyModComponentBlueprint());
+            BlueprintSchemaFactories.AddFactory("construction_time_mod", () => new ConstructionTimeModComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("player", () => new PlayerComponentBlueprint());
             BlueprintSchemaFactories.AddFactory("owned_by_player", () => new OwnedByPlayerComponentBlueprint());
             AssetFactories.AddFactory("predicate", () => new Predicate());

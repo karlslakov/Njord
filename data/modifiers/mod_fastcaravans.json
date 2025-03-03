@@ -1,0 +1,11 @@
+{
+	"asset_type": "entity_blueprint",
+	"components": {
+		"construction_time_dist_penalty_mod": {
+			"mods" : {
+				"add_mod": -2,
+				"mul_mod": 0
+			}
+		}
+	}
+}

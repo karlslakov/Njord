@@ -40,3 +40,7 @@ component UpkeepModifierByResourceComponent {
 component ConstructionTimeDistPenaltyModComponent {
 	Modifiers Mods;
 }
+
+component ConstructionTimeModComponent {
+	Modifiers Mods;
+}
