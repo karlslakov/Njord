@@ -8,6 +8,9 @@
 		},
 		"gain_resources_action": {
 			"resource_actions_max": 3
+		},
+		"cost": {
+			"resource_spice": 5
 		}
 	}
 }

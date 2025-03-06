@@ -6,6 +6,7 @@ namespace Njord
     public partial class ChooseActionPanelController : MultiPanel<ChooseActionPanelController.PanelState>
 	{
 		static readonly string _buildBuildingButton = "Build Building";
+		static readonly string _specialActionsCont = "Special Actions";
 
         public enum PanelState
         {
@@ -55,23 +56,19 @@ namespace Njord
 					{
 						if (game.Registry.TryGetComponent<SpecialActionsComponent>(buildingEntity, out var specialActionsComp))
 						{
-							PresentationStrings strings = game.GetService<PresentationStrings>();
-							var iter = game.IterateEntityList<AssetListComponent>(specialActionsComp.SpecialActionsHead);
-							while (iter.NextC(out _, out var specialAction))
+							if (mainPanel.Key(_specialActionsCont, out var element, out var addFunc))
 							{
-								string name = strings.GetName(specialAction.Asset);
-                                TakeActionCommand command = new TakeActionCommand { Action = ActionsSystem.GetActionEntity(game, specialAction.Asset), SourceEntity = buildingEntity, Targets = default };
-								ValidationResult validationResult = ActionsSystem.ValidateAction(game, command.Action, command.SourceEntity, game.LocalPlayer, default, true);
-								ButtonStatus buttonStatus = ValidationUtils.GetButtonStatus(validationResult);
-								if (buttonStatus == ButtonStatus.Invisible)
-									continue;
-								
-                                if (mainPanel.Key(name, out var element, out var adder))
-								{
-									CreateActionButton(name, name, () => command, adder, () => ShowSpecialActionTooltip(specialAction.Asset, buildingEntity), out element);
-                                }
-								element.Update(buttonStatus == ButtonStatus.Enabled);
+								DynamicContentContainerString owner = new DynamicContentContainerString();
+								GridContainer content = new GridContainer();
+								content.Name = "Content";
+								owner.AddChild(content);
+								content.Owner = owner;
+								content.Columns = 3;
+								content.SetAnchorsPreset(LayoutPreset.FullRect);
+								element = Element.Create<EntityId, EntityId>(owner, (head, source) => UpdateSpecialActionsContainer(game, owner, head, source));
+								addFunc.Add(element);
 							}
+							element.Update(specialActionsComp.SpecialActionsHead, buildingEntity); // todo: add checksum/cmd history count/something to make it know it needs to update if that changed
 						}
 					}
 					else if (mainPanel.Key(_buildBuildingButton, out var element, out var addFunc))
@@ -106,6 +103,30 @@ namespace Njord
             }
 		}
 
+		private void UpdateSpecialActionsContainer(NjordGame game, DynamicContentContainerString container, EntityId specialActionsHead, EntityId buildingEntity)
+		{
+			using (container.BeginUpdate())
+			{
+				PresentationStrings strings = game.GetService<PresentationStrings>();
+				var iter = game.IterateEntityList<AssetListComponent>(specialActionsHead);
+				while (iter.NextC(out _, out var specialAction))
+				{
+					string name = strings.GetName(specialAction.Asset);
+					TakeActionCommand command = new TakeActionCommand { Action = ActionsSystem.GetActionEntity(game, specialAction.Asset), SourceEntity = buildingEntity, Targets = default };
+					ValidationResult validationResult = ActionsSystem.ValidateAction(game, command.Action, command.SourceEntity, game.LocalPlayer, default, true);
+					ButtonStatus buttonStatus = ValidationUtils.GetButtonStatus(validationResult);
+					if (buttonStatus == ButtonStatus.Invisible)
+						continue;
+
+					if (container.Key(name, out var element, out var adder))
+					{
+						CreateActionButton(name, name, () => command, adder, () => ShowSpecialActionTooltip(specialAction.Asset, buildingEntity), out element);
+					}
+					element.Update(buttonStatus == ButtonStatus.Enabled);
+				}
+			}
+        }
+
 		public TakeActionCommand UpdateCmdSelectedTileTarget(TakeActionCommand cmd)
 		{
 			cmd.Targets[0] = SelectedTilePanelController.SelectedTile;
@@ -117,7 +138,7 @@ namespace Njord
 		{
             Button button = new Button();
             button.Name = name;
-            button.SizeFlagsHorizontal = SizeFlags.Fill;
+            button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             button.Text = text;
 			button.Pressed += () =>
 			{
@@ -238,143 +259,29 @@ namespace Njord
 		private void ShowBuildingTooltip(EntityId actionEntity, AssetID building)
 		{
             NjordGame game = NjordGame.Pres;
-            ResourceTextures textures = game.GetService<ResourceTextures>();
-			PresentationStrings strings = game.GetService<PresentationStrings>();
+            PresentationStrings strings = game.GetService<PresentationStrings>();
 
-			const int ICON_SIZE = 30;
-
-            RichTextLabel lbl = _tooltip.Label;
-            Font font = lbl.GetThemeFont("normal_font");
-            int fontSize = lbl.GetThemeFontSize("normal_font_size");
-			float lineSpacing = lbl.GetThemeConstant("line_separation");
-            float letterHeight = font.GetHeight(fontSize) + lineSpacing;
-			float imageHeight = ICON_SIZE + lineSpacing;
-            float height = 0;
-
-            lbl.Clear();
-			lbl.AppendText("[center]");
-			lbl.AddText(strings.GetName(building));
-			lbl.Newline();
-			height += letterHeight;
+            _tooltip.Begin();
+			_tooltip.Title(strings.GetName(building));
 
 			if (strings.TryGetDescription(building, out var desc))
 			{
-				lbl.PushColor(Colors.LightGray);
-				lbl.PushItalics();
-				lbl.PushFontSize(fontSize - 3);
-				lbl.AddText(desc);
-				lbl.Pop();
-				lbl.Pop();
-				lbl.Pop();
-				lbl.Newline();
-				height += letterHeight;
+				_tooltip.Desc(desc, Colors.LightGray, true);
 			}
 
 			int buildTime = BuildingsSystem.GetConstructionTime(game, building, SelectedTilePanelController.SelectedTile, NjordGame.Pres.LocalPlayer);
-			lbl.PushColor(Colors.SaddleBrown);
-			lbl.PushFontSize(fontSize - 3);
-			lbl.AddText("Construction Time: ");
-			switch (buildTime)
+			string buildText = buildTime switch
 			{
-				case 0: lbl.AddText("Instant"); break;
-				case 1: lbl.AddText("1 round"); break;
-				default: lbl.AddText(buildTime.ToString()); lbl.AddText(" rounds"); break;
-			}
-			lbl.Pop();
-			lbl.Pop();
-			lbl.Newline();
-			height += letterHeight;
-			
-			using (Pool<List<KeyValuePair<AssetID, Fix64>>>.Use(out var cost)) 
-			{
-                var iter = game.IterateEntityList<ResourceStoreChildComponent>(game.Registry.GetComponent<CostComponent>(actionEntity).ResourceEntity);
-                while (iter.NextC(out _, out var resourceComponent))
-                {
-					cost.Add(new KeyValuePair<AssetID, Fix64>(resourceComponent.Resource, resourceComponent.Amount));
-                }
+				0 => "Instant",
+				1 => "1 round",
+				_ => buildTime.ToString() + " rounds"
+			};
+			_tooltip.Desc("Construction time: " + buildText, Colors.SaddleBrown, false);
 
-				if (cost.Count == 0)
-				{
-					lbl.PushColor(Colors.Green);
-					lbl.AddText("Free");
-					lbl.Pop();
-					lbl.Newline();
-					height += letterHeight;
-				}
-				else
-				{
-					lbl.PushTable(cost.Count);
-					foreach (var kvp in cost)
-					{
-						lbl.PushCell();
-						string displayName = game.GetService<PresentationStrings>().GetName(kvp.Key);
-						lbl.AddImage(textures.GetTexture(kvp.Key), ICON_SIZE, ICON_SIZE, tooltip: displayName);
-						lbl.AddText("x");
-						lbl.AddText(kvp.Value.ToOneDecimalPlaceString());
-						lbl.Pop();
-					}
-					height += imageHeight;
-					lbl.PopAll();
-				}
-            }
+			_tooltip.Cost(game.Registry.GetComponent<CostComponent>(actionEntity).ResourceEntity);
+			_tooltip.UpkeepIncome(building);
 
-            using (Pool<ResourceDict>.Use(out var income))
-            {
-                using (Pool<ResourceDict>.Use(out var upkeep))
-                {
-                    BuildingsSystem.ProjectIncomeUpkeep(game, building, SelectedTilePanelController.SelectedTile, NjordGame.Pres.LocalPlayer, income, upkeep);
-
-					lbl.PushTable(2);
-
-					var incomeIter = income.GetEnumerator();
-					var upkeepIter = upkeep.GetEnumerator();
-
-					for (int i = 0; i < Math.Max(income.Count, upkeep.Count); i++)
-					{
-						if (incomeIter.MoveNext())
-						{
-							var kvp = incomeIter.Current;
-                            string displayName = game.GetService<PresentationStrings>().GetName(kvp.Key);
-							lbl.PushCell();
-							lbl.PushColor(Colors.Green);
-							lbl.AddText("+");
-                            lbl.AddText(kvp.Value.ToOneDecimalPlaceString());
-                            lbl.AddText("x");
-							lbl.Pop();
-                            lbl.AddImage(textures.GetTexture(kvp.Key), ICON_SIZE, ICON_SIZE, tooltip: displayName);
-							lbl.Pop();
-                        }
-						else
-						{
-							lbl.PushCell();
-							lbl.Pop();
-						}
-                        if (upkeepIter.MoveNext())
-                        {
-                            var kvp = upkeepIter.Current;
-                            string displayName = game.GetService<PresentationStrings>().GetName(kvp.Key);
-                            lbl.PushCell();
-							lbl.PushColor(Colors.Red);
-                            lbl.AddText("-");
-                            lbl.AddText(kvp.Value.ToOneDecimalPlaceString());
-                            lbl.AddText("x");
-							lbl.Pop();
-                            lbl.AddImage(textures.GetTexture(kvp.Key), ICON_SIZE, ICON_SIZE, tooltip: displayName);
-                            lbl.Pop();
-                        }
-                        else
-                        {
-                            lbl.PushCell();
-                            lbl.Pop();
-                        }
-						height += imageHeight;
-                    }
-					lbl.Pop();
-                }
-            }
-			
-			_tooltip.SetSize(new Vector2(200, height));
-			_tooltip.Visible = true;
+			_tooltip.Finish();
         }
 
 		private void ShowSpecialActionTooltip(AssetID action, EntityId sourceEntity)
@@ -387,91 +294,32 @@ namespace Njord
 			BlueprintComponent blueprint = game.Registry.GetComponent<BlueprintComponent>(actionEntity);
 			ActionComponent actionComponent = game.Registry.GetComponent<ActionComponent>(actionEntity);
 
-			const int ICON_SIZE = 30;
-
-			RichTextLabel lbl = _tooltip.Label;
-			Font font = lbl.GetThemeFont("normal_font");
-			int fontSize = lbl.GetThemeFontSize("normal_font_size");
-			float lineSpacing = lbl.GetThemeConstant("line_separation");
-			float letterHeight = font.GetHeight(fontSize) + lineSpacing;
-			float imageHeight = ICON_SIZE + lineSpacing;
-			float height = 0;
-
-			lbl.Clear();
-			lbl.AppendText("[center]");
-			lbl.AddText(strings.GetName(blueprint.BlueprintID));
-			lbl.Newline();
-			height += letterHeight;
-
+			_tooltip.Begin();
+			_tooltip.Title(strings.GetName(blueprint.BlueprintID));
+            
 			if (strings.TryGetDescription(blueprint.BlueprintID, out var desc))
 			{
-				lbl.PushColor(Colors.LightGray);
-				lbl.PushItalics();
-				lbl.PushFontSize(fontSize - 3);
-				lbl.AddText(desc);
-				lbl.Pop();
-				lbl.Pop();
-				lbl.Pop();
-				lbl.Newline();
-				height += letterHeight;
+				_tooltip.Desc(desc, Colors.LightGray, true);
 			}
 
 			int cd = ActionsSystem.GetCooldown(game, actionEntity, sourceEntity, game.LocalPlayer, default);
-			lbl.PushColor(Colors.CadetBlue);
-			lbl.PushFontSize(fontSize - 3);
-			if (actionComponent.CooldownInverted)
-				lbl.AddText("Research Time: "); // can generalize if needed
-			else
-				lbl.AddText("Cooldown Time: ");
-			switch (cd)
+			string cdText = cd switch
 			{
-				case 0: lbl.AddText("Instant"); break;
-				case 1: lbl.AddText("1 round"); break;
-				default: lbl.AddText(cd.ToString()); lbl.AddText(" rounds"); break;
-			}
-			lbl.Pop();
-			lbl.Pop();
-			lbl.Newline();
-			height += letterHeight;
-
+				0 => "Instant",
+				1 => "1 round",
+				_ => cd.ToString() + " rounds"
+			};
+			string preamble = actionComponent.CooldownInverted ?
+				"Research time: " : // can generalize if needed
+				"Cooldown time: ";
+			_tooltip.Desc(preamble + cdText, Colors.LightBlue, false);		
+		
 			if (game.Registry.TryGetComponent<CostComponent>(actionEntity, out var costComponent))
 			{
-				using (Pool<List<KeyValuePair<AssetID, Fix64>>>.Use(out var cost))
-				{
-					var iter = game.IterateEntityList<ResourceStoreChildComponent>(costComponent.ResourceEntity);
-					while (iter.NextC(out _, out var resourceComponent))
-					{
-						cost.Add(new KeyValuePair<AssetID, Fix64>(resourceComponent.Resource, resourceComponent.Amount));
-					}
-
-					if (cost.Count == 0)
-					{
-						lbl.PushColor(Colors.Green);
-						lbl.AddText("Free");
-						lbl.Pop();
-						lbl.Newline();
-						height += letterHeight;
-					}
-					else
-					{
-						lbl.PushTable(cost.Count);
-						foreach (var kvp in cost)
-						{
-							lbl.PushCell();
-							string displayName = game.GetService<PresentationStrings>().GetName(kvp.Key);
-							lbl.AddImage(textures.GetTexture(kvp.Key), ICON_SIZE, ICON_SIZE, tooltip: displayName);
-							lbl.AddText("x");
-							lbl.AddText(kvp.Value.ToOneDecimalPlaceString());
-							lbl.Pop();
-						}
-						height += imageHeight;
-						lbl.PopAll();
-					}
-				}
+				_tooltip.Cost(costComponent.ResourceEntity);
 			}
 
-            _tooltip.SetSize(new Vector2(200, height));
-            _tooltip.Visible = true;
+			_tooltip.Finish();
         }
 
         private void HideTooltip()
