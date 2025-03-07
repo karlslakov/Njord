@@ -49,13 +49,13 @@ namespace Njord
             _height += _letterHeight;
         }
 
-        public void Desc(string desc, Color color, bool italics)
+        public void Desc(string desc, Color color, bool italics, int fontDiff = 3)
         {
             Center();
             Label.PushColor(color);
             if (italics)
                 Label.PushItalics();
-            Label.PushFontSize(_fontSize - 3);
+            Label.PushFontSize(_fontSize - fontDiff);
             Label.AddText(desc);
             Label.Pop();
             if (italics)
@@ -72,6 +72,9 @@ namespace Njord
             PresentationStrings strings = game.GetService<PresentationStrings>();
             ResourceTextures textures = game.GetService<ResourceTextures>();
 
+            Fix64 totalCost = Fix64.Zero;
+            Fix64 costToBuyRemaining = Fix64.Zero;
+
             Center();
             using (Pool<List<KeyValuePair<AssetID, Fix64>>>.Use(out var cost))
             {
@@ -83,6 +86,7 @@ namespace Njord
                     while (iter.NextC(out _, out var resourceComponent))
                     {
                         cost.Add(new KeyValuePair<AssetID, Fix64>(resourceComponent.Resource, resourceComponent.Amount));
+                        totalCost += MarketSystem.GetPrice(game, resourceComponent.Resource, resourceComponent.Amount);
                     }
 
                     if (cost.Count == 0)
@@ -114,6 +118,7 @@ namespace Njord
                                 else
                                 {
                                     Label.PushColor(Colors.Red);
+                                    costToBuyRemaining += MarketSystem.GetPrice(game, kvp.Key, (kvp.Value - has));
                                 }
 
                                 Label.AddText(has.IntOrOneDecimal());
@@ -123,17 +128,24 @@ namespace Njord
                             }
                             else
                             {
+                                costToBuyRemaining += MarketSystem.GetPrice(game, kvp.Key, kvp.Value);
                                 Label.AddText("x");
                                 Label.AddText(kvp.Value.IntOrOneDecimal());
                             }
                             Label.Pop();
                         }
                         _height += _imageHeight;
-                        
+                        Label.PopAll();
+                        Label.Newline();
                     }
                 }
             }
-            Label.PopAll();
+
+            Desc("Total cost: " + totalCost.ToCurrencyString(), Colors.SlateGray, false);
+
+            Desc("Cost to buy remaining: " + costToBuyRemaining.ToCurrencyString(), Colors.SlateGray, false, 4);
+
+            Label.Pop();
 
         }
 
@@ -142,6 +154,8 @@ namespace Njord
             NjordGame game = NjordGame.Pres;
             PresentationStrings strings = game.GetService<PresentationStrings>();
             ResourceTextures textures = game.GetService<ResourceTextures>();
+
+            Fix64 projectedProfit = Fix64.Zero;
 
             Center();
             using (Pool<ResourceDict>.Use(out var income))
@@ -160,6 +174,7 @@ namespace Njord
                         if (incomeIter.MoveNext())
                         {
                             var kvp = incomeIter.Current;
+                            projectedProfit += MarketSystem.GetPrice(game, kvp.Key, kvp.Value);
                             string displayName = strings.GetName(kvp.Key);
                             Label.PushCell();
                             Label.PushColor(Colors.Green);
@@ -178,6 +193,7 @@ namespace Njord
                         if (upkeepIter.MoveNext())
                         {
                             var kvp = upkeepIter.Current;
+                            projectedProfit -= MarketSystem.GetPrice(game, kvp.Key, kvp.Value);
                             string displayName = game.GetService<PresentationStrings>().GetName(kvp.Key);
                             Label.PushCell();
                             Label.PushColor(Colors.Red);
@@ -198,6 +214,8 @@ namespace Njord
                     Label.Pop();
                 }
             }
+            Desc("Projected profit/turn: " + projectedProfit.ToCurrencyString(), Colors.SlateGray, false);
+
             Label.Pop();
         }
 

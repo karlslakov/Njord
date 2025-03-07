@@ -66,13 +66,15 @@ namespace Njord
             }
         }
 
-        public static Fix64 GetPrice(NjordGame game, AssetID resource, int amount)
+        public static Fix64 GetPrice(NjordGame game, AssetID resource, int amount) => GetPrice(game, resource, (Fix64)amount);
+
+        public static Fix64 GetPrice(NjordGame game, AssetID resource, Fix64 amount)
         {
             MarketSystem marketSystem = game.GetService<MarketSystem>();
             EntityId marketEntity = marketSystem._entitiesByResource[resource];
 
             ResourceMarketComponent component = game.Registry.GetComponent<ResourceMarketComponent>(marketEntity);
-            return component.Price * (Fix64)amount;
+            return component.Price * amount;
         }
 
         public static unsafe Fix64 Buy(NjordGame game, AssetID resource, int amount)
