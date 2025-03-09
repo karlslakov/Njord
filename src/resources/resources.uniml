@@ -11,7 +11,7 @@ component ResourceMarketComponent {
 	AssetID Resource;
 	Fix64 Price;
 	Fix64 Volatility;
-	Int RoundDelta;
+	Fix64 RoundDelta;
 	Fix64 PctChange;
 	Entity PriceHistory;
 }

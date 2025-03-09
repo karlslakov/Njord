@@ -115,7 +115,7 @@ namespace Njord
             if (game.Registry.HasComponent<CostComponent>(actionEntity))
             {
                 CostComponent costComponent = game.Registry.GetComponent<CostComponent>(actionEntity);
-                if (!ResourceUtils.HasResources(game, player.ResourceEntity, costComponent.ResourceEntity, true))
+                if (!ResourceUtils.HasOrCanBuyResources(game, player.ResourceEntity, costComponent.ResourceEntity))
                     return ValidationResult.InsufficientFunds;
             }
 
@@ -174,7 +174,7 @@ namespace Njord
             if (game.Registry.HasComponent<CostComponent>(actionEntity))
             {
                 CostComponent costComponent = game.Registry.GetComponent<CostComponent>(actionEntity);
-                ResourceUtils.RemoveResources(game, player->ResourceEntity, costComponent.ResourceEntity);
+                ResourceUtils.RemoveOrBuyResources(game, player->ResourceEntity, costComponent.ResourceEntity);
             }
 
             MarketSystem.BuyImplcits(game);

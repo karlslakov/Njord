@@ -142,11 +142,7 @@ namespace Njord
             }
 
             Desc("Total cost: " + totalCost.ToCurrencyString(), Colors.SlateGray, false);
-
             Desc("Cost to buy remaining: " + costToBuyRemaining.ToCurrencyString(), Colors.SlateGray, false, 4);
-
-            Label.Pop();
-
         }
 
         public void UpkeepIncome(AssetID building)
@@ -221,7 +217,7 @@ namespace Njord
 
         public void Finish()
         {
-            SetSize(new Vector2(Width, _height));
+            SetSize(new Vector2(Width, _height / 2)); // i'm sorry god. related to fitcontent
             Visible = true;
         }
     }

@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using Godot;
+using System.ComponentModel;
 using Unicorn;
 
 namespace Njord
@@ -19,6 +20,7 @@ namespace Njord
                     Resource = kvp.Key,
                     Next = tail
                 });
+                // TODO: do we need to add "TradesImplicitly" etc. here?
                 tail = curr;
             }
 
@@ -161,6 +163,75 @@ namespace Njord
                 }
             }
             return false;
+        }
+
+        public static unsafe bool HasOrCanBuyResources(NjordGame game, EntityId resourceEntity, EntityId costEntity)
+        {
+            using (Pool<ResourceDict>.Use(out var cost))
+            {
+                AccumulateResources(game, costEntity, cost);
+
+                Fix64 remainingCost = Fix64.Zero;
+                Fix64 money = Fix64.Zero;
+                Fix64 remainingBuys = Fix64.Zero;
+                var iter = game.IterateEntityList<ResourceStoreChildComponent>(resourceEntity);
+                while (iter.Next(out var childEntity, out var component))
+                {
+                    if (component->Resource == ResourceConstants.Money)
+                        money = component->Amount;
+                    if (component->Resource == ResourceConstants.MaxBuys)
+                        remainingBuys += component->Amount;
+                    if (component->Resource == ResourceConstants.Buys)
+                        remainingBuys -= component->Amount;
+
+                    if (!cost.TryGetValue(component->Resource, out var resourceCost))
+                        continue;
+                    if (game.Registry.HasComponent<TradesImplicitlyComponent>(childEntity))
+                        continue;
+                    // should I be checking "stockable" here and in similar methods?
+                    Fix64 diff = Fix64.Max(resourceCost - component->Amount, Fix64.Zero);
+                    if (diff > Fix64.Zero)
+                    {
+                        remainingBuys -= diff;
+                        remainingCost += MarketSystem.GetPrice(game, component->Resource, diff);
+                    }
+                }
+
+                return remainingCost <= money && remainingBuys >= Fix64.Zero;
+            }
+        }
+        public static unsafe void RemoveOrBuyResources(NjordGame game, EntityId resourceEntity, EntityId costEntity)
+        {
+            using (Pool<ResourceDict>.Use(out var cost))
+            {
+                AccumulateResources(game, costEntity, cost);
+
+                Fix64 moneyCost = Fix64.Zero;
+                Fix64 totalBuys = Fix64.Zero;
+                var iter = game.IterateEntityList<ResourceStoreChildComponent>(resourceEntity);
+                while (iter.Next(out var childEntity, out var component))
+                {
+                    if (!cost.TryGetValue(component->Resource, out var resourceCost))
+                        continue;
+                    // should I be checking "stockable" here and in similar methods?
+                    Fix64 diff = Fix64.Max(resourceCost - component->Amount, Fix64.Zero);
+                    if (diff > Fix64.Zero)
+                    {
+                        moneyCost += MarketSystem.GetPrice(game, component->Resource, diff);
+                        totalBuys += diff;
+                        MarketSystem.Buy(game, component->Resource, diff);
+                
+                        component->Amount = Fix64.Zero;
+                    }
+                    else
+                    {
+                        component->Amount -= resourceCost;
+                    }
+                }
+
+                RemoveResource(game, resourceEntity, ResourceConstants.Money, moneyCost);
+                AddResource(game, resourceEntity, ResourceConstants.Buys, totalBuys);
+            }
         }
 
         public static unsafe void PopulateDict(NjordGame game, EntityId resourceEntity, ResourceDict dict)

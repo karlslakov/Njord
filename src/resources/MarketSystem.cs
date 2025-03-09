@@ -39,19 +39,19 @@ namespace Njord
             while (view.Next(out EntityId entity, out var marketComponent))
             {
                 Fix64 oldPrice = marketComponent->Price;
-                if (marketComponent->RoundDelta != 0)
+                if (marketComponent->RoundDelta != Fix64.Zero)
                 {
-                    Fix64 absDiff = Fix64.FastAbs((Fix64)(marketComponent->RoundDelta));
+                    Fix64 absDiff = Fix64.FastAbs(marketComponent->RoundDelta);
                     Fix64 priceDelta = Fix64.One + marketComponent->Volatility * absDiff;
-                    if (marketComponent->RoundDelta > 0)
+                    if (marketComponent->RoundDelta > Fix64.Zero)
                         marketComponent->Price *= priceDelta;
                     else
                         marketComponent->Price /= priceDelta;
-                    marketComponent->RoundDelta = 0;
+                    marketComponent->RoundDelta = Fix64.Zero;
                 }
                 else
                 {
-                    marketComponent->Price *= (Fix64)(Random.Shared.NextDouble() * 1.5 + 0.25);
+                    //marketComponent->Price *= (Fix64)(Random.Shared.NextDouble() * 1.5 + 0.25);
                 }
                 marketComponent->PctChange = (marketComponent->Price / oldPrice) - Fix64.One;
 
@@ -77,23 +77,23 @@ namespace Njord
             return component.Price * amount;
         }
 
-        public static unsafe Fix64 Buy(NjordGame game, AssetID resource, int amount)
+        public static unsafe Fix64 Buy(NjordGame game, AssetID resource, Fix64 amount)
         {
             MarketSystem marketSystem = game.GetService<MarketSystem>();
             EntityId marketEntity = marketSystem._entitiesByResource[resource];
 
             ResourceMarketComponent* component = game.Registry.GetComponentPtr<ResourceMarketComponent>(marketEntity);
             component->RoundDelta += amount;
-            return component->Price * (Fix64)amount;
+            return component->Price * amount;
         }
-        public static unsafe Fix64 Sell(NjordGame game, AssetID resource, int amount)
+        public static unsafe Fix64 Sell(NjordGame game, AssetID resource, Fix64 amount)
         {
             MarketSystem marketSystem = game.GetService<MarketSystem>();
             EntityId marketEntity = marketSystem._entitiesByResource[resource];
 
             ResourceMarketComponent* component = game.Registry.GetComponentPtr<ResourceMarketComponent>(marketEntity);
             component->RoundDelta -= amount;
-            return component->Price * (Fix64)amount;
+            return component->Price * amount;
         }
 
         public static unsafe void BuyImplcits(NjordGame game)
@@ -109,7 +109,7 @@ namespace Njord
 
                 if (component->Amount < Fix64.Zero)
                 {
-                    cost = MarketSystem.Buy(game, component->Resource, -(int)component->Amount);
+                    cost = MarketSystem.Buy(game, component->Resource, -component->Amount);
                     Fix64 availableMoney = ResourceUtils.GetResource(game, playerComponent.ResourceEntity, ResourceConstants.Money);
                     Fix64 cash = Fix64.Min(cost, availableMoney);
                     Fix64 debt = cost - cash;
@@ -120,7 +120,7 @@ namespace Njord
                 }
                 else
                 {
-                    cost = MarketSystem.Sell(game, component->Resource, (int)component->Amount);
+                    cost = MarketSystem.Sell(game, component->Resource, component->Amount);
                     ResourceUtils.AddResource(game, playerComponent.ResourceEntity, ResourceConstants.Money, cost);
                 }
 

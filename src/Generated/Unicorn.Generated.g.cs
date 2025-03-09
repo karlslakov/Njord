@@ -1234,7 +1234,7 @@ namespace Njord
         public AssetID Resource;
         public Fix64 Price;
         public Fix64 Volatility;
-        public int RoundDelta;
+        public Fix64 RoundDelta;
         public Fix64 PctChange;
         public EntityId PriceHistory;
         public void Serialize(ISerializer serializer)
@@ -1256,7 +1256,7 @@ namespace Njord
             _resourceMarketComponent.Resource = deps.Assets.GetId(json.GetProperty("resource").GetString());
             _resourceMarketComponent.Price = (Fix64)json.GetProperty("price").GetDecimal();
             _resourceMarketComponent.Volatility = (Fix64)json.GetProperty("volatility").GetDecimal();
-            _resourceMarketComponent.RoundDelta = json.GetProperty("round_delta").GetInt32();
+            _resourceMarketComponent.RoundDelta = (Fix64)json.GetProperty("round_delta").GetDecimal();
             _resourceMarketComponent.PctChange = (Fix64)json.GetProperty("pct_change").GetDecimal();
             _resourceMarketComponent.PriceHistory = EntityId.None;
         }

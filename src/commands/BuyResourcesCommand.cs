@@ -14,7 +14,7 @@ namespace Njord
 
             Fix64 price = MarketSystem.GetPrice(game, Resource, Amount);
 
-            MarketSystem.Buy(game, Resource, Amount);
+            MarketSystem.Buy(game, Resource, (Fix64)Amount);
 
             ResourceUtils.RemoveResource(game, playerComponent.ResourceEntity, ResourceConstants.Money, price);
             ResourceUtils.AddResource(game, playerComponent.ResourceEntity, ResourceConstants.Buys, (Fix64)Amount);
